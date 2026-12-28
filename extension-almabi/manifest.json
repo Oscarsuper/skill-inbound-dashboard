@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Lector del AlmaBI",
+  "version": "0.1",
+  "description": "Lee la tabla que está abierta en el AlmaBI y la deja copiada para pegarla en el Centro de Mando. No pide ni guarda claves y no envía nada a ningún lado.",
+  "action": { "default_popup": "popup.html", "default_title": "Leer la tabla del AlmaBI" },
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "host_permissions": ["https://*.powerbi.com/*"]
+}

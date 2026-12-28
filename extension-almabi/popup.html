@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Lector del AlmaBI</title>
+<style>
+body{width:440px;margin:0;font:14px/1.5 'Segoe UI',system-ui,sans-serif;background:#ebebec;color:#161618}
+header{background:#19191b;color:#f2f2f3;padding:12px 16px;font-weight:600}
+main{padding:14px 16px}
+button{font:inherit;font-weight:600;padding:9px 15px;border-radius:8px;border:1px solid #c4c4c9;background:#fff;color:#161618;cursor:pointer}
+button.p{background:#1c1c1e;border-color:#1c1c1e;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#est{margin:12px 0 0}#est.ok{color:#1b7043;font-weight:600}#est.mal{color:#b42318;font-weight:600}
+.caja{overflow:auto;max-height:230px;background:#fff;border:1px solid #dddde0;border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+td,th{padding:4px 8px;border-bottom:1px solid #e4e4e6;text-align:left}th{background:#f5f5f6}
+.n{color:#626268;font-size:12.5px;margin:10px 0 0}
+</style>
+<header>Lector del AlmaBI</header>
+<main>
+<button class="p" id="leer">Leer la tabla</button>
+<button id="diag" hidden>Copiar diagnóstico</button>
+<p id="est" role="status">Deja la tabla de los agentes a la vista y toca el botón.</p>
+<p class="n" id="fil"></p>
+<div id="sal"></div>
+</main>
+<script src="popup.js"></script></html>

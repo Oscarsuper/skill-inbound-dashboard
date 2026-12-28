@@ -7301,6 +7301,7 @@ function adivinarColumnas(){
     var t=String(cab[j]||'').trim();
     if(t && !porNombre(t)) cols[j].nombre=t.toUpperCase();
   }
+  if(PEG.modo==='ind') proponerConMeta(cols, cab);
   return cols;
 }
 
@@ -7327,6 +7328,25 @@ function analizarPegado(){
 }
 function reiniciarPegado(){
   PEG={filas:[],cols:[],ancho:0,firma:'',modo:PEG.modo}; pintarPegar();
+}
+
+/* Los tableros del AlmaBI traen la meta al lado: «% ADH | Meta % ADH».
+   Si es la misma para todos, esa pareja ya viene lista para traer. */
+var NOMBRES_BI={ '% ADH':'ADHERENCIA', '% CONEXION':'CONEXIÓN', '% AUS':'AUSENTISMO', '% AUSENTISMO':'AUSENTISMO' };
+function proponerConMeta(cols, cab){
+  for(var i=0;i<cols.length-1;i++){
+    if(cols[i].tipo!=='no' || !cols[i].nombre) continue;
+    if(/^meta/i.test(cab[i]) || !/^meta\b/i.test(cab[i+1]||'')) continue;
+    var v={};
+    PEG.filas.forEach(function(f){
+      if(cols.some(function(c,k){ return (c.tipo==='nombre' && porNombre(f[k])) || (c.tipo==='cedula' && porCedula(f[k])); })) v[f[i+1]]=1;
+    });
+    v=Object.keys(v);
+    if(v.length!==1 || numeroPegado(v[0])==null) continue;
+    var k=norm(cols[i].nombre), n=Object.keys(NOMBRES_BI).filter(function(x){ return norm(x)===k; })[0];
+    cols[i].tipo='ind'; cols[i].meta=v[0];
+    if(n) cols[i].nombre=NOMBRES_BI[n];
+  }
 }
 
 function tocarCol(i, campo, valor, repintar){

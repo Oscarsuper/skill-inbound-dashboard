@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Centro de Mando — Chat y RRSS · Banco Agrario</title>
+<title>Centro de Mando — Chat, RRSS y Videollamada · Banco Agrario</title>
 
 <!-- ══════════════════════════════════════════════════════════════════════
      Lector de Excel. Es lo único que viene de internet y solo lo necesita
@@ -683,7 +683,7 @@ body.sobrio #bot-log .bmg{animation:none}
   <div class="acc-box gl blur">
     <div class="acc-mark"><canvas id="mk-acc" width="168" height="168"></canvas></div>
     <h2>Centro de <b>Mando</b></h2>
-    <div class="org">Chat · RRSS · Banco Agrario</div>
+    <div class="org">Chat · RRSS · Videollamada</div>
 
     <div class="acc-err" id="acc-err"></div>
 
@@ -712,7 +712,7 @@ body.sobrio #bot-log .bmg{animation:none}
   <nav>
     <div class="marca">
       <canvas id="mk-nav" width="76" height="76"></canvas>
-      <div class="t">Centro de Mando<small id="marca-sub">Chat y RRSS</small></div>
+      <div class="t">Centro de Mando<small id="marca-sub">Chat · RRSS · Videollamada</small></div>
     </div>
 
     <div class="pestanas" id="pestanas"></div>
@@ -908,9 +908,10 @@ body.sobrio #bot-log .bmg{animation:none}
       <div>
         <label for="kb-c">Canal</label>
         <select id="kb-c">
-          <option value="ambos">Chat y RRSS</option>
+          <option value="ambos">Todos los canales</option>
           <option value="Chat">Chat</option>
           <option value="RRSS">RRSS</option>
+          <option value="Videollamada">Videollamada</option>
         </select>
       </div>
     </div>
@@ -4697,34 +4698,26 @@ B.inicio();
    ══════════════════════════════════════════════════════════════════════ */
 const AGENTES = [
   // ── CHAT ──
-  { ced:'1000049084', nombre:'OLAVE NIÑO LAURA VALENTINA',          canal:'Chat' },
-  { ced:'1006507935', nombre:'MONTALVO COLLAZOS KATERINE',          canal:'Chat' },
-  { ced:'1013681738', nombre:'NEIRA MANRIQUE SERGIO ANTONIO',       canal:'Chat' },
-  { ced:'1014241738', nombre:'GUTIERREZ ABELLA FRANCY LILIANA',     canal:'Chat' },
-  { ced:'1016712156', nombre:'MORENO ALEMAN YENNY ALEXANDRA',       canal:'Chat' },
-  { ced:'1020728543', nombre:'GOMEZ GONZALEZ MARIA FERNANDA',       canal:'Chat' },
-  { ced:'1028484955', nombre:'WALDORF CAMACHO ANGELA GABRIELA VON', canal:'Chat' },
-  { ced:'1043141989', nombre:'ARZUZA LLERENA KATHLEEN SMITH',       canal:'Chat' },
-  { ced:'1047448535', nombre:'LARA RAMIREZ LORAINE',                canal:'Chat' },
-  { ced:'1116498626', nombre:'GALVIS IBARRA LEIDY CAROLINA',        canal:'Chat' },
-  { ced:'1118809038', nombre:'DIAZ TAPIA MAYERLIS',                 canal:'Chat' },
-  { ced:'1143464574', nombre:'AMADOR GUTIERREZ JOSE DAVID',         canal:'Chat' },
-  { ced:'1152437383', nombre:'CABRERA MOCETON ERICK FELIPE',        canal:'Chat' },
-  { ced:'1193038890', nombre:'HERNANDEZ RODRIGUEZ LUIS EDUARDO',    canal:'Chat' },
-  { ced:'670302',     nombre:'PIÑANGO MORILLO DARWIN ALEXANDER',    canal:'Chat' },
-  { ced:'80085104',   nombre:'CORTES AMAYA JHON JAIRO',             canal:'Chat' },
+  { ced:'1014241738', nombre:'GUTIERREZ ABELLA FRANCY LILIANA',                canal:'Chat' },
+  { ced:'1143464574', nombre:'AMADOR GUTIERREZ JOSE DAVID',                    canal:'Chat' },
+  { ced:'670302',     nombre:'PIÑANGO MORILLO DARWIN ALEXANDER',               canal:'Chat' },
+  { ced:'1116498626', nombre:'GALVIS IBARRA LEIDY CAROLINA',                   canal:'Chat' },
+  { ced:'1000049084', nombre:'OLAVE NIÑO LAURA VALENTINA',                     canal:'Chat' },
+  { ced:'1152437383', nombre:'CABRERA MOCETON ERICK FELIPE',                   canal:'Chat' },
+  { ced:'1043141989', nombre:'ARZUZA LLERENA KATHLEEN SMITH',                  canal:'Chat' },
+  { ced:'1006507935', nombre:'MONTALVO COLLAZOS KATERINE',                     canal:'Chat' },
+  { ced:'1019119085', nombre:'PULIDO AVENDAÑO LAURA MARCELA',                  canal:'Chat' },
 
   // ── RRSS ──
-  { ced:'1001049308', nombre:'ALISON TATIANA RAMIREZ DUCUARA',      canal:'RRSS' },
-  { ced:'1013113316', nombre:'ESPINOSA MOJICA LAURA VALENTINA',     canal:'RRSS' },
-  { ced:'1033800581', nombre:'BEJARANO MARTINEZ MARIA DE LOS ANGELES AURORA', canal:'RRSS' },
-  { ced:'1143159843', nombre:'BOLAÑO BUELVAS EIMY DAYANA',          canal:'RRSS' },
-  { ced:'3385691',    nombre:'FERRER PERDOMO JHON LEONARD',         canal:'RRSS' },
+  { ced:'1001049308', nombre:'ALISON TATIANA RAMIREZ DUCUARA',                 canal:'RRSS' },
+  { ced:'3385691',    nombre:'FERRER PERDOMO JHON LEONARD',                    canal:'RRSS' },
+  { ced:'1033800581', nombre:'BEJARANO MARTINEZ MARIA DE LOS ANGELES AURORA',  canal:'RRSS' },
+  { ced:'1143159843', nombre:'BOLAÑO BUELVAS EIMY DAYANA',                     canal:'RRSS' },
+  { ced:'1013113316', nombre:'ESPINOSA MOJICA LAURA VALENTINA',                canal:'RRSS' },
 
-  // ── INBOUND ──
-  // No es del equipo de chat ni de rrss, pero le llegan pendientes por
-  // tipificar. El nombre va igual que en la hoja de pendientes.
-  { ced:'1030597570', nombre:'COLORADO GAITAN JONATHAN ALEXANDER',  canal:'Inbound' },
+  // ── VIDEOLLAMADA ──
+  { ced:'1193038890', nombre:'HERNANDEZ RODRIGUEZ LUIS EDUARDO',               canal:'Videollamada' },
+  { ced:'1016712156', nombre:'MORENO ALEMAN YENNY ALEXANDRA',                  canal:'Videollamada' },
 ];
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4737,7 +4730,7 @@ const AGENTES = [
 const SUPERVISOR = {
   usuario:'Oscar',
   nombre :'Oscar',
-  cargo  :'Supervisión · Chat y RRSS',
+  cargo  :'Chat · RRSS · Videollamada',
   enMalla:'NARIÑO BERNAL OSCAR DENIEL',
   sal    :'BAC-portal-v1|',
   hash   :'9a7adaf96218b69d59c4bd4268d7c647edc724f1849f71d22150df7dcc917450'
@@ -4806,10 +4799,10 @@ var MALLA=[];                       // filas de la malla de turnos
 var ARCH_RES='', ARCH_MAL='';       // nombres de los archivos cargados
 var PERIODO='';                     // lo que diga el paquete generado
 
-var SKILL={ 'INB':'Inbound','OUT':'Outbound','CHAT':'Chat','RRSS':'RRSS','EMAIL':'Email',
+var SKILL={ 'VIDEOLLAMADA':'Videollamada','INB':'Inbound','OUT':'Outbound','CHAT':'Chat','RRSS':'RRSS','EMAIL':'Email',
   'PQR':'PQR','BACKOFFICE':'Backoffice','MONITOREO TRANSACCIONAL':'Monitoreo Transaccional' };
 /* Colores de skill, sobrios y con contraste para texto blanco encima */
-var CSKILL={ 'INB':'#3A3A3D','OUT':'#5C5C61','CHAT':'#1C1C1E','RRSS':'#6B6B70','EMAIL':'#4A4A4E',
+var CSKILL={ 'VIDEOLLAMADA':'#7A7A80','INB':'#3A3A3D','OUT':'#5C5C61','CHAT':'#1C1C1E','RRSS':'#6B6B70','EMAIL':'#4A4A4E',
   'PQR':'#2B2B2E','BACKOFFICE':'#64646A','MONITOREO TRANSACCIONAL':'#525257' };
 /* TUR es la única novedad que significa que el agente viene a trabajar */
 var NOVEDAD={ 'TUR':['En turno','ok'],'DES':['Descanso','gr'],'VAC':['Vacaciones','wn'],
@@ -5586,8 +5579,8 @@ function abrirSesion(quien, mando){
   document.getElementById('av').textContent=iniciales(quien.nombre) || 'O';
   document.getElementById('qn').innerHTML=esc(quien.nombre)
     +'<small>'+esc(mando ? SUPERVISOR.cargo : (quien.canal+' · C.C. '+quien.ced))+'</small>';
-  document.getElementById('marca-sub').textContent = mando ? 'Supervisión · Chat y RRSS'
-                                                           : (quien.canal||'Chat y RRSS');
+  document.getElementById('marca-sub').textContent = mando ? 'Supervisión'
+                                                           : (quien.canal||'');
   /* Los botones de carga y de generación son solo de la supervisión */
   ['bt-cargar','bt-paquete'].forEach(function(id){
     document.getElementById(id).style.display = mando ? '' : 'none';
@@ -6173,7 +6166,7 @@ function pintarEquipo(){
         +'" onclick="ordenar(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('')
     +'</div></div>'
     +'<div class="panelo gl blur rev"><div class="ph">'
-    +'<span class="tt">Nómina</span><span class="ss">Chat y RRSS</span>'
+    +'<span class="tt">Nómina</span><span class="ss">Chat, RRSS y Videollamada</span>'
     +'<span class="der"><button class="bt" onclick="window.print()">⎙ Imprimir</button></span>'
     +'</div><div class="pc"><table class="dt nom"><thead><tr>'
     +'<th>Agente</th><th>Canal</th><th class="cen">Pendientes</th>'
@@ -7786,7 +7779,7 @@ function tk(q){
 
 function sinPersona(){
   if(MANDO) return 'Dime de quién. Puedes escribirme el apellido —por ejemplo '
-    +'<i>cómo va Cortés</i>— o escogerlo en la nómina. '+lk('Ver mi equipo',"BOT.ir('equipo')");
+    +'<i>cómo va Galvis</i>— o escogerlo en la nómina. '+lk('Ver mi equipo',"BOT.ir('equipo')");
   return 'No encuentro tu ficha en este archivo. Avísale a tu supervisor.';
 }
 
@@ -8076,7 +8069,7 @@ function ayuda(){
     +'<li><i>¿qué me dijeron en el lado a lado?</i></li>'
     +'<li><i>¿a qué hora entro mañana?</i> · <i>¿cuándo descanso?</i></li>';
   if(MANDO) h+='<li><i>¿cómo va el equipo?</i> · <i>¿quién está en rojo en TMO?</i> · '
-    +'<i>¿cómo va Cortés?</i></li>';
+    +'<i>¿cómo va Galvis?</i></li>';
   h+='</ul>';
   if(KB.length) h+='Y '+KB.length+' respuesta(s) de guiones y tipificación que me enseñaron.';
   else if(MANDO) h+='De guiones todavía no sé nada: eso se me enseña una vez y queda dentro del '

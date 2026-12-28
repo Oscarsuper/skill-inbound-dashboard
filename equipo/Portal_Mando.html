@@ -264,6 +264,28 @@ table.dt tbody tr:last-child td{border-bottom:none}
 table.dt .nm{font-weight:600;color:var(--ink)}
 table.dt .cen{text-align:center}
 table.dt .mn{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+/* La nómina con sus indicadores: el nombre se queda quieto al correrla */
+table.nom td,table.nom th{padding-left:8px;padding-right:8px}
+table.nom td:first-child,table.nom th:first-child{padding-left:15px}
+table.nom th:first-child,table.nom td:first-child{position:sticky;left:0;z-index:2;
+  background:var(--abyss);box-shadow:1px 0 0 var(--edge);min-width:190px}
+table.nom th:first-child{background:var(--gl-2)}
+table.nom tbody tr:hover td:first-child{background:var(--gl-2)}
+table.nom .prop{min-width:112px}
+table.nom .thi{padding:0}
+table.nom .thi button{width:100%;padding:8px;font:inherit;letter-spacing:inherit;
+  text-transform:inherit;color:inherit;line-height:1.35}
+table.nom .thi button:hover,table.nom .thi.act button{color:var(--cyan-hi)}
+table.nom .thi small{display:block;font-family:var(--mono);font-size:10.5px;font-weight:500;
+  letter-spacing:0;text-transform:none;color:var(--ink-3);margin-top:1px}
+table.nom tfoot td{border-top:1px solid var(--edge-hi);border-bottom:none;font-weight:600;
+  font-size:12px;color:var(--ink-2);background:var(--gl-2);white-space:nowrap}
+table.nom tfoot td:first-child{background:var(--gl-2)}
+.vi{display:inline-block;min-width:58px;padding:3px 8px;border-radius:5px;
+  font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vi.ok{color:var(--ok);background:var(--ok-dim)}
+.vi.bad{color:var(--bad);background:var(--bad-dim);font-weight:700}
+.vi.nd{color:var(--ink-3)}
 .vacio{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:13px;line-height:1.7}
 .vacio b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
 .vacio .ic{font-size:26px;color:var(--ink-4);margin-bottom:10px}
@@ -458,7 +480,7 @@ table.map select:focus,table.map input:focus{outline:none;border-color:var(--cya
 #aviso{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
   z-index:150;padding:11px 18px;border-radius:9px;font-size:12.5px;font-weight:500;
   opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:92vw;
-  text-align:center;background:var(--ink);color:#fff;box-shadow:var(--sh-2)}
+  text-align:center;background:var(--ink);color:var(--abyss);box-shadow:var(--sh-2)}
 #aviso.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #aviso.mal{background:var(--bad)}
 #aviso.bien{background:var(--ok)}
@@ -607,11 +629,33 @@ body.sobrio #bot-log .bmg{animation:none}
 }
 
 /* ══ IMPRESIÓN ═════════════════════════════════════════════════════════ */
+@page{margin:10mm}
+@page nomina{size:landscape;margin:8mm}
 @media print{
-  nav,#lado,#velo,#bot,#bot-btn,#arcade,.eqbar,.sp,.foco .bt{display:none!important}
+  nav,#aviso,.ph .der,table.nom td:last-child,table.nom th:last-child,#lado,#velo,#bot,#bot-btn,#arcade,.eqbar,.sp,.foco .bt{display:none!important}
   body{background:#fff;color:#000;font-size:11px}
   main{padding:0;max-width:none}
-  .vista{display:block!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #v-equipo{page:nomina}
+  #v-equipo .panelo{break-inside:auto;overflow:visible}
+  #v-equipo .sub{display:none}
+  .pc{overflow:visible}
+  table.dt tr{break-inside:avoid}
+  table.nom{font-size:9px}
+  table.nom td,table.nom th,table.nom .thi button{padding:2px 5px!important}
+  table.nom td{height:20px;line-height:1.25}
+  table.nom tfoot{display:table-row-group}
+  #v-equipo .cab{margin-bottom:8px}
+  #v-equipo .ph{padding:7px 12px}
+  table.nom th,table.nom .thi small{font-size:7.5px!important;letter-spacing:.02em}
+  table.nom .thi button{display:block}
+  table.nom .etq,table.nom .vi,table.nom .prop .q,table.nom tfoot td{font-size:8.5px}
+  table.nom .etq{padding:1px 5px}
+  table.nom .vi{min-width:0;padding:1px 5px}
+  table.nom .prop .q{margin-top:0;white-space:nowrap}
+  table.nom th:first-child,table.nom td:first-child{position:static;min-width:0;box-shadow:none}
+  table.nom .prop .p{display:none}
+  table.nom .prop{min-width:0}
   .gl,.panelo,.tj,.medidor,.aud{border-color:#CBD5E1;box-shadow:none;break-inside:avoid}
   table.dt th{background:#F1F5F9;color:#334155}
   .nota{border-left-color:#94A3B8}
@@ -5909,7 +5953,7 @@ function tarjeta(nom, val, cls, nota){
     +(nota? '<div class="m">'+esc(nota)+'</div>' : '')+'</div>';
 }
 
-function filaAgente(x){
+function filaAgente(x, cols){
   var f=x.frac;
   return '<tr><td class="nm">'+esc(x.ag.nombre)+'</td>'
     +'<td><span class="etq fr">'+esc(x.ag.canal)+'</span></td>'
@@ -5921,6 +5965,7 @@ function filaAgente(x){
         : '<div class="prop"><div class="p"><i style="width:'+(f*100).toFixed(1)+'%;background:'
           +(f>=0.9?'var(--ok)' : f>=0.75?'var(--cyan)' : 'var(--bad)')+'"></i></div>'
           +'<div class="q">'+x.ok+' de '+x.tot+' · '+pct(f)+'</div></div>')+'</td>'
+    +(cols||[]).map(function(c){ return celdaInd(x, c); }).join('')
     +'<td class="cen">'+(x.aud? '<span class="etq ok">'+x.aud+'</span>'
                               : '<span class="etq gr">—</span>')+'</td>'
     +'<td><button class="bt cian" onclick="verAgente(\''+esc(x.ag.ced)+'\')">Ver →</button></td>'
@@ -6053,12 +6098,61 @@ function animarTrazos(raiz){
 }
 
 /* ══ EQUIPO ══════════════════════════════════════════════════════════ */
+/* En papel siempre va en claro, aunque se esté trabajando en oscuro */
+addEventListener('beforeprint', function(){ document.body.classList.remove('oscuro'); });
+addEventListener('afterprint', function(){ document.body.classList.toggle('oscuro', OSCURO); });
 function ordenar(o){ ORDEN=o; pintarEquipo(); pulso(); }
+
+/* ── Una columna por indicador ───────────────────────────────────────
+   La nómina muestra el valor de cada quien, no solo «3 de 5». La meta va
+   en el título cuando es la misma para todos; si cambia de una persona a
+   otra, se dice «varía» y la de cada una sale al pasar el ratón. */
+var COLS_EQ=[];
+function columnasInd(r){
+  var cols=[], por={};
+  r.forEach(function(x){
+    (x.ind? x.ind.inds : []).forEach(function(i){
+      var c=por[i.nombre];
+      if(!c){ c=por[i.nombre]={ nombre:i.nombre, dir:dirDe(i), metas:[], ok:0, con:0 }; cols.push(c); }
+      if(i.metaTxt && c.metas.indexOf(metaCon(i))<0) c.metas.push(metaCon(i));
+      c.con++;
+      if(i.estado==='ok') c.ok++;
+    });
+  });
+  return cols;
+}
+function indDe(x, nombre){
+  return x.ind ? x.ind.inds.filter(function(i){ return i.nombre===nombre; })[0] || null : null;
+}
+function celdaInd(x, c){
+  var i=indDe(x, c.nombre);
+  if(!i) return '<td class="cen"><span class="vi nd" title="Sin medición">—</span></td>';
+  var t = i.res==null ? 'Sin dato: cuenta como que no cumple'
+        : !i.metaTxt  ? 'No tiene meta: cuenta como que no cumple'
+        : (i.estado==='ok'?'Cumple':'No cumple')+' · meta '+metaCon(i);
+  return '<td class="cen"><span class="vi '+i.estado+'" title="'+esc(t)+'">'+esc(i.resTxt)+'</span></td>';
+}
+/* Del título: primero, los que peor van en ese indicador; otra vez, al revés */
+function ordenarInd(k){
+  var c=COLS_EQ[k]; if(!c) return;
+  ordenar(ORDEN==='ind:'+c.nombre ? 'dni:'+c.nombre : 'ind:'+c.nombre);
+}
+function compararInd(orden, cols){
+  var nombre=orden.slice(4), sent=orden.slice(0,4)==='dni:' ? -1 : 1;
+  var c=cols.filter(function(x){ return x.nombre===nombre; })[0];
+  if(!c) return null;
+  return function(a,b){
+    var i=indDe(a,nombre), j=indDe(b,nombre);
+    var u=i?i.res:null, v=j?j.res:null;
+    if(u==null || v==null) return (u==null)-(v==null);      // sin dato, siempre al final
+    return sent*(c.dir==='menor' ? v-u : u-v) || a.ag.nombre.localeCompare(b.ag.nombre);
+  };
+}
 
 function pintarEquipo(){
   var c=document.getElementById('c-equipo');
   document.getElementById('s-equipo').textContent = hayDatos()
-    ? AGENTES.length+' agentes · toca «Ver» para abrir el detalle de cualquiera'
+    ? AGENTES.length+' agentes · toca el título de un indicador para ver primero a los que peor van'
     : 'Carga el Excel del mes para ver la nómina con sus resultados.';
   if(!hayDatos()){ c.innerHTML=zonaCarga(); activarSoltar(document.getElementById('suelta')); return; }
 
@@ -6068,7 +6162,8 @@ function pintarEquipo(){
           nombre:function(a,b){ return a.ag.nombre.localeCompare(b.ag.nombre); },
           canal:function(a,b){ return a.ag.canal.localeCompare(b.ag.canal)
                                    || a.ag.nombre.localeCompare(b.ag.nombre); } };
-  r.sort(f[ORDEN]||f.peor);
+  var cols=COLS_EQ=columnasInd(r);
+  r.sort(f[ORDEN] || compararInd(ORDEN, cols) || f.peor);
 
   var h='<div class="rev" style="margin-bottom:16px"><div class="eqbar">'
     +'<span>Ordenar por</span>'
@@ -6079,12 +6174,24 @@ function pintarEquipo(){
     +'<div class="panelo gl blur rev"><div class="ph">'
     +'<span class="tt">Nómina</span><span class="ss">Chat y RRSS</span>'
     +'<span class="der"><button class="bt" onclick="window.print()">⎙ Imprimir</button></span>'
-    +'</div><div class="pc"><table class="dt"><thead><tr>'
+    +'</div><div class="pc"><table class="dt nom"><thead><tr>'
     +'<th>Agente</th><th>Canal</th><th class="cen">Pendientes</th>'
-    +'<th>Indicadores en meta</th><th class="cen">Lado a lado</th><th></th>'
+    +'<th>En meta</th>'
+    +cols.map(function(c,k){
+        var fl = ORDEN==='ind:'+c.nombre ? ' ▾' : ORDEN==='dni:'+c.nombre ? ' ▴' : '';
+        return '<th class="cen thi'+(fl?' act':'')+'"><button onclick="ordenarInd('+k+')" '
+          +'title="Ordenar por '+esc(c.nombre)+'">'+esc(c.nombre)+fl
+          +'<small>'+(c.metas.length===1? 'meta '+esc(c.metas[0])
+                    : c.metas.length? 'meta varía' : 'sin meta')+'</small></button></th>';
+      }).join('')
+    +'<th class="cen">Lado a lado</th><th></th>'
     +'</tr></thead><tbody>';
-  r.forEach(function(x){ h+=filaAgente(x); });
-  h+='</tbody></table></div></div>';
+  r.forEach(function(x){ h+=filaAgente(x, cols); });
+  h+='</tbody>'
+    +(cols.length? '<tfoot><tr><td class="nm">En meta</td><td></td><td></td><td></td>'
+        +cols.map(function(c){ return '<td class="cen">'+c.ok+' de '+c.con+'</td>'; }).join('')
+        +'<td></td><td></td></tr></tfoot>' : '')
+    +'</table></div></div>';
 
   /* Nombres que aparecen en el Excel pero no están en la lista del portal */
   var conocidos=AGENTES.map(function(a){ return norm(a.nombre); });

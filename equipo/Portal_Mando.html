@@ -7672,6 +7672,21 @@ function adivinarColumnas(){
   return cols;
 }
 
+/* Lo que ya se dijo de este informe manda, menos en lo que hoy es distinto:
+   la meta que trae el archivo es la vigente; una columna que hoy viene vacía
+   no se trae (borraría lo que hay), y una que antes venía vacía sí. */
+function recordar(antes, hoy){
+  return hoy.map(function(h,i){
+    var a=antes[i], vacia=h.vacia;
+    if(vacia && (a.tipo==='ind' || a.tipo==='extra')) return { tipo:'no', nombre:a.nombre, meta:'', vacia:true };
+    /* sin la marca: se guardó con una versión anterior, que no la anotaba */
+    if(a.tipo==='no' && !vacia && (a.vacia || (a.vacia===undefined && h.tipo==='ind'))) return h;
+    var r={}; Object.keys(a).forEach(function(k){ r[k]=a[k]; }); r.vacia=vacia;
+    if(r.tipo==='ind' && h.tipo==='ind' && h.meta) r.meta=h.meta;
+    return r;
+  });
+}
+function agenteEnFila(f){ return f.some(function(x){ return porNombre(x) || porCedula(x); }); }
 function analizarPegado(){
   var txt=document.getElementById('peg-txt').value;
   var g=partirPegado(txt);
@@ -7685,11 +7700,12 @@ function analizarPegado(){
     return r;
   });
   PEG.cols=adivinarColumnas();
+  PEG.cols.forEach(function(c,i){ c.vacia=!PEG.filas.some(function(f){ return String(f[i]||'').trim() && agenteEnFila(f); }); });
   PEG.firma=PEG.modo+'::'+(PEG.filas[0]||[]).join('|').slice(0,180);
   /* Si ya mapeó este mismo informe antes, se reusa lo que dijo */
   try{
     var g2=JSON.parse(localStorage.getItem('mando-mapeos')||'{}')[PEG.firma];
-    if(g2 && g2.length===PEG.cols.length) PEG.cols=g2;
+    if(g2 && g2.length===PEG.cols.length) PEG.cols=recordar(g2, PEG.cols);
   }catch(e){}
   pintarPegar();
 }

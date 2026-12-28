@@ -43,7 +43,7 @@ INDICADORES = [
     ('ENCUESTAS',      'pct',    0.80,  'mayor'),
     ('TIPIFICACION',   'pct',    0.98,  'mayor'),
     ('TMO',            'seg',    600,   'menor'),   # el BI: «Meta TMO Chat 600»
-    ('TMR',            'seg',    30,    'menor'),
+    ('TMR',            'seg',    600,   'menor'),   # misma meta que el TMO
     ('AUSENTISMO',     'pct',    0.03,  'menor'),
 ]
 PRODUCTIVIDAD = ['contestados', 'promedio_diario']

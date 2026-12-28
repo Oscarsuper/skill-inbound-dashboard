@@ -287,6 +287,18 @@ table.nom tfoot td:first-child{background:var(--gl-2)}
 .vi.ok{color:var(--ok);background:var(--ok-dim)}
 .vi.bad{color:var(--bad);background:var(--bad-dim);font-weight:700}
 .vi.nd{color:var(--ink-3)}
+.perbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 17px;border-bottom:1px solid var(--edge);background:var(--gl-2)}
+.perbar select,.perbar input{padding:7px 10px;border-radius:7px;border:1px solid var(--edge-hi);background:var(--abyss);color:var(--ink);color-scheme:light}
+body.oscuro .perbar input{color-scheme:dark}
+.perbar .q,table.hist .q{font-size:12px;color:var(--ink-3)}
+table.hist .q{display:block}
+table.hist th{white-space:nowrap}
+table.hist .cb{white-space:nowrap;font-size:12.5px}
+.cam.mal{color:var(--bad);font-weight:600}.cam.bien{color:var(--ok)}
+.lk{font:inherit;color:inherit;text-align:left;padding:0}
+.lk:hover{text-decoration:underline;text-underline-offset:3px}
+.xh{margin-left:3px;padding:2px 4px;font-size:10px;color:var(--ink-3);border-radius:4px}
+.xh:hover{color:var(--bad);background:var(--bad-dim)}
 .vi.viejo{background:none;box-shadow:inset 0 0 0 1px currentColor;font-weight:500}
 .vacio{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:13px;line-height:1.7}
 .vacio b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
@@ -638,7 +650,11 @@ body.sobrio #bot-log .bmg{animation:none}
   body{background:#fff;color:#000;font-size:11px}
   main{padding:0;max-width:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #v-equipo{page:nomina}
+  #v-equipo,#v-dias{page:nomina}
+  table.nom.hist td:last-child,table.nom.hist th:last-child{display:table-cell!important}
+  .xh,#v-dias .rejilla{display:none!important}
+  table.hist .cb,table.hist .q{font-size:8px!important}
+  #v-dias .panelo{break-inside:auto;overflow:visible}
   #v-equipo .panelo{break-inside:auto;overflow:visible}
   #v-equipo .sub{display:none}
   .pc{overflow:visible}
@@ -752,6 +768,11 @@ body.sobrio #bot-log .bmg{animation:none}
     </div>
 
     <!-- Detalle: una sola persona, con sus tres frentes -->
+    <div class="vista" id="v-dias">
+      <div class="cab"><h1>Día a <b>día</b></h1><div class="sub" id="s-dias"></div></div>
+      <div id="c-dias"></div>
+    </div>
+
     <div class="vista" id="v-detalle">
       <div class="cab rev">
         <h1 id="t-detalle">Resultados</h1>
@@ -5596,7 +5617,7 @@ function recuperarDatos(){
 }
 function borrarDatos(){
   if(!confirm('¿Borrar los indicadores, los pendientes y la malla guardados?\n\n'
-    +'Los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
+    +'El historial del día a día, los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
   IND=[]; PEND=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; FECHAS={ pend:0, malla:0 };
   try{ localStorage.removeItem('mando-datos'); }catch(e){}
   pintarPestanas(); irA('mando'); aviso('✔ Listo, empiezas de cero');
@@ -5628,9 +5649,271 @@ function notaFechas(){
     +'<button class="bt" onclick="borrarDatos()" title="Para empezar un mes nuevo">Empezar de cero</button></div>';
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   DÍA A DÍA
+   El tablero muestra cómo va el mes. Aquí se guarda, aparte, lo de cada
+   día, semana o mes, para ver quién viene bajando y quién lleva varios
+   seguidos en rojo. Vive en este navegador y no viaja a los agentes.
+   HIST[per][fecha][cédula][indicador] = [resultado, meta, sentido]
+   ══════════════════════════════════════════════════════════════════════ */
+function histVacio(){ return { v:1, dia:{}, semana:{}, mes:{} }; }
+var HIST=histVacio(), DIA={ per:'dia', ind:'', ced:'' }, DIA_COLS=14;
+var PERS={ dia:['Día','día','días'], semana:['Semana','semana','semanas'], mes:['Mes','mes','meses'] };
+function hayHist(){ return ['dia','semana','mes'].some(function(p){ return Object.keys(HIST[p]).length; }); }
+function persistirHist(){
+  if(PAQUETE || !MANDO) return;
+  try{ localStorage.setItem('mando-hist', JSON.stringify(HIST)); }
+  catch(e){ aviso('El historial está en pantalla, pero no se pudo guardar en este navegador: '+e.message, true); }
+}
+function recuperarHist(){
+  HIST=histVacio();
+  if(PAQUETE) return;
+  try{ unirHist(JSON.parse(localStorage.getItem('mando-hist')||'null')); }
+  catch(e){ aviso('No pude leer el historial guardado: '+e.message, true); }
+}
+/* Suma lo que falte; lo que ya está no se pisa. Devuelve cuántos sumó. */
+function unirHist(o){
+  var n=0;
+  ['dia','semana','mes'].forEach(function(p){
+    var d=(o && o[p])||{};
+    Object.keys(d).forEach(function(f){
+      if(!fechaDeInput(f)) return;
+      Object.keys(d[f]||{}).forEach(function(c){
+        Object.keys(d[f][c]||{}).forEach(function(i){
+          var v=d[f][c][i];
+          if(!Array.isArray(v) || typeof v[0]!=='number') return;
+          var ag=(HIST[p][f]=HIST[p][f]||{}), x=(ag[c]=ag[c]||{});
+          if(!x[i]){ x[i]=v; n++; }
+        });
+      });
+    });
+  });
+  if(n) persistirHist();
+  return n;
+}
+function isoDe(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+/* La fecha con la que se guarda: el día, el lunes de la semana o el 1 del mes */
+function inicioPer(per, f){
+  var d=fechaDeInput(f);
+  if(!d) return '';
+  if(per==='semana') d.setDate(d.getDate()-(d.getDay()+6)%7);
+  if(per==='mes') d.setDate(1);
+  return isoDe(d);
+}
+function nomPer(per, f, largo){
+  var d=fechaDeInput(f), m=function(x){ return MESES[x.getMonth()].slice(0,3); };
+  if(per==='mes') return MESES[d.getMonth()]+' '+d.getFullYear();
+  if(per==='semana'){
+    var g=new Date(d); g.setDate(g.getDate()+6);
+    return d.getDate()+(d.getMonth()!==g.getMonth()? ' '+m(d):'')+' al '+g.getDate()+' '+m(g);
+  }
+  return largo ? fechaLarga(f) : DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+m(d);
+}
+function guardarHist(per, f, c, ind, res, meta, dir){
+  if(res==null) return false;                    // sin dato no es un cero: no vino
+  if(meta==null){
+    Object.keys(HIST[per]).sort().forEach(function(k){
+      var v=(HIST[per][k][c]||{})[ind]; if(v && v[1]!=null) meta=v[1]; });
+  }
+  var a=(HIST[per][f]=HIST[per][f]||{}), x=(a[c]=a[c]||{});
+  x[ind]=[res, meta==null?null:meta, dir];
+  return true;
+}
+
+/* ── De cuándo es lo que se está pegando ─────────────────────────────── */
+function perPeg(){ return PEG.per||'mes'; }
+function fPeg(){
+  /* La fecha escogida solo vale el mismo día: si el portal se queda abierto
+     de un día para otro, lo de hoy no puede guardarse como de ayer. */
+  if(PEG.f && PEG.fHoy===hoyInput()) return PEG.f;
+  return hoyInput();
+}
+/* Al cambiar de mes a semana o a día se vuelve a hoy: la fecha anterior no aplica */
+function ponerPer(p){ if(p!==perPeg()) PEG.f=undefined; PEG.per=p; pintarPegar(); }
+function ponerF(v){ PEG.f=v; PEG.fHoy=hoyInput(); notaPer(); }
+function barraPer(){
+  if(PEG.modo!=='ind') return '';
+  var per=perPeg(), ini=inicioPer(per, fPeg()), ctl='';
+  if(per==='dia')
+    ctl='<input type="date" id="peg-f" aria-label="Día" max="'+hoyInput()+'" value="'+esc(fPeg())+'" onchange="ponerF(this.value)">';
+  else {
+    var d=fechaDeInput(inicioPer(per, hoyInput())), op=[];
+    for(var i=0;i<12;i++){
+      var f=isoDe(d);
+      op.push('<option value="'+f+'"'+(f===ini?' selected':'')+'>'+nomPer(per,f)+'</option>');
+      per==='mes' ? d.setMonth(d.getMonth()-1) : d.setDate(d.getDate()-7);
+    }
+    ctl='<select id="peg-f" aria-label="'+PERS[per][0]+'" onchange="ponerF(this.value)">'+op.join('')+'</select>';
+  }
+  return '<div class="perbar"><b>¿De cuándo son estos datos?</b>'
+    +['mes','semana','dia'].map(function(p){
+        return '<button class="bt'+(p===per?' cian':'')+'" aria-pressed="'+(p===per)+'" onclick="ponerPer(\''+p+'\')">'+PERS[p][0]+'</button>'; }).join('')
+    +ctl+'<span class="q" id="peg-nota"></span></div>';
+}
+function notaPer(){
+  var e=document.getElementById('peg-nota'); if(!e) return;
+  var per=perPeg(), f=PEG.f==='' ? '' : inicioPer(per, fPeg());
+  e.textContent = !f ? 'Escoge la fecha.'
+    : per==='mes' ? 'Actualiza el tablero y queda en el historial.'
+    : 'Se guarda en «Día a día» como '+nomPer(per,f,true)+'. No cambia el tablero del mes.';
+}
+
+/* ── La pantalla ─────────────────────────────────────────────────────── */
+function estHist(ind, v){ return v[1]==null ? 'nd' : veredicto(ind, v[0], v[1], null, v[2]); }
+function peorQue(a, b, dir){ return dir==='menor' ? a>b : a<b; }
+/* De lo más reciente hacia atrás: cuántos seguidos en rojo y cuántos
+   seguidos empeorando. Los días sin dato (descansos) no cortan la racha. */
+function rachas(ind, vs){
+  var r={ rojo:0, baja:0, dif:null, ult:vs[0]||null };
+  while(vs[r.rojo] && estHist(ind, vs[r.rojo])==='bad') r.rojo++;
+  while(vs[r.baja+1] && peorQue(vs[r.baja][0], vs[r.baja+1][0], vs[0][2])) r.baja++;
+  if(vs[1]) r.dif=vs[0][0]-vs[1][0];
+  return r;
+}
+function textoCambio(ind, r){
+  if(r.dif===null) return '<span class="vi nd">—</span>';
+  if(Math.abs(r.dif)<1e-9) return '<span class="q">igual</span>';
+  var a=Math.abs(r.dif), mal=peorQue(r.dif, 0, r.ult[2]);
+  var t=/%$/.test(fmt(r.ult[0], ind)) ? (a*100).toFixed(1).replace('.',',')+' pts' : fmt(a, ind);
+  return '<span class="cam '+(mal?'mal':'bien')+'">'+(mal?'Empeoró ':'Mejoró ')+t+'</span>'
+    +(r.baja>1? '<span class="q">'+r.baja+' veces seguidas</span>' : '');
+}
+function verDias(k, v){
+  DIA[k]=v;
+  if(k==='per') DIA.ced='';
+  pintarHist();
+}
+function indsHist(per){
+  var s={};
+  Object.keys(HIST[per]).forEach(function(f){ AGENTES.forEach(function(a){
+    Object.keys(HIST[per][f][ced(a.ced)]||{}).forEach(function(i){ s[i]=1; }); }); });
+  return Object.keys(s).sort();
+}
+function botonesResp(){
+  return '<span class="der" style="margin-left:auto;display:flex;gap:7px">'
+    +'<button class="bt" onclick="respaldoLAL()" title="Guarda el historial y los lado a lado en un archivo">⬇ Respaldo</button>'
+    +'<button class="bt" onclick="document.getElementById(\'hist-file\').click()">⬆ Restaurar</button>'
+    +'<input type="file" id="hist-file" accept=".json" style="display:none" onclick="this.value=\'\'" onchange="restaurarLAL(this.files)"></span>';
+}
+function pintarHist(){
+  var c=document.getElementById('c-dias'), s=document.getElementById('s-dias');
+  var per=DIA.per, inds=indsHist(per);
+  var barra='<div class="eqbar"><span class="et">Ver por</span>'
+    +['dia','semana','mes'].map(function(p){ return '<button class="bt'+(p===per?' cian':'')+'" aria-pressed="'+(p===per)+'" onclick="verDias(\'per\',\''+p+'\')">'+PERS[p][0]+'</button>'; }).join('')
+    +botonesResp()+'</div>';
+  if(!inds.length){
+    s.textContent='Quién viene bajando y quién lleva varios seguidos en rojo.';
+    c.innerHTML=barra+'<div class="panelo"><div class="vacio"><b>Todavía no hay datos por '+PERS[per][1]+'</b><br>'
+      +'En el BI filtra '+(per==='mes'?'el mes':per==='semana'?'la semana':'el día')+', copia la tabla y ve a '
+      +'<b>Pegar del BI</b>. Antes de guardar, marca <b>'+PERS[per][0]+'</b> y escoge la fecha.<br><br>'
+      +'<button class="bt cian" onclick="PEG.per=\''+per+'\';PEG.f=undefined;irA(\'pegar\')">Pegar del BI</button></div></div>';
+    return;
+  }
+  if(inds.indexOf(DIA.ind)<0) DIA.ind=inds[0];
+  var ag1=DIA.ced ? AGENTES.filter(function(a){ return ced(a.ced)===DIA.ced; })[0] : null;
+  var ks = ag1 ? inds.map(function(i){ return { c:DIA.ced, i:i, n:i }; })
+               : AGENTES.map(function(a){ return { c:ced(a.ced), i:DIA.ind, n:a.nombre }; });
+  var dato=function(f,k){ return (HIST[per][f][k.c]||{})[k.i]||null; };
+  var fs=Object.keys(HIST[per]).filter(function(f){ return ks.some(function(k){ return dato(f,k); }); }).sort().reverse();
+  ks.forEach(function(k){ k.r=rachas(k.i, fs.map(function(f){ return dato(f,k); }).filter(Boolean)); });
+  ks=ks.filter(function(k){ return !ag1 || k.r.ult; });
+  if(!ag1) ks.sort(function(a,b){
+    if(!a.r.ult || !b.r.ult) return (!a.r.ult)-(!b.r.ult) || a.n.localeCompare(b.n);
+    return b.r.rojo-a.r.rojo || b.r.baja-a.r.baja
+      || (a.r.ult[2]==='menor' ? b.r.ult[0]-a.r.ult[0] : a.r.ult[0]-b.r.ult[0]) || a.n.localeCompare(b.n);
+  });
+  var vis=fs.slice(0,DIA_COLS), h=barra;
+  s.textContent = (ag1? ag1.nombre+' · todos sus indicadores' : DIA.ind+' · toca un nombre para ver todos sus indicadores')
+    +' · lo más reciente va primero';
+  h+='<div class="eqbar"><span class="et">'+(ag1?'Agente':'Indicador')+'</span>'
+    +(ag1? '<button class="bt" onclick="verDias(\'ced\',\'\')">← Todo el equipo</button>'
+         : inds.map(function(i,k){ return '<button class="bt'+(i===DIA.ind?' cian':'')+'" aria-pressed="'+(i===DIA.ind)+'" onclick="verDias(\'ind\',indsHist(DIA.per)['+k+'])">'+esc(i)+'</button>'; }).join(''))
+    +'</div>';
+  if(!ag1){
+    var u=fs[0], con=ks.filter(function(k){ return dato(u,k); });
+    var ok=con.filter(function(k){ return estHist(k.i,dato(u,k))==='ok'; }).length;
+    var rj=ks.filter(function(k){ return k.r.rojo>1; }).length, bj=ks.filter(function(k){ return k.r.baja>1; }).length;
+    h+='<div class="rejilla" style="margin-bottom:16px">'
+      +tarjeta('En meta', ok+' de '+con.length, ok===con.length?'ok':'neutro', nomPer(per,u,true))
+      +tarjeta('Seguidos en rojo', rj, rj?'bad':'ok', 'dos '+PERS[per][2]+' o más')
+      +tarjeta('Vienen empeorando', bj, bj?'bad':'ok', 'dos veces seguidas o más')
+      +tarjeta('Sin dato', AGENTES.length-con.length, 'neutro', nomPer(per,u,true))
+      +'</div>';
+  }
+  h+='<div class="panelo"><div class="ph"><span class="tt">'+esc(ag1?ag1.nombre:DIA.ind)+'</span>'
+    +'<span class="ss">'+(fs.length>vis.length? 'Se ven los últimos '+vis.length+' de '+fs.length : fs.length+' '+PERS[per][fs.length===1?1:2]+' con datos')+'</span>'
+    +'<span class="der"><button class="bt" onclick="window.print()">⎙ Imprimir</button></span></div>'
+    +'<div class="pc"><table class="dt nom hist"><thead><tr><th>'+(ag1?'Indicador':'Agente')+'</th>'
+    +'<th class="cen">Seguidos en rojo</th><th>Último cambio</th>'
+    +vis.map(function(f){ return '<th class="cen">'+esc(nomPer(per,f))
+        +(ag1?'':'<button class="xh" onclick="borrarPer(\''+f+'\')" title="Borrar este dato, por si quedó con la fecha equivocada" aria-label="Borrar '+esc(DIA.ind+' de '+nomPer(per,f))+'">✕</button>')+'</th>'; }).join('')
+    +'</tr></thead><tbody>'
+    +ks.map(function(k){
+      return '<tr><td class="nm">'+(ag1? esc(k.n) : '<button class="lk" onclick="verDias(\'ced\',\''+esc(k.c)+'\')">'+esc(k.n)+'</button>')+'</td>'
+        +'<td class="cen">'+(!k.r.ult? '<span class="etq gr">Sin datos</span>'
+            : k.r.rojo? '<span class="etq '+(k.r.rojo>1?'bad':'wn')+'">'+k.r.rojo+' '+PERS[per][k.r.rojo===1?1:2]+'</span>'
+            : estHist(k.i,k.r.ult)==='nd'? '<span class="etq gr">Sin meta</span>' : '<span class="etq ok">En meta</span>')+'</td>'
+        +'<td class="cb">'+textoCambio(k.i,k.r)+'</td>'
+        +vis.map(function(f){
+            var v=dato(f,k); if(!v) return '<td class="cen"><span class="vi nd" title="Sin dato">—</span></td>';
+            return '<td class="cen"><span class="vi '+estHist(k.i,v)+'" title="'+esc(v[1]==null?'Sin meta':'Meta '+(v[2]==='menor'?'≤ ':'≥ ')+fmt(v[1],k.i))+'">'+esc(fmt(v[0],k.i))+'</span></td>';
+          }).join('')+'</tr>';
+    }).join('')+'</tbody>'
+    +(ag1?'':'<tfoot><tr><td class="nm">En meta</td><td></td><td></td>'+vis.map(function(f){
+        var con=ks.filter(function(k){ return dato(f,k); });
+        return '<td class="cen">'+con.filter(function(k){ return estHist(k.i,dato(f,k))==='ok'; }).length+' de '+con.length+'</td>'; }).join('')+'</tr></tfoot>')
+    +'</table></div></div>';
+  c.innerHTML=h;
+}
+function borrarPer(f){
+  var per=DIA.per, i=DIA.ind;
+  if(!confirm('¿Borrar '+i+' de '+nomPer(per,f,true)+'?\n\nSolo se borra del historial; lo demás queda igual.')) return;
+  Object.keys(HIST[per][f]).forEach(function(c){
+    delete HIST[per][f][c][i];
+    if(!Object.keys(HIST[per][f][c]).length) delete HIST[per][f][c];
+  });
+  if(!Object.keys(HIST[per][f]).length) delete HIST[per][f];
+  persistirHist(); pintarHist(); aviso('✔ Borrado');
+}
+
+/* ── El informe como archivo ─────────────────────────────────────────
+   Para cuando el BI lo mande por correo o deje exportarlo. Los títulos no
+   siempre van en la primera fila, así que se ubican por los agentes. */
+function cargarInforme(files){
+  if(!files || !files.length) return;
+  if(typeof XLSX==='undefined'){ aviso('No se cargó el lector de Excel. Revisa la conexión y vuelve a abrir el portal.', true); return; }
+  var file=files[0], fr=new FileReader();
+  fr.onerror=function(){ aviso('No se pudo abrir «'+file.name+'»', true); };
+  fr.onload=function(ev){
+    try{
+      var wb;
+      if(/\.(csv|txt)$/i.test(file.name)){
+        var t; try{ t=new TextDecoder('utf-8',{fatal:true}).decode(ev.target.result); }
+        catch(e){ t=new TextDecoder('windows-1252').decode(ev.target.result); }
+        wb=XLSX.read(t.replace(/^\uFEFF/,''), {type:'string', raw:true});
+      } else wb=XLSX.read(ev.target.result, {type:'array'});
+      var mejor=null, n=0, ag=function(r){ return r.some(function(x){ return porNombre(x) || porCedula(x); }); };
+      wb.SheetNames.forEach(function(s){
+        var g=XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, raw:false, defval:'', blankrows:false});
+        var k=g.filter(ag).length; if(k>n){ n=k; mejor=g; }
+      });
+      if(!mejor){ aviso('En «'+file.name+'» no encontré a nadie de tu nómina.', true); return; }
+      var p=0; while(!ag(mejor[p])) p++;
+      var cab=p-1; while(cab>0 && mejor[cab].filter(function(x){ return String(x).trim(); }).length<2) cab--;
+      mejor=mejor.slice(Math.max(0,cab));
+      document.getElementById('peg-txt').value=mejor.map(function(r){
+        return r.map(function(x){ return String(x).replace(/[\t\r\n]+/g,' '); }).join('\t'); }).join('\n');
+      analizarPegado();
+    }catch(e){ aviso('No se pudo leer «'+file.name+'»: '+e.message, true); }
+  };
+  fr.readAsArrayBuffer(file);
+}
+
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
-  if(mando) recuperarDatos();
+  if(mando){ recuperarDatos(); recuperarHist(); }
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -5662,7 +5945,7 @@ function abrirSesion(quien, mando){
 function salir(){
   YO=null; MANDO=false; FOCO=null;
   if(!PAQUETE){
-    IND=[]; PEND=[]; AUD=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL='';
+    IND=[]; PEND=[]; AUD=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; HIST=histVacio(); DIA.ced='';
     /* Sin esto, al volver a entrar la lista estaba vacía y el siguiente
        lado a lado que se guardara borraba todos los anteriores. */
     recuperarLAL();
@@ -5681,7 +5964,7 @@ function salir(){
 /* ══ NAVEGACIÓN ══════════════════════════════════════════════════════ */
 function pintarPestanas(){
   var lista = MANDO
-    ? [['mando','Mando'],['equipo','Mi equipo'],['detalle','Agente'],
+    ? [['mando','Mando'],['equipo','Mi equipo'],['dias','Día a día'],['detalle','Agente'],
        ['pegar','Pegar del BI'],['turnos','Turnos'],['paquete','Portal de agentes']]
     : [['detalle','Mis resultados']];
   if(!MANDO && misTurnos().length) lista.push(['turnos','Mi semana']);
@@ -5854,6 +6137,7 @@ var DIA_TUR='';
 function pintarVista(v){
   if(v==='mando')        pintarMando();
   else if(v==='equipo')  pintarEquipo();
+  else if(v==='dias')    pintarHist();
   else if(v==='detalle') pintarDetalle();
   else if(v==='turnos')  pintarTurnos();
   else if(v==='juegos')  pintarJuegos();
@@ -6708,11 +6992,11 @@ function recuperarLAL(){
   }catch(e){}
 }
 function respaldoLAL(){
-  if(!AUD.length){ aviso('Todavía no hay acompañamientos.', true); return; }
-  var b=new Blob([JSON.stringify(AUD.filter(function(a){ return a.lid; }), null, 1)],
+  if(!AUD.length && !hayHist()){ aviso('Todavía no hay nada que respaldar.', true); return; }
+  var b=new Blob([JSON.stringify({ v:2, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST })],
     {type:'application/json'});
   var u=URL.createObjectURL(b), a=document.createElement('a');
-  a.href=u; a.download='Lado_a_lado_'+hoyInput()+'.json';
+  a.href=u; a.download='Respaldo_portal_'+hoyInput()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(u); }, 5000);
   aviso('✔ Respaldo descargado');
@@ -6722,14 +7006,16 @@ function restaurarLAL(files){
   var fr=new FileReader();
   fr.onload=function(ev){
     try{
-      var v=JSON.parse(ev.target.result);
+      var v=JSON.parse(ev.target.result), dias=0;
+      /* Los respaldos viejos eran solo la lista de lado a lado */
+      if(v && v.hist){ dias=unirHist(v.hist); v=v.lal||[]; }
       if(!Array.isArray(v)) throw new Error('el archivo no trae una lista');
       var ya={}; AUD.forEach(function(a){ if(a.lid) ya[a.lid]=1; });
       var n=0;
       v.forEach(function(a){ if(a && a.lid && !ya[a.lid]){ AUD.push(a); n++; } });
       persistirLAL();
-      aviso('✔ '+n+' acompañamiento(s) recuperado(s)');
-      pintarDetalle();
+      aviso('✔ '+n+' acompañamiento(s) recuperado(s)'+(dias? ' · '+dias+' dato(s) del historial':''));
+      pintarVista(VISTA);
     }catch(e){ aviso('No se pudo leer el respaldo: '+e.message, true); }
     var f=document.getElementById('lal-file'); if(f) f.value='';
   };
@@ -6811,7 +7097,7 @@ function pintarAuditorias(d){
     +'<button class="bt cian" onclick="nuevoLAL()">＋ Nuevo acompañamiento</button>'
     +'<span class="der" style="margin-left:auto;display:flex;gap:7px">'
     +'<button class="bt" onclick="respaldoLAL()" '
-      +'title="Guarda los acompañamientos en un archivo, por si cambias de equipo">'
+      +'title="Guarda los acompañamientos y el historial en un archivo, por si cambias de equipo">'
       +'⬇ Respaldo</button>'
     +'<button class="bt" onclick="document.getElementById(\'lal-file\').click()">'
       +'⬆ Restaurar</button>'
@@ -7327,7 +7613,7 @@ function analizarPegado(){
   pintarPegar();
 }
 function reiniciarPegado(){
-  PEG={filas:[],cols:[],ancho:0,firma:'',modo:PEG.modo}; pintarPegar();
+  PEG={filas:[],cols:[],ancho:0,firma:'',modo:PEG.modo,per:PEG.per,f:PEG.f||undefined,fHoy:PEG.fHoy}; pintarPegar();
 }
 
 /* Los tableros del AlmaBI traen la meta al lado: «% ADH | Meta % ADH».
@@ -7406,6 +7692,8 @@ function pintarPegar(){
       +'<div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">'
       +'<button class="bt cian" onclick="analizarPegado()">Analizar lo pegado</button>'
       +'<button class="bt" onclick="document.getElementById(\'peg-txt\').value=\'\'">Limpiar</button>'
+      +'<button class="bt" onclick="document.getElementById(\'peg-arch\').click()" title="Si el BI te deja exportarlo o te lo manda por correo">⬆ Cargar el informe en Excel o CSV</button>'
+      +'<input type="file" id="peg-arch" accept=".xlsx,.xls,.csv" style="display:none" onclick="this.value=\'\'" onchange="cargarInforme(this.files)">'
       +'</div></div></div>'
       +'<div class="nota rev"><b>Cómo funciona.</b> En el BI pon los filtros que quieras '
       +'—el mes, tu nombre en Supervisor, la vista por Agente— selecciona la tabla y cópiala. '
@@ -7423,8 +7711,8 @@ function pintarPegar(){
     +'<span class="ss" id="peg-cuenta"></span>'
     +'<span class="der">'
     +'<button class="bt" onclick="reiniciarPegado()">Pegar otra cosa</button>'
-    +'<button class="bt cian" id="peg-ok" onclick="aplicarPegado()">Traer al tablero</button>'
-    +'</span></div><div class="pc"><table class="map"><thead><tr>';
+    +'<button class="bt cian" id="peg-ok" onclick="aplicarPegado()">'+(PEG.modo==='ind' && perPeg()!=='mes'? 'Guardar en el día a día' : 'Traer al tablero')+'</button>'
+    +'</span></div>'+barraPer()+'<div class="pc"><table class="map"><thead><tr>';
   PEG.cols.forEach(function(col,i){
     h+='<th><select onchange="tocarCol('+i+',\'tipo\',this.value,true)">'
       +tiposCol().map(function(o){
@@ -7460,7 +7748,7 @@ function pintarPegar(){
     +(PEG.filas.length>14? ' Se muestran las primeras 14 de '+PEG.filas.length+'.' : '')
     +'</div></div>';
   c.innerHTML=h;
-  contarPegado();
+  contarPegado(); notaPer();
   activarCristal(c); revelar(c);
 }
 
@@ -7515,9 +7803,11 @@ function aplicarPegado(){
                   dir:c.dir||dirPorNombre(c.nombre) });
   });
   if(!inds.length){ aviso('Marca al menos una columna como indicador.', true); return; }
+  var per=perPeg(), f0 = PEG.f==='' ? '' : inicioPer(per, fPeg());
+  if(!f0 || f0>hoyInput()){ aviso('Escoge de cuándo son los datos; no puede ser una fecha futura.', true); return; }
 
   var hoja = PEG.cols.length ? 'Pegado del BI' : 'Pegado del BI';
-  var traidos=0, nuevos=0, ahora=Date.now();
+  var traidos=0, nuevos=0, ahora=Date.now(), atras='', guardados=0;
   PEG.filas.forEach(function(f){
     var ag=agenteDeFila(f);
     if(!ag) return;
@@ -7525,6 +7815,12 @@ function aplicarPegado(){
     var c=ced(ag.ced);
     var reg=IND.filter(function(x){ return x.ced===c; })[0]
          || IND.filter(function(x){ return norm(x.nombre)===norm(ag.nombre); })[0];
+    /* Todo queda en el historial; al tablero solo pasa lo del mes */
+    inds.forEach(function(d){
+      var y=reg && (reg.todos||reg.inds).filter(function(x){ return x.nombre===d.nombre; })[0];
+      if(guardarHist(per, f0, c, d.nombre, numeroPegado(f[d.i]), d.meta!=null? d.meta : (y? y.meta : null), d.dir)) guardados++;
+    });
+    if(per!=='mes') return;
     if(!reg){
       reg={ ced:c, nombre:ag.nombre, skill:ag.canal||'', jefe:'', hoja:hoja,
             inds:[], todos:[], extras:[], sinMedir:[] };
@@ -7536,6 +7832,8 @@ function aplicarPegado(){
       var meta=(d.meta!=null) ? d.meta : null;
       var ya=reg.todos.filter(function(x){ return x.nombre===d.nombre; })[0];
       if(!ya){ ya={nombre:d.nombre}; reg.todos.push(ya); }
+      if(ya.mes && ya.mes>f0){ atras=ya.mes; return; }     // un mes viejo no pisa al actual
+      ya.mes=f0;
       if(meta==null && ya.meta!=null) meta=ya.meta;      // conserva la meta anterior
       ya.res=res; ya.meta=meta; ya.dir=d.dir; ya.act=ahora;
       ya.resTxt=fmt(res, d.nombre);
@@ -7553,6 +7851,14 @@ function aplicarPegado(){
     localStorage.setItem('mando-mapeos', JSON.stringify(m));
   }catch(e){}
 
+  persistirHist();
+  if(per!=='mes' || atras){
+    DIA.per=per; DIA.ind=inds[0].nombre; DIA.ced='';
+    aviso(!guardados ? 'Ninguna celda traía un número: no se guardó nada.'
+      : '✔ '+traidos+' agente(s) · '+nomPer(per,f0,true)+(atras? ' · el tablero sigue en '+nomPer('mes',atras) : ''), !guardados);
+    if(atras) persistirDatos();
+    reiniciarPegado(); irA('dias'); return;
+  }
   if(!ARCH_RES) ARCH_RES='Pegado del BI';
   persistirDatos();
   aviso('✔ '+traidos+' agente(s) · '+inds.length+' indicador(es)'

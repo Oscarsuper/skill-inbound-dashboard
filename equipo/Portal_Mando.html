@@ -287,6 +287,7 @@ table.nom tfoot td:first-child{background:var(--gl-2)}
 .vi.ok{color:var(--ok);background:var(--ok-dim)}
 .vi.bad{color:var(--bad);background:var(--bad-dim);font-weight:700}
 .vi.nd{color:var(--ink-3)}
+.vi.viejo{background:none;box-shadow:inset 0 0 0 1px currentColor;font-weight:500}
 .vacio{padding:44px 20px;text-align:center;color:var(--ink-3);font-size:13px;line-height:1.7}
 .vacio b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
 .vacio .ic{font-size:26px;color:var(--ink-4);margin-bottom:10px}
@@ -5564,8 +5565,72 @@ function entrar(){
   abrirSesion(yo, false);
 }
 
+/* ── Los datos se quedan ─────────────────────────────────────────────
+   Lo pegado del BI y la malla se guardan en este navegador, para no
+   volver a cargarlos cada vez que se abre el portal. Solo los recupera
+   la cuenta de supervisión, y cada indicador recuerda de cuándo es. */
+var FECHAS={ pend:0, malla:0 };
+function persistirDatos(){
+  if(PAQUETE || !MANDO) return;
+  try{
+    localStorage.setItem('mando-datos', JSON.stringify({ v:1, ind:IND, pend:PEND, malla:MALLA,
+      res:ARCH_RES, mal:ARCH_MAL, fechas:FECHAS }));
+  }catch(e){ aviso('Los datos están en pantalla, pero no se pudieron guardar en este navegador: '+e.message, true); }
+}
+function recuperarDatos(){
+  if(PAQUETE) return;
+  try{
+    var d=JSON.parse(localStorage.getItem('mando-datos')||'null');
+    if(!d || d.v!==1) return;
+    var docs={}, noms={};
+    AGENTES.forEach(function(a){ docs[ced(a.ced)]=1; noms[norm(a.nombre)]=1; });
+    /* Quien ya salió de la nómina no vuelve por la puerta de atrás */
+    IND=(d.ind||[]).filter(function(x){ return docs[x.ced] || noms[norm(x.nombre)]; });
+    PEND=(d.pend||[]).filter(function(x){ return noms[norm(x.agente)]; });
+    /* «inds» y «todos» son los mismos objetos: al leerlos quedan duplicados */
+    IND.forEach(function(f){ if(f.todos) f.inds=f.todos.slice(); });
+    MALLA=d.malla||[]; ARCH_RES=d.res||''; ARCH_MAL=d.mal||'';
+    FECHAS=d.fechas||{ pend:0, malla:0 };
+    recalcularFaltantes();
+  }catch(e){ aviso('No pude leer los datos guardados: '+e.message, true); }
+}
+function borrarDatos(){
+  if(!confirm('¿Borrar los indicadores, los pendientes y la malla guardados?\n\n'
+    +'Los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
+  IND=[]; PEND=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; FECHAS={ pend:0, malla:0 };
+  try{ localStorage.removeItem('mando-datos'); }catch(e){}
+  pintarPestanas(); irA('mando'); aviso('✔ Listo, empiezas de cero');
+}
+function cuando(t){
+  if(!t) return '';
+  var d=new Date(t), hoy=new Date();
+  var hora=d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  if(d.toDateString()===hoy.toDateString()) return 'hoy, '+hora;
+  return d.getDate()+' '+MESES[d.getMonth()].slice(0,3)
+    +(d.getFullYear()!==hoy.getFullYear()? ' '+d.getFullYear():'')+', '+hora;
+}
+/* Qué tan al día está cada cosa: del dato más reciente de cada indicador */
+function fechasInd(){
+  var f={};
+  IND.forEach(function(x){ x.inds.forEach(function(i){
+    if(i.act && !(f[i.nombre]>=i.act)) f[i.nombre]=i.act; }); });
+  return f;
+}
+function notaFechas(){
+  var f=fechasInd(), k=Object.keys(f), p=[];
+  k.sort(function(a,b){ return f[b]-f[a]; });
+  k.forEach(function(n){ p.push(esc(n)+' <b>'+cuando(f[n])+'</b>'); });
+  if(FECHAS.pend)  p.push('Pendientes <b>'+cuando(FECHAS.pend)+'</b>');
+  if(FECHAS.malla) p.push('Malla <b>'+cuando(FECHAS.malla)+'</b>');
+  if(!p.length) return '';
+  return '<div class="nota rev" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+    +'<span style="flex:1;min-width:240px"><b>Actualizado:</b> '+p.join(' · ')+'</span>'
+    +'<button class="bt" onclick="borrarDatos()" title="Para empezar un mes nuevo">Empezar de cero</button></div>';
+}
+
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
+  if(mando) recuperarDatos();
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -5596,7 +5661,12 @@ function abrirSesion(quien, mando){
 
 function salir(){
   YO=null; MANDO=false; FOCO=null;
-  if(!PAQUETE){ IND=[]; PEND=[]; AUD=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; }
+  if(!PAQUETE){
+    IND=[]; PEND=[]; AUD=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL='';
+    /* Sin esto, al volver a entrar la lista estaba vacía y el siguiente
+       lado a lado que se guardara borraba todos los anteriores. */
+    recuperarLAL();
+  }
   if(MED_MANDO) MED_MANDO.parar();
   if(MED_FOCO)  MED_FOCO.parar();
   MED_MANDO=MED_FOCO=null;
@@ -5705,7 +5775,7 @@ function recibirArchivos(files){
            de WFM. Los resultados se pegan del BI y los acompañamientos se
            escriben aquí mismo. */
         if(esMalla(wb)){
-          MALLA=leerMalla(wb); ARCH_MAL=file.name;
+          MALLA=leerMalla(wb); ARCH_MAL=file.name; FECHAS.malla=Date.now(); persistirDatos();
           leidos.push('Malla: '+MALLA.length+' registros');
         } else {
           aviso('Ese no es el archivo de la malla. Los resultados ya no se cargan por '
@@ -5872,6 +5942,7 @@ function pintarMando(){
                AUD.length+' acompañamientos cargados')
     +'</div></div>';
 
+  h+=notaFechas();
   /* Lo que la plantilla declara pero todavía está en blanco. Mientras
      siga así no cuenta, y vale la pena decirlo en vez de callarlo. */
   if(faltan.length){
@@ -6107,9 +6178,10 @@ function columnasInd(r){
   r.forEach(function(x){
     (x.ind? x.ind.inds : []).forEach(function(i){
       var c=por[i.nombre];
-      if(!c){ c=por[i.nombre]={ nombre:i.nombre, dir:dirDe(i), metas:[], ok:0, con:0 }; cols.push(c); }
+      if(!c){ c=por[i.nombre]={ nombre:i.nombre, dir:dirDe(i), metas:[], ok:0, con:0, act:0 }; cols.push(c); }
       if(i.metaTxt && c.metas.indexOf(metaCon(i))<0) c.metas.push(metaCon(i));
       c.con++;
+      if(i.act>c.act) c.act=i.act;
       if(i.estado==='ok') c.ok++;
     });
   });
@@ -6124,7 +6196,11 @@ function celdaInd(x, c){
   var t = i.res==null ? 'Sin dato: cuenta como que no cumple'
         : !i.metaTxt  ? 'No tiene meta: cuenta como que no cumple'
         : (i.estado==='ok'?'Cumple':'No cumple')+' · meta '+metaCon(i);
-  return '<td class="cen"><span class="vi '+i.estado+'" title="'+esc(t)+'">'+esc(i.resTxt)+'</span></td>';
+  /* Si a los demás se les actualizó y a esta persona no, se nota */
+  var viejo = i.act && c.act-i.act > 36e5;
+  if(i.act) t+=' · dato: '+cuando(i.act);
+  if(viejo) t+=' (no vino en la última actualización)';
+  return '<td class="cen"><span class="vi '+i.estado+(viejo?' viejo':'')+'" title="'+esc(t)+'">'+esc(i.resTxt)+'</span></td>';
 }
 /* Del título: primero, los que peor van en ese indicador; otra vez, al revés */
 function ordenarInd(k){
@@ -7421,7 +7497,7 @@ function aplicarPegado(){
   if(!inds.length){ aviso('Marca al menos una columna como indicador.', true); return; }
 
   var hoja = PEG.cols.length ? 'Pegado del BI' : 'Pegado del BI';
-  var traidos=0, nuevos=0;
+  var traidos=0, nuevos=0, ahora=Date.now();
   PEG.filas.forEach(function(f){
     var ag=agenteDeFila(f);
     if(!ag) return;
@@ -7441,7 +7517,7 @@ function aplicarPegado(){
       var ya=reg.todos.filter(function(x){ return x.nombre===d.nombre; })[0];
       if(!ya){ ya={nombre:d.nombre}; reg.todos.push(ya); }
       if(meta==null && ya.meta!=null) meta=ya.meta;      // conserva la meta anterior
-      ya.res=res; ya.meta=meta; ya.dir=d.dir;
+      ya.res=res; ya.meta=meta; ya.dir=d.dir; ya.act=ahora;
       ya.resTxt=fmt(res, d.nombre);
       ya.metaTxt=(meta==null? '' : fmt(meta, d.nombre));
       ya.pts=null;
@@ -7458,6 +7534,7 @@ function aplicarPegado(){
   }catch(e){}
 
   if(!ARCH_RES) ARCH_RES='Pegado del BI';
+  persistirDatos();
   aviso('✔ '+traidos+' agente(s) · '+inds.length+' indicador(es)'
         +(nuevos? ' · '+nuevos+' nuevo(s) en el tablero' : ''));
   reiniciarPegado();
@@ -7486,6 +7563,7 @@ function aplicarPendientes(){
   });
   if(!nuevos.length){ aviso('Ninguna fila corresponde a alguien de tu nómina.', true); return; }
   PEND = PEND.filter(function(p){ return !tocados[norm(p.agente)]; }).concat(nuevos);
+  FECHAS.pend=Date.now(); persistirDatos();
   try{
     var m=JSON.parse(localStorage.getItem('mando-mapeos')||'{}');
     m[PEG.firma]=PEG.cols;

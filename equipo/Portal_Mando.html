@@ -5722,6 +5722,44 @@ function guardarHist(per, f, c, ind, res, meta, dir){
   return true;
 }
 
+/* ── Datos que ya vienen en el archivo ───────────────────────────────
+   Cuando el portal se arma desde los Excel de la carpeta, trae los datos
+   adentro. Se suman UNA vez a lo que haya en este navegador: abrir de
+   nuevo el mismo archivo, o uno más viejo, no deshace lo que se pegó
+   después a mano. */
+function semilla(){
+  var e=document.getElementById('semilla');
+  try{ return e ? JSON.parse(e.textContent) : null; }catch(x){ return null; }
+}
+function sembrar(){
+  var s=PAQUETE ? null : semilla(), ult=0;
+  if(!s || !s.gen) return;
+  try{ ult=+localStorage.getItem('mando-semilla')||0; }catch(e){}
+  if(s.gen<=ult) return;
+  ['dia','semana','mes'].forEach(function(p){
+    Object.keys(s.hist[p]||{}).forEach(function(f){ Object.keys(s.hist[p][f]).forEach(function(c){
+      Object.keys(s.hist[p][f][c]).forEach(function(i){
+        var a=(HIST[p][f]=HIST[p][f]||{}), x=(a[c]=a[c]||{});
+        x[i]=s.hist[p][f][c][i]; }); }); });
+  });
+  (s.ind||[]).forEach(function(n){
+    var ya=IND.filter(function(x){ return x.ced===n.ced; })[0];
+    if(!ya){ n.inds=n.todos.slice(); IND.push(n); return; }
+    if(!ya.todos) ya.todos=ya.inds.slice();
+    n.todos.forEach(function(i){
+      var k=ya.todos.map(function(x){ return x.nombre; }).indexOf(i.nombre);
+      if(k<0) ya.todos.push(i);
+      else if(!(ya.todos[k].mes>i.mes)) ya.todos[k]=i;
+    });
+    ya.inds=ya.todos.slice();
+  });
+  recalcularFaltantes();
+  if(!ARCH_RES) ARCH_RES=s.origen||'Carpeta';
+  persistirDatos(); persistirHist();
+  try{ localStorage.setItem('mando-semilla', String(s.gen)); }catch(e){}
+  setTimeout(function(){ aviso('✔ Datos de la carpeta cargados: '+cuando(s.gen)); }, 1200);
+}
+
 /* ── De cuándo es lo que se está pegando ─────────────────────────────── */
 function perPeg(){ return PEG.per||'mes'; }
 function fPeg(){
@@ -5881,6 +5919,23 @@ function borrarPer(f){
 /* ── El informe como archivo ─────────────────────────────────────────
    Para cuando el BI lo mande por correo o deje exportarlo. Los títulos no
    siempre van en la primera fila, así que se ubican por los agentes. */
+function tablasDeLibro(nombre, buf){
+  var wb;
+  if(/\.(csv|txt)$/i.test(nombre)){
+    var t; try{ t=new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+    catch(e){ t=new TextDecoder('windows-1252').decode(buf); }
+    wb=XLSX.read(t.replace(/^\uFEFF/,''), {type:'string', raw:true});
+  } else wb=XLSX.read(buf, {type:'array'});
+  var ag=function(r){ return r.some(function(x){ return porNombre(x) || porCedula(x); }); };
+  return wb.SheetNames.map(function(s){
+    var g=XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, raw:false, defval:'', blankrows:false});
+    var n=g.filter(ag).length; if(!n) return null;
+    var p=0; while(!ag(g[p])) p++;
+    var cab=p-1; while(cab>0 && g[cab].filter(function(x){ return String(x).trim(); }).length<2) cab--;
+    return { hoja:s, n:n, txt:g.slice(Math.max(0,cab)).map(function(r){
+      return r.map(function(x){ return String(x).replace(/[\t\r\n]+/g,' '); }).join('\t'); }).join('\n') };
+  }).filter(Boolean);
+}
 function cargarInforme(files){
   if(!files || !files.length) return;
   if(typeof XLSX==='undefined'){ aviso('No se cargó el lector de Excel. Revisa la conexión y vuelve a abrir el portal.', true); return; }
@@ -5888,23 +5943,10 @@ function cargarInforme(files){
   fr.onerror=function(){ aviso('No se pudo abrir «'+file.name+'»', true); };
   fr.onload=function(ev){
     try{
-      var wb;
-      if(/\.(csv|txt)$/i.test(file.name)){
-        var t; try{ t=new TextDecoder('utf-8',{fatal:true}).decode(ev.target.result); }
-        catch(e){ t=new TextDecoder('windows-1252').decode(ev.target.result); }
-        wb=XLSX.read(t.replace(/^\uFEFF/,''), {type:'string', raw:true});
-      } else wb=XLSX.read(ev.target.result, {type:'array'});
-      var mejor=null, n=0, ag=function(r){ return r.some(function(x){ return porNombre(x) || porCedula(x); }); };
-      wb.SheetNames.forEach(function(s){
-        var g=XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, raw:false, defval:'', blankrows:false});
-        var k=g.filter(ag).length; if(k>n){ n=k; mejor=g; }
-      });
-      if(!mejor){ aviso('En «'+file.name+'» no encontré a nadie de tu nómina.', true); return; }
-      var p=0; while(!ag(mejor[p])) p++;
-      var cab=p-1; while(cab>0 && mejor[cab].filter(function(x){ return String(x).trim(); }).length<2) cab--;
-      mejor=mejor.slice(Math.max(0,cab));
-      document.getElementById('peg-txt').value=mejor.map(function(r){
-        return r.map(function(x){ return String(x).replace(/[\t\r\n]+/g,' '); }).join('\t'); }).join('\n');
+      var ts=tablasDeLibro(file.name, ev.target.result);
+      if(!ts.length){ aviso('En «'+file.name+'» no encontré a nadie de tu nómina.', true); return; }
+      ts.sort(function(a,b){ return b.n-a.n; });
+      document.getElementById('peg-txt').value=ts[0].txt;
       analizarPegado();
     }catch(e){ aviso('No se pudo leer «'+file.name+'»: '+e.message, true); }
   };
@@ -5913,7 +5955,7 @@ function cargarInforme(files){
 
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
-  if(mando){ recuperarDatos(); recuperarHist(); }
+  if(mando){ recuperarDatos(); recuperarHist(); sembrar(); }
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -8040,6 +8082,12 @@ function generarPortal(){
     aviso('Ojo: no se pudo desactivar la cuenta de supervisión en la copia. No la reparta.', true);
     return;
   }
+  /* Los datos de la carpeta traen el historial de todos: no viajan */
+  /* (solo si la hay: si no, el patrón encontraría esta misma línea) */
+  if(document.getElementById('semilla')){
+    salida=salida.replace(/<script id="semilla"[\s\S]*?<\/script>/, '');
+    if(salida.indexOf('<'+'script id="semilla" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
+  }
   /* Y sin el lector de Excel, que ya no hace falta: el archivo abre sin internet */
   salida=salida.replace(/<script id="lector-xlsx"[\s\S]*?<\/script>/,
     '<!-- Este portal trae los datos adentro: no necesita internet -->');
@@ -8761,7 +8809,10 @@ marca('mk-acc');
 activarCristal();
 addEventListener('resize', function(){ clearTimeout(window._rt);
   window._rt=setTimeout(pintarRuido, 260); });
-setTimeout(function(){ var u=document.getElementById('u'); if(u) u.focus(); }, 950);
+/* Solo si nadie ha empezado a escribir: si no, el cursor saltaba a «Usuario»
+   y la contraseña quedaba escrita a la vista. */
+setTimeout(function(){ var u=document.getElementById('u');
+  if(u && !u.value && (!document.activeElement || document.activeElement===document.body)) u.focus(); }, 950);
 </script>
 </body>
 </html>

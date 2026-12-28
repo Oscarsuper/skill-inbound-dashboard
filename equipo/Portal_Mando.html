@@ -17,45 +17,46 @@
 <style>
 /* ══════════════════════════════════════════════════════════════════════
    SISTEMA VISUAL · EJECUTIVO
-   Papel claro, tarjetas blancas, una línea de un píxel y verde del banco
-   para lo que hay que mirar. Nada de fondos animados ni de cristales: el
-   dato manda y la pantalla se lee de un vistazo, de día y en proyector.
-   El modo oscuro reusa los mismos nombres de color, en pizarra sobria.
+   Gris y negro. La barra de arriba es negra, el papel es gris claro y las
+   tarjetas blancas; los botones y lo escogido van en negro. Los únicos
+   colores son el verde y el rojo de cumple / no cumple (y el ámbar de los
+   avisos): si algo tiene color, es porque hay que mirarlo.
    ══════════════════════════════════════════════════════════════════════ */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   /* Superficies */
-  --void:#F1F4F8; --abyss:#FFFFFF; --deep:#F8FAFC; --deep2:#EDF1F6;
-  /* Acento: el verde del banco, y pizarra para lo secundario */
-  --cyan:#0F6B3F; --cyan-hi:#0B5733; --cyan-dim:#DCEDE3;
-  --violet:#334155; --violet-hi:#1E293B; --violet-dim:#E2E8F0;
-  --mag:#7A5B12;
+  --void:#EBEBEC; --abyss:#FFFFFF; --deep:#F5F5F6; --deep2:#E4E4E6;
+  /* Acento: negro. «cyan» y «violet» son nombres viejos que usa el código */
+  --cyan:#1C1C1E; --cyan-hi:#000000; --cyan-dim:#DEDEE1;
+  --violet:#48484C; --violet-hi:#2C2C2F; --violet-dim:#EAEAEC;
+  --mag:#5A5A5F;
   /* Estados */
-  --ok:#157347; --ok-dim:#E6F4EC; --warn:#B54708; --warn-dim:#FEF0E3;
-  --bad:#B42318; --bad-dim:#FDECEA;
+  --ok:#1B7043; --ok-dim:#E3F1E8; --warn:#9A4A06; --warn-dim:#FBEEDD;
+  --bad:#B42318; --bad-dim:#FBE9E7;
   /* Tinta */
-  --ink:#101828; --ink-2:#475467; --ink-3:#667085; --ink-4:#98A2B3;
+  --ink:#161618; --ink-2:#434347; --ink-3:#626268; --ink-4:#8C8C92;
   /* Superficies de componente */
-  --gl:#FFFFFF; --gl-2:#F8FAFC;
-  --edge:#E4E7EC; --edge-hi:#D0D5DD;
-  --sh:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.07);
-  --sh-2:0 4px 10px -4px rgba(16,24,40,.12), 0 2px 4px -2px rgba(16,24,40,.06);
+  --gl:#FFFFFF; --gl-2:#F5F5F6;
+  --edge:#DDDDE0; --edge-hi:#C4C4C9;
+  --sh:0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.07);
+  --sh-2:0 4px 10px -4px rgba(0,0,0,.18), 0 2px 4px -2px rgba(0,0,0,.08);
   --rad:10px;
   --mono:'JetBrains Mono','Cascadia Mono',ui-monospace,'SF Mono',Consolas,monospace;
   --sans:'Segoe UI Variable Text','Segoe UI',Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
 }
-/* ── Modo oscuro: los mismos papeles, en pizarra ───────────────────── */
-body.oscuro{
-  --void:#0D1420; --abyss:#141C2A; --deep:#111927; --deep2:#1B2534;
-  --cyan:#3DBB7D; --cyan-hi:#79D6A6; --cyan-dim:#16331F;
-  --violet:#94A3B8; --violet-hi:#CBD5E1; --violet-dim:#1E293B;
-  --ok:#4ADE80; --ok-dim:#15301F; --warn:#FBBF24; --warn-dim:#33250A;
-  --bad:#F87171; --bad-dim:#36171A;
-  --ink:#E8EEF7; --ink-2:#A9B6CA; --ink-3:#7F8EA6; --ink-4:#5C6B80;
-  --gl:#141C2A; --gl-2:#1A2434;
-  --edge:#253146; --edge-hi:#32405A;
-  --sh:0 1px 2px rgba(0,0,0,.35); --sh-2:0 6px 16px -6px rgba(0,0,0,.6);
+/* ── En negro: la barra de arriba siempre, y todo en modo oscuro ───── */
+body.oscuro, nav{
+  --void:#0E0E0F; --abyss:#19191B; --deep:#141415; --deep2:#2A2A2D;
+  --cyan:#E6E6E8; --cyan-hi:#FFFFFF; --cyan-dim:#333337;
+  --violet:#A5A5AB; --violet-hi:#D4D4D8; --violet-dim:#29292C;
+  --ok:#5CCB8C; --ok-dim:#17301F; --warn:#F0B44C; --warn-dim:#33270F;
+  --bad:#F58277; --bad-dim:#3A1B18;
+  --ink:#F2F2F3; --ink-2:#BDBDC2; --ink-3:#97979D; --ink-4:#74747A;
+  --gl:#19191B; --gl-2:#212124;
+  --edge:#303034; --edge-hi:#45454A;
+  --sh:0 1px 2px rgba(0,0,0,.4); --sh-2:0 6px 16px -6px rgba(0,0,0,.7);
 }
+nav{color:var(--ink)}
 html,body{height:100%}
 body{
   font-family:var(--sans); background:var(--void); color:var(--ink);
@@ -517,7 +518,7 @@ body.sobrio nav{backdrop-filter:none}
 #arcade .arc-bar span{font-size:11.5px;color:var(--ink-3)}
 #arcade .arc-bar .bt{margin-left:auto}
 #arcade iframe{flex:1;width:100%;border:none;display:block;background:#000}
-.jrej{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.jrej{margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
 .jcard{position:relative;padding:18px;border-radius:var(--rad);background:var(--abyss);
   border:1px solid var(--edge);box-shadow:var(--sh);cursor:pointer;
   transition:border-color .15s,box-shadow .15s}
@@ -791,7 +792,7 @@ body.sobrio #bot-log .bmg{animation:none}
     <div class="vista" id="v-juegos">
       <div class="cab rev">
         <h1>Sala de <b>juegos</b></h1>
-        <div class="sub">Tres juegos hechos para este portal. Corren aquí dentro, sin
+        <div class="sub">Cuatro juegos hechos para este portal. Corren aquí dentro, sin
           internet, y viajan en el archivo que les repartes.</div>
       </div>
       <div id="c-juegos"></div>
@@ -838,21 +839,21 @@ body.sobrio #bot-log .bmg{animation:none}
      ════════════════════════════════════════════════════════════════════ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="g-rb" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#7DE9F8"/><stop offset="1" stop-color="#C4B5FD"/>
+    <stop offset="0" stop-color="#F2F2F3"/><stop offset="1" stop-color="#A5A5AB"/>
   </linearGradient>
   <symbol id="robot" viewBox="0 0 48 48">
     <g class="ante">
       <line x1="24" y1="4" x2="24" y2="10" stroke="url(#g-rb)" stroke-width="2.4"
             stroke-linecap="round"/>
-      <circle cx="24" cy="3.6" r="3" fill="#22D3EE"/>
+      <circle cx="24" cy="3.6" r="3" fill="#F2F2F3"/>
     </g>
-    <rect x="7" y="10" width="34" height="27" rx="9" fill="rgba(7,10,24,.75)"
+    <rect x="7" y="10" width="34" height="27" rx="9" fill="#2C2C2F"
           stroke="url(#g-rb)" stroke-width="2.2"/>
     <g class="ojos">
-      <circle cx="17.5" cy="22" r="3.1" fill="#7DE9F8"/>
-      <circle cx="30.5" cy="22" r="3.1" fill="#7DE9F8"/>
+      <circle cx="17.5" cy="22" r="3.1" fill="#F2F2F3"/>
+      <circle cx="30.5" cy="22" r="3.1" fill="#F2F2F3"/>
     </g>
-    <path d="M18 29.5c2 2.2 8 2.2 10 0" stroke="#C4B5FD" stroke-width="2.1" fill="none"
+    <path d="M18 29.5c2 2.2 8 2.2 10 0" stroke="#D4D4D8" stroke-width="2.1" fill="none"
           stroke-linecap="round"/>
     <line x1="4" y1="20" x2="4" y2="26" stroke="url(#g-rb)" stroke-width="2.2"
           stroke-linecap="round"/>
@@ -4808,8 +4809,8 @@ var PERIODO='';                     // lo que diga el paquete generado
 var SKILL={ 'INB':'Inbound','OUT':'Outbound','CHAT':'Chat','RRSS':'RRSS','EMAIL':'Email',
   'PQR':'PQR','BACKOFFICE':'Backoffice','MONITOREO TRANSACCIONAL':'Monitoreo Transaccional' };
 /* Colores de skill, sobrios y con contraste para texto blanco encima */
-var CSKILL={ 'INB':'#4C4FA8','OUT':'#0E6E8C','CHAT':'#1F6F43','RRSS':'#A33A6B','EMAIL':'#8A6410',
-  'PQR':'#157347','BACKOFFICE':'#525F75','MONITOREO TRANSACCIONAL':'#2563A8' };
+var CSKILL={ 'INB':'#3A3A3D','OUT':'#5C5C61','CHAT':'#1C1C1E','RRSS':'#6B6B70','EMAIL':'#4A4A4E',
+  'PQR':'#2B2B2E','BACKOFFICE':'#64646A','MONITOREO TRANSACCIONAL':'#525257' };
 /* TUR es la única novedad que significa que el agente viene a trabajar */
 var NOVEDAD={ 'TUR':['En turno','ok'],'DES':['Descanso','gr'],'VAC':['Vacaciones','wn'],
   'LMA':['Licencia','wn'],'ICCP':['Incapacidad','bad'],'SUS':['Suspensión','bad'] };
@@ -4860,8 +4861,8 @@ function marca(id, escala){
   var cv=document.getElementById(id); if(!cv) return;
   var ctx=cv.getContext('2d'); if(!ctx) return;
   var S=cv.width, r=S*0.22, m=S*0.06;
-  var css=getComputedStyle(document.body);
-  var acc=(css.getPropertyValue('--cyan')||'#0F6B3F').trim();
+  var css=getComputedStyle(cv);
+  var acc=(css.getPropertyValue('--cyan')||'#1C1C1E').trim();
   ctx.clearRect(0,0,S,S);
   ctx.fillStyle=acc;
   ctx.beginPath();
@@ -4869,7 +4870,7 @@ function marca(id, escala){
   else ctx.rect(m,m,S-m*2,S-m*2);
   ctx.fill();
   /* Las tres barras, de menor a mayor */
-  ctx.fillStyle='rgba(255,255,255,.95)';
+  ctx.fillStyle=(css.getPropertyValue('--abyss')||'#FFFFFF').trim();
   var an=S*0.115, sep=S*0.075, base=S*0.74, x0=S*0.265;
   [0.20,0.33,0.46].forEach(function(alto,k){
     var al=S*alto;
@@ -4966,7 +4967,7 @@ Medidor.prototype.dibujar=function(){
   var leer=function(n,x){ return (css.getPropertyValue(n)||x).trim(); };
   var color = this.tono==='ok'  ? leer('--ok','#157347')
             : this.tono==='bad' ? leer('--bad','#B42318')
-                                : leer('--cyan','#0F6B3F');
+                                : leer('--cyan','#1C1C1E');
   var pista = leer('--deep2','#EDF1F6');
   var R=S*0.40, gr=S*0.085;
   ctx.clearRect(0,0,S,S);
@@ -5993,10 +5994,10 @@ function contar(el, hasta, dec){
 function defsSVG(){
   return '<defs>'
     +'<linearGradient id="gcv" x1="0" y1="0" x2="1" y2="0">'
-      +'<stop offset="0" stop-color="#0F6B3F"/><stop offset="1" stop-color="#0F6B3F"/></linearGradient>'
+      +'<stop offset="0" stop-color="'+tinta('--cyan','#1C1C1E')+'"/><stop offset="1" stop-color="'+tinta('--cyan','#1C1C1E')+'"/></linearGradient>'
     +'<linearGradient id="gar" x1="0" y1="0" x2="0" y2="1">'
-      +'<stop offset="0" stop-color="#0F6B3F" stop-opacity=".22"/>'
-      +'<stop offset="1" stop-color="#0F6B3F" stop-opacity="0"/></linearGradient>'
+      +'<stop offset="0" stop-color="'+tinta('--cyan','#1C1C1E')+'" stop-opacity=".22"/>'
+      +'<stop offset="1" stop-color="'+tinta('--cyan','#1C1C1E')+'" stop-opacity="0"/></linearGradient>'
     +'<filter id="luz" x="-50%" y="-50%" width="200%" height="200%">'
       +'<feGaussianBlur stdDeviation="0.01" result="b"/>'
       +'<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
@@ -6021,7 +6022,7 @@ function svgBarras(datos){
   datos.forEach(function(d,i){
     var y=i*34+6, largo=(W-anchoEt-120)*Math.max(0.004,d.v);
     var col = d.v>=0.9 ? tinta('--ok','#157347')
-            : d.v>=0.75 ? tinta('--cyan','#0F6B3F') : tinta('--bad','#B42318');
+            : d.v>=0.75 ? tinta('--cyan','#1C1C1E') : tinta('--bad','#B42318');
     h+='<text x="0" y="'+(y+15)+'" fill="'+tinta('--ink-2','#475467')
         +'" font-size="12" font-weight="600">'
         +esc(d.et.length>36? d.et.slice(0,35)+'…' : d.et)+'</text>'
@@ -6064,12 +6065,12 @@ function svgCurva(datos){
       +'font-family="ui-monospace,monospace">'+Math.round(v*100)+'%</text>';
   });
   h+='<path d="'+area+'" fill="url(#gar)"/>'
-    +'<path class="traza" d="'+d1+'" fill="none" stroke="'+tinta('--cyan','#0F6B3F')
+    +'<path class="traza" d="'+d1+'" fill="none" stroke="'+tinta('--cyan','#1C1C1E')
     +'" stroke-width="2.4" stroke-linecap="round"/>';
   datos.forEach(function(d,i){
     h+='<circle cx="'+px(i).toFixed(1)+'" cy="'+py(d.frac).toFixed(1)+'" r="4.5"'
       +' fill="'+tinta('--abyss','#FFFFFF')+'" stroke="'
-      +(d.frac>=0.9?tinta('--ok','#157347'):d.frac>=0.75?tinta('--cyan','#0F6B3F'):tinta('--bad','#B42318'))
+      +(d.frac>=0.9?tinta('--ok','#157347'):d.frac>=0.75?tinta('--cyan','#1C1C1E'):tinta('--bad','#B42318'))
       +'" stroke-width="2" style="cursor:pointer"'
       +' onclick="verAgente(\''+esc(d.ag.ced)+'\')">'
       +'<title>'+esc(d.ag.nombre)+' — '+pct(d.frac)+' ('+d.ok+' de '+d.tot+')</title></circle>';
@@ -6807,17 +6808,11 @@ var TUR_FIRMA='';
 /* El mapa de cobertura: una escala de un solo color, de claro a oscuro.
    Con dos colores había que acordarse de cuál era «más»; con uno se ve. */
 function tono(n, max){
-  var osc=document.body.classList.contains('oscuro');
-  if(!n) return 'background:var(--deep2);color:var(--ink-4)';
+  if(!n) return 'background:var(--deep);color:var(--ink-4)';
   var p=max? Math.min(1, n/max) : 0;
-  if(osc){
-    var l=16+p*30;
-    return 'background:hsl(152,'+(30+p*26).toFixed(0)+'%,'+l.toFixed(0)+'%);'
-      +'color:'+(p>0.5?'#EAF6EF':'#9FC4AE');
-  }
-  var l2=95-p*56;
-  return 'background:hsl(152,'+(26+p*34).toFixed(0)+'%,'+l2.toFixed(0)+'%);'
-    +'color:'+(p>0.52?'#FFFFFF':'#0B3D25');
+  /* En claro, más gente es más negro; en oscuro, más blanco */
+  var l=document.body.classList.contains('oscuro') ? 24+p*62 : 88-p*74;
+  return 'background:hsl(240,2%,'+l.toFixed(0)+'%);color:'+(l>52?'#111113':'#FFFFFF');
 }
 function setModoCob(m){ MODO_COB=m; pintarTurVista(); pulso(); }
 function verDia(f){ DIA_TUR=f; pintarDias(); pintarTurVista(); }
@@ -6962,7 +6957,7 @@ function vistaMapa(){
   for(var i=0;i<24;i++) h+='<th>'+String(i).padStart(2,'0')+'</th>';
   h+='</tr></thead><tbody>';
   cob.skills.forEach(function(s){
-    h+='<tr><td class="sk"><span class="sk" style="background:'+(CSKILL[s]||'#8B5CF6')+'">'
+    h+='<tr><td class="sk"><span class="sk" style="background:'+(CSKILL[s]||'#525257')+'">'
       +esc(SKILL[s]||s)+'</span></td>';
     for(var j=0;j<24;j++){
       var n=cob.grid[s][j];
@@ -6996,7 +6991,7 @@ function verFranja(sk, h){
 }
 function tarjetaLado(f){
   return '<div class="lag"><b>'+esc(f.nom)+'</b>'
-    +'<div class="m"><span class="sk" style="background:'+(CSKILL[f.sk]||'#8B5CF6')+'">'
+    +'<div class="m"><span class="sk" style="background:'+(CSKILL[f.sk]||'#525257')+'">'
       +esc(SKILL[f.sk]||f.sk)+'</span> &nbsp;<b>'+hhmm(f.ini)+' – '+hhmm(f.fin)+'</b> · '
       +f.hrs+' h</div>'
     +'<div class="m">C.C. '+esc(f.doc)+'</div>'
@@ -7043,7 +7038,7 @@ function vistaLista(){
     var nv=NOVEDAD[f.nov]||[f.nov,'gr'];
     h+='<tr><td class="nm">'+esc(f.nom)+'</td>'
       +'<td class="mn">'+esc(f.doc)+'</td>'
-      +'<td><span class="sk" style="background:'+(CSKILL[f.sk]||'#8B5CF6')+'">'
+      +'<td><span class="sk" style="background:'+(CSKILL[f.sk]||'#525257')+'">'
         +esc(SKILL[f.sk]||f.sk)+'</span></td>'
       +'<td style="font-size:11px;color:var(--ink-3)">'+esc(f.sup)+'</td>'
       +'<td><span class="etq '+nv[1]+'">'+nv[0]+'</span></td>'
@@ -7080,7 +7075,7 @@ function vistaSemana(){
   });
   h+='<th style="min-width:70px">Total</th></tr></thead><tbody>';
   sks.forEach(function(s){
-    h+='<tr><td class="sk"><span class="sk" style="background:'+(CSKILL[s]||'#8B5CF6')+'">'
+    h+='<tr><td class="sk"><span class="sk" style="background:'+(CSKILL[s]||'#525257')+'">'
       +esc(SKILL[s]||s)+'</span></td>';
     cel[s].forEach(function(n,i){
       h+='<td class="c" style="'+tono(n,max)+'" onclick="verDiaSkill(\''+fs[i]+'\',\''
@@ -7125,7 +7120,7 @@ function semanaDe(filas){
       h+='<div class="num" style="font-size:22px;font-weight:600;margin-bottom:4px">'
         +hhmm(f.ini)+' – '+hhmm(f.fin)+'</div>'
         +'<div style="font-size:11.5px;color:var(--ink-3);margin-bottom:13px">'
-        +f.hrs+' horas · <span class="sk" style="background:'+(CSKILL[f.sk]||'#8B5CF6')+'">'
+        +f.hrs+' horas · <span class="sk" style="background:'+(CSKILL[f.sk]||'#525257')+'">'
         +esc(SKILL[f.sk]||f.sk)+'</span></div>'
         +jornada(f)
         +((f.ps||[]).length
@@ -7587,7 +7582,7 @@ function opcion(id, tit, txt, marcado, bloqueado){
     +'padding:13px 15px;border:1px solid var(--edge);border-radius:12px;background:var(--gl)'
     +(bloqueado?';opacity:.5':'')+'">'
     +'<input type="checkbox" id="'+id+'"'+(marcado?' checked':'')+(bloqueado?' disabled':'')
-    +' style="width:17px;height:17px;margin-top:1px;accent-color:#0F6B3F;flex:0 0 auto">'
+    +' style="width:17px;height:17px;margin-top:1px;accent-color:var(--cyan);flex:0 0 auto">'
     +'<span><b style="font-size:12.5px;display:block;margin-bottom:3px">'+esc(tit)+'</b>'
     +'<span style="font-size:11.5px;color:var(--ink-3);line-height:1.6">'+esc(txt)+'</span></span>'
     +'</label>';
@@ -7677,16 +7672,16 @@ function generarPortal(){
    Al cerrar, el iframe se vacía y con él se van su música y su reloj.
    ══════════════════════════════════════════════════════════════════════ */
 var JUEGOS=[
-  { id:'solitario', nom:'Solitario', sub:'Klondike', ic:'♠', col:'#157347',
+  { id:'solitario', nom:'Solitario', sub:'Klondike', ic:'♠', col:'#6B6B70',
     txt:'El de toda la vida, con deshacer sin límite, pistas, manos numeradas '
        +'para repetir la misma y la cascada de siempre al ganar.' },
-  { id:'serpiente', nom:'Serpiente', sub:'Neón', ic:'⬡', col:'#0E6E8C',
+  { id:'serpiente', nom:'Serpiente', sub:'Neón', ic:'⬡', col:'#6B6B70',
     txt:'No salta de casilla en casilla: se desliza. Frutas de oro, de hielo '
        +'y de rayo, cadenas que multiplican y niveles que aprietan.' },
-  { id:'sudoku', nom:'Sudoku', sub:'9 × 9', ic:'9', col:'#4C4FA8',
+  { id:'sudoku', nom:'Sudoku', sub:'9 × 9', ic:'9', col:'#6B6B70',
     txt:'Los tableros se arman aquí mismo y se comprueba que cada uno tenga '
        +'una sola solución. Cuatro niveles, notas a lápiz y récords.' },
-  { id:'beisbol', nom:'Béisbol', sub:'Estadio nocturno', ic:'⚾', col:'#9A6B10',
+  { id:'beisbol', nom:'Béisbol', sub:'Estadio nocturno', ic:'⚾', col:'#6B6B70',
     txt:'Un partido entero: bateas desde atrás del plato y después te toca '
        +'lanzar. La pelota vuela y la cámara se va arriba a ver dónde cae.' }
 ];

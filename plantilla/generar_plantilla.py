@@ -10,6 +10,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.formatting.rule import CellIsRule
 
 PORTAL = '/home/user/skill-inbound-dashboard/equipo/Portal_Mando.html'
 SALIDA = '/home/user/skill-inbound-dashboard/plantilla/Plantilla_Resultados.xlsx'
@@ -17,20 +18,20 @@ SALIDA = '/home/user/skill-inbound-dashboard/plantilla/Plantilla_Resultados.xlsx
 # La nómina se toma del portal para que no haya dos listas que mantener
 h = io.open(PORTAL, encoding='utf-8').read()
 AGENTES = re.findall(r"ced:'(\d+)',\s*nombre:'([^']+)',\s*canal:'(\w+)'", h)
-assert len(AGENTES) >= 21, len(AGENTES)
+assert len(AGENTES) == h[h.index('const AGENTES = ['):h.index('\n];', h.index('const AGENTES = ['))].count('ced:'), len(AGENTES)
 
 # ── Paleta, en claro para que imprima bien ───────────────────────────────
-TINTA   = '1E1B4B'
-CAB     = PatternFill('solid', fgColor='2B0B6B')
-CAB2    = PatternFill('solid', fgColor='4A1D96')
-SUAVE   = PatternFill('solid', fgColor='EDE9FE')
-BANDA   = PatternFill('solid', fgColor='F7F5FF')
+TINTA   = '161618'
+CAB     = PatternFill('solid', fgColor='1C1C1E')
+CAB2    = PatternFill('solid', fgColor='48484C')
+SUAVE   = PatternFill('solid', fgColor='E4E4E6')
+BANDA   = PatternFill('solid', fgColor='F5F5F6')
 EDITA   = PatternFill('solid', fgColor='FFFDF2')   # lo que él diligencia
-CALC    = PatternFill('solid', fgColor='F1F5F9')   # lo que sale solo
+CALC    = PatternFill('solid', fgColor='EFEFF1')   # lo que sale solo
 BLANCO  = Font(color='FFFFFF', bold=True, size=9.5)
 TIT     = Font(color=TINTA, bold=True, size=11)
-NORMAL  = Font(color='334155', size=10)
-fino    = Side(style='thin', color='D7D0F5')
+NORMAL  = Font(color='434347', size=10)
+fino    = Side(style='thin', color='D0D0D4')
 BORDE   = Border(left=fino, right=fino, top=fino, bottom=fino)
 
 # ── Indicadores por defecto ──────────────────────────────────────────────
@@ -46,10 +47,6 @@ INDICADORES = [
     ('AUSENTISMO',     'pct',    0.03,  'menor'),
 ]
 PRODUCTIVIDAD = ['contestados', 'promedio_diario']
-
-CRITERIOS = ['Saludo institucional', 'Verificación de identidad', 'Escucha activa',
-             'Manejo del aplicativo', 'Información entregada', 'Tipificación de la gestión',
-             'Cierre y despedida', 'Compromiso de mejora']
 
 wb = Workbook(); wb.remove(wb.active)
 
@@ -70,32 +67,40 @@ def linea(texto, estilo='p', salto=1):
         c.fill = CAB; c.alignment = Alignment(vertical='center', indent=1)
         ws.row_dimensions[fila].height = 34
     elif estilo == 'h2':
-        c.font = Font(color='2B0B6B', bold=True, size=11.5)
+        c.font = Font(color='1C1C1E', bold=True, size=11.5)
         c.fill = SUAVE; c.alignment = Alignment(vertical='center', indent=1)
         ws.row_dimensions[fila].height = 24
     elif estilo == 'ojo':
         c.font = Font(color='9A3412', bold=True, size=10)
         c.fill = PatternFill('solid', fgColor='FEF3C7')
         c.alignment = Alignment(wrap_text=True, vertical='center', indent=1)
-        ws.row_dimensions[fila].height = 15 * (1 + texto.count('\n'))
+        ws.row_dimensions[fila].height = 6 + 14.5 * renglones(texto)
     else:
         c.font = NORMAL
-        ws.row_dimensions[fila].height = max(15, 13.5 * (1 + texto.count('\n')))
+        ws.row_dimensions[fila].height = 4 + 14 * renglones(texto)
     fila += salto
 
+# Alto según lo que de verdad ocupa el texto al partirse en la columna
+def renglones(t):
+    return sum(max(1, -(-len(x) // 98)) for x in t.split('\n'))
+
+ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
+ws.sheet_properties.pageSetUpPr.fitToPage = True
+
 fila = 2
-linea('PLANTILLA DE RESULTADOS — Chat y RRSS', 'h1', 2)
-linea('Este es el único archivo que tienes que diligenciar. Cuando esté listo, lo cargas en el '
-      'Centro de Mando con el botón «Cargar Excel» y de ahí sale el portal que les repartes a los '
-      'agentes.\n\nNo hay que cargar nada más, salvo la malla de turnos, que llega por aparte '
-      'desde WFM y se carga tal como viene.', 'p', 2)
+linea('PLANTILLA DE RESULTADOS — Chat, RRSS y Videollamada', 'h1', 2)
+linea('Llena la columna RESULTADO de cada indicador. Después, en el Centro de Mando, entra a «Pegar '
+      'del BI» y toca «Cargar el informe en Excel o CSV». El portal junta las tres hojas, reconoce '
+      'los indicadores con su meta y te deja escoger si son del mes, de la semana o de un día.\n\n'
+      'No tienes que llenar todo: el indicador que quede completamente vacío no se carga ni borra '
+      'lo que ya tengas.', 'p', 2)
 
 linea('LAS HOJAS', 'h2')
-linea('· Indicadores_Chat y Indicadores_RRSS — los resultados del mes de cada agente.\n'
-      '· Pendientes_Tipificar — la cola de interacciones sin tipificar.\n'
-      '· Lado a Lado — los acompañamientos, con la observación de cada criterio.', 'p', 2)
-linea('No les cambies el nombre a las hojas. El portal las busca por el nombre; si una se llama '
-      'distinto, simplemente no la lee.', 'ojo', 2)
+linea('· Indicadores_Chat, Indicadores_RRSS e Indicadores_Videollamada — los resultados de cada agente.\n'
+      '· Pendientes_Tipificar — la cola de interacciones sin tipificar. Para cargarla, escoge primero '
+      '«Pendientes por tipificar» en «Pegar del BI».\n\n'
+      'Los lado a lado ya no van aquí: se escriben directamente en el portal.', 'p', 2)
+linea('No le quites a las hojas las dos filas de títulos: por ahí el portal sabe qué es cada columna.', 'ojo', 2)
 
 linea('CÓMO SE LEEN LOS INDICADORES', 'h2')
 linea('En las hojas de indicadores, la fila 1 tiene el nombre del indicador y la fila 2 sus tres '
@@ -109,9 +114,8 @@ linea('El portal decide si alguien cumple comparando el RESULTADO con la META. P
       '· Si el nombre contiene TMO, TMR, AHT, TIEMPO, AUSENTISMO, ABANDONO, DESCONEXIÓN, ERROR, '
       'MAL RADICADO, MORA o ESPERA, entonces cumplir es quedar POR DEBAJO de la meta.\n'
       '· En todos los demás, cumplir es quedar POR ENCIMA.\n\n'
-      'Por eso, si creas un indicador donde menos es mejor, ponle un nombre que lleve una de esas '
-      'palabras. Un indicador llamado «REPROCESOS» se leería al revés; «ERRORES DE REPROCESO» se '
-      'lee bien.', 'ojo', 2)
+      'Antes de traerlo al tablero, el portal te muestra ese sentido en cada indicador y ahí lo '
+      'puedes cambiar.', 'ojo', 2)
 
 linea('CÓMO SE ESCRIBE CADA DATO', 'h2')
 linea('· Porcentajes: escribe 95% o 0,95. La celda ya viene con formato de porcentaje.\n'
@@ -119,8 +123,8 @@ linea('· Porcentajes: escribe 95% o 0,95. La celda ya viene con formato de porc
       'los muestra convertidos a minutos y segundos, pero la comparación con la meta tiene que '
       'ser entre números.\n'
       '· Cantidades: números enteros, sin puntos de miles.\n'
-      '· Si un agente no tiene medición en un indicador, deja la celda vacía. El portal lo marca '
-      'como no cumple y se nota a simple vista.\n'
+      '· Si a un agente le falta el dato de un indicador que los demás sí tienen, deja la celda vacía: '
+      'el portal la muestra en rojo con un guion.\n'
       '· La columna CUMPLIMIENTO se calcula sola. Es para que tú lo veas aquí; el portal no la usa '
       'para decidir, él vuelve a comparar resultado contra meta.', 'p', 2)
 
@@ -130,15 +134,6 @@ linea('El nombre del agente tiene que quedar escrito IGUAL que en la hoja de ind
       'el portal no las une.\n\n'
       'En la columna del enlace pega la URL completa de la interacción. El portal le pone el botón '
       '«Ver» al agente y la abre en una pestaña nueva.', 'p', 2)
-
-linea('LADO A LADO', 'h2')
-linea('Una fila por acompañamiento. Si a la misma persona le haces tres, van tres filas con su '
-      'nombre repetido: el portal se las muestra ordenadas, de la más reciente a la más antigua.\n\n'
-      'No se califica con nota: lo que vale es lo que escribas en cada criterio. Un criterio en '
-      'blanco se muestra como «sin observación».\n\n'
-      'Las columnas de criterio son libres. Agrega, quita o renombra las que quieras; el portal '
-      'muestra las que encuentre. En la columna del ID puedes pegar el enlace completo de la '
-      'interacción y el agente tendrá el botón para abrirla.', 'p', 2)
 
 linea('UN DETALLE SOBRE PRIVACIDAD', 'h2')
 linea('El HTML que generas lleva los datos adentro. Cada agente ve lo suyo, pero alguien que sepa '
@@ -185,11 +180,11 @@ def hoja_indicadores(nombre, gente):
     # Bloque sin meta: el portal lo lista tal cual, sin juzgarlo
     cp = col
     c1 = ws.cell(1, cp, 'PRODUCTIVIDAD')
-    c1.fill = PatternFill('solid', fgColor='0F766E'); c1.font = BLANCO
+    c1.fill = PatternFill('solid', fgColor='6B6B70'); c1.font = BLANCO
     c1.alignment = Alignment(horizontal='center', vertical='center')
     ws.merge_cells(start_row=1, start_column=cp, end_row=1, end_column=cp + len(PRODUCTIVIDAD) - 1)
     for k, p in enumerate(PRODUCTIVIDAD):
-        ws.cell(1, cp + k).fill = PatternFill('solid', fgColor='0F766E')
+        ws.cell(1, cp + k).fill = PatternFill('solid', fgColor='6B6B70')
         ws.cell(2, cp + k, p)
     ultima = cp + len(PRODUCTIVIDAD) - 1
 
@@ -245,16 +240,20 @@ def hoja_indicadores(nombre, gente):
     ws.column_dimensions['B'].width = 42
     for c in range(3, ultima + 1):
         ws.column_dimensions[get_column_letter(c)].width = 13
+    for col0, *_ in sitio.values():
+        L = get_column_letter(col0 + 2); rg = '%s3:%s%d' % (L, L, 2 + len(gente))
+        ws.conditional_formatting.add(rg, CellIsRule(operator='equal', formula=['"CUMPLE"'], font=Font(color='1B7043', bold=True), fill=PatternFill(bgColor='E3F1E8')))
+        ws.conditional_formatting.add(rg, CellIsRule(operator='equal', formula=['"NO CUMPLE"'], font=Font(color='B42318', bold=True), fill=PatternFill(bgColor='FBE9E7')))
+    ws.page_setup.orientation = 'landscape'; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.freeze_panes = 'C3'
     return ws
 
-chat = [a for a in AGENTES if a[2] == 'Chat']
-rrss = [a for a in AGENTES if a[2] == 'RRSS']
-hoja_indicadores('Indicadores_Chat', chat)
-hoja_indicadores('Indicadores_RRSS', rrss)
-otros = [a for a in AGENTES if a[2] not in ('Chat', 'RRSS')]
-print('Indicadores: %d chat, %d rrss · %d de otro canal solo en las listas'
-      % (len(chat), len(rrss), len(otros)))
+for canal in ('Chat', 'RRSS', 'Videollamada'):
+    gente = [a for a in AGENTES if a[2] == canal]
+    hoja_indicadores('Indicadores_' + canal, gente)
+    print('Indicadores_%s: %d' % (canal, len(gente)))
+assert {a[2] for a in AGENTES} <= {'Chat', 'RRSS', 'Videollamada'}, 'hay un canal sin hoja'
 
 # ═══════════════════════════════════════════════════════════════════════
 # 3. PENDIENTES POR TIPIFICAR
@@ -291,32 +290,6 @@ for r in range(2, 400):
     for c in range(1, len(COLS_P) + 1):
         cel = ws.cell(r, c); cel.border = BORDE
         if r % 2 == 1: cel.fill = BANDA
-
-# ═══════════════════════════════════════════════════════════════════════
-# 4. LADO A LADO
-# ═══════════════════════════════════════════════════════════════════════
-ws = wb.create_sheet('Lado a Lado')
-ws.sheet_view.showGridLines = False
-cab = ['Nombre del agente', 'Fecha', 'ID o enlace de la interaccion'] + CRITERIOS
-for i, nm in enumerate(cab, start=1):
-    c = ws.cell(1, i, nm)
-    c.fill = CAB if i <= 3 else CAB2
-    c.font = BLANCO
-    c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
-    c.border = BORDE
-    ws.column_dimensions[get_column_letter(i)].width = 40 if i == 1 else (
-        13 if i == 2 else (40 if i == 3 else 34))
-ws.row_dimensions[1].height = 38
-ws.freeze_panes = 'D2'
-ws.auto_filter.ref = 'A1:%s1' % get_column_letter(len(cab))
-dv2 = DataValidation(type='list', formula1=RANGO_NOMBRES, allow_blank=True)
-ws.add_data_validation(dv2); dv2.add('A2:A2000')
-for r in range(2, 300):
-    for c in range(1, len(cab) + 1):
-        cel = ws.cell(r, c); cel.border = BORDE
-        cel.alignment = Alignment(wrap_text=True, vertical='top')
-        if r % 2 == 1: cel.fill = BANDA
-        if c == 2: cel.number_format = 'DD/MM/YYYY'
 
 wb.save(SALIDA)
 print('✔ %s' % SALIDA)

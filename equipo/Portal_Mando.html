@@ -5927,14 +5927,40 @@ function tablasDeLibro(nombre, buf){
     wb=XLSX.read(t.replace(/^\uFEFF/,''), {type:'string', raw:true});
   } else wb=XLSX.read(buf, {type:'array'});
   var ag=function(r){ return r.some(function(x){ return porNombre(x) || porCedula(x); }); };
-  return wb.SheetNames.map(function(s){
+  var ocultas=((wb.Workbook||{}).Sheets||[]), ts=[];
+  wb.SheetNames.forEach(function(s, ix){
+    if(ocultas[ix] && ocultas[ix].Hidden) return;
+    /* El texto de una celda numérica llega a la inglesa: «1,100» es mil cien
+       y se leería como uno. Se toma el número, con coma solo para decimales.
+       Horas y fechas sí van por su texto. */
+    Object.keys(wb.Sheets[s]).forEach(function(k){
+      var c=wb.Sheets[s][k], w=c && String(c.w||'');
+      if(!c || c.t!=='n' || /[:\/]|[a-z]{3}/i.test(w)) return;
+      c.w = (/%/.test(w) ? +(c.v*100).toFixed(8)+' %' : String(+(+c.v).toFixed(10))).replace('.',',');
+    });
     var g=XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, raw:false, defval:'', blankrows:false});
-    var n=g.filter(ag).length; if(!n) return null;
+    var n=g.filter(ag).length; if(!n) return;
     var p=0; while(!ag(g[p])) p++;
     var cab=p-1; while(cab>0 && g[cab].filter(function(x){ return String(x).trim(); }).length<2) cab--;
-    return { hoja:s, n:n, txt:g.slice(Math.max(0,cab)).map(function(r){
-      return r.map(function(x){ return String(x).replace(/[\t\r\n]+/g,' '); }).join('\t'); }).join('\n') };
-  }).filter(Boolean);
+    cab=Math.max(0,cab);
+    var plant = cab>0 && g[cab].some(function(x){ return /^resultado$/i.test(String(x).trim()); });
+    var filas=g.slice(cab);
+    if(plant){
+      /* La plantilla: arriba el indicador, abajo RESULTADO, META y CUMPLIMIENTO */
+      var grupo='', usa=[], tit=g[cab].map(function(x,k){
+        var a=String(g[cab-1][k]||'').trim(), b=String(x).trim(); if(a) grupo=a;
+        if(!/^cumplimiento$/i.test(b)) usa.push(k);
+        return /^resultado$/i.test(b) ? grupo : /^meta$/i.test(b) ? 'Meta '+grupo : b; });
+      filas=[tit].concat(filas.slice(1).filter(ag)).map(function(r){ return usa.map(function(k){ return r[k]; }); });
+    }
+    var l=filas.map(function(r){ return r.map(function(x){ return String(x).replace(/[\t\r\n]+/g,' '); }).join('\t'); });
+    /* Una hoja por canal con los mismos títulos es un solo informe */
+    var ya=plant && ts.filter(function(t){ return t.plant && t.l[0]===l[0]; })[0];
+    if(ya){ ya.l=ya.l.concat(l.slice(1)); ya.n+=n; ya.hoja+=' + '+s; }
+    else ts.push({ hoja:s, n:n, plant:plant, l:l });
+  });
+  ts.forEach(function(t){ t.txt=t.l.join('\n'); });
+  return ts;
 }
 function cargarInforme(files){
   if(!files || !files.length) return;
@@ -5945,7 +5971,11 @@ function cargarInforme(files){
     try{
       var ts=tablasDeLibro(file.name, ev.target.result);
       if(!ts.length){ aviso('En «'+file.name+'» no encontré a nadie de tu nómina.', true); return; }
-      ts.sort(function(a,b){ return b.n-a.n; });
+      /* La plantilla trae varias hojas: la que toca según lo que se esté pegando */
+      var pide=PEG.modo==='pend';
+      ts.forEach(function(t){ t.va = pide ? (/pend/i.test(t.hoja)?1:0) : t.plant ? 1 : /pend|lado/i.test(t.hoja) ? -1 : 0; });
+      ts.sort(function(a,b){ return b.va-a.va || b.n-a.n; });
+      if(!pide && ts[0].va<0){ aviso('Ese archivo no trae indicadores diligenciados.', true); return; }
       document.getElementById('peg-txt').value=ts[0].txt;
       analizarPegado();
     }catch(e){ aviso('No se pudo leer «'+file.name+'»: '+e.message, true); }
@@ -7545,7 +7575,7 @@ var PEG = { filas:[], cols:[], ancho:0, firma:'', modo:'ind' };
 
 /* Qué puede ser una columna, según lo que se esté pegando */
 var TIPOS_IND = [['no','— ignorar —'],['nombre','Nombre del agente'],['cedula','Cédula'],
-                 ['ind','Indicador…']];
+                 ['ind','Indicador…'],['extra','Dato sin meta']];
 var TIPOS_PEND = [['no','— ignorar —'],['nombre','Nombre del agente'],['cedula','Cédula'],
   ['idLlamada','ID de la interacción'],['link','Enlace'],['cola','Cola'],
   ['macroproceso','Macroproceso'],['proceso','Proceso'],
@@ -7629,7 +7659,16 @@ function adivinarColumnas(){
     var t=String(cab[j]||'').trim();
     if(t && !porNombre(t)) cols[j].nombre=t.toUpperCase();
   }
-  if(PEG.modo==='ind') proponerConMeta(cols, cab);
+  if(PEG.modo==='ind'){
+    proponerConMeta(cols, cab);
+    cols.forEach(function(c,i){
+      if(c.tipo==='no' && /^(contestados|promedio_diario)$/i.test(cab[i]||'')
+         && PEG.filas.some(function(f,k){ return k && numeroPegado(f[i])!=null; })) c.tipo='extra'; });
+  } else {
+    var PT={ id_interaccion:'idLlamada', link_gestion:'link', cola:'cola', macroproceso:'macroproceso', proceso:'proceso',
+             subproceso_uno:'subproceso1', subproceso_dos:'subproceso2', observaciones:'observaciones' };
+    cols.forEach(function(c,i){ var t=PT[String(cab[i]||'').trim().toLowerCase()]; if(t && c.tipo==='no') c.tipo=t; });
+  }
   return cols;
 }
 
@@ -7665,10 +7704,13 @@ function proponerConMeta(cols, cab){
   for(var i=0;i<cols.length-1;i++){
     if(cols[i].tipo!=='no' || !cols[i].nombre) continue;
     if(/^meta/i.test(cab[i]) || !/^meta\b/i.test(cab[i+1]||'')) continue;
-    var v={};
+    var v={}, hay=false;
     PEG.filas.forEach(function(f){
-      if(cols.some(function(c,k){ return (c.tipo==='nombre' && porNombre(f[k])) || (c.tipo==='cedula' && porCedula(f[k])); })) v[f[i+1]]=1;
+      if(!cols.some(function(c,k){ return (c.tipo==='nombre' && porNombre(f[k])) || (c.tipo==='cedula' && porCedula(f[k])); })) return;
+      v[f[i+1]]=1;
+      if(numeroPegado(f[i])!=null) hay=true;
     });
+    if(!hay) continue;                // sin un solo resultado no hay nada que traer
     v=Object.keys(v);
     if(v.length!==1 || numeroPegado(v[0])==null) continue;
     var k=norm(cols[i].nombre), n=Object.keys(NOMBRES_BI).filter(function(x){ return norm(x)===k; })[0];
@@ -7836,9 +7878,10 @@ function metaDeColumna(txt, i){
 }
 function aplicarPegado(){
   if(PEG.modo==='pend') return aplicarPendientes();
-  var iN=-1, iC=-1, inds=[];
+  var iN=-1, iC=-1, inds=[], ext=[];
   PEG.cols.forEach(function(c,i){
     if(c.tipo==='nombre') iN=i;
+    else if(c.tipo==='extra') ext.push({ i:i, nombre:String((PEG.filas[0]||[])[i]||c.nombre).trim() });
     else if(c.tipo==='cedula') iC=i;
     else if(c.tipo==='ind' && c.nombre.trim())
       inds.push({ i:i, nombre:c.nombre.trim().toUpperCase(), meta:metaDeColumna(c.meta, i),
@@ -7869,6 +7912,11 @@ function aplicarPegado(){
       IND.push(reg); nuevos++;
     }
     if(!reg.todos) reg.todos=reg.inds.slice();
+    ext.forEach(function(x){
+      var n=numeroPegado(f[x.i]); if(n==null) return;
+      reg.extras=(reg.extras||[]).filter(function(y){ return y.nombre!==x.nombre; })
+        .concat({ grupo:'PRODUCTIVIDAD', nombre:x.nombre, texto:fmt(n, x.nombre) });
+    });
     inds.forEach(function(d){
       var res=numeroPegado(f[d.i]);
       var meta=(d.meta!=null) ? d.meta : null;

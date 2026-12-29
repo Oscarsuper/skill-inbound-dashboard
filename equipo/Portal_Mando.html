@@ -642,6 +642,58 @@ body.sobrio #bot-log .bmg{animation:none}
   main{padding:16px 12px 50px}
 }
 
+/* Respuestas de la biblioteca dentro del asistente */
+.bot-tema{display:block;width:100%;text-align:left;margin-top:6px;padding:7px 11px;border:1px solid var(--edge-hi);
+  border-radius:8px;background:var(--gl-2);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.bot-tema:hover{border-color:var(--cyan)}
+.bot-dir{margin-top:8px;padding:9px 11px;border-left:3px solid var(--cyan);background:var(--gl-2);color:var(--ink)}
+#bot-log ol{margin:5px 0 0;padding-left:21px} #bot-log ol li{margin-bottom:5px}
+#bot-log a{color:var(--ink);overflow-wrap:anywhere} #bot-log .bib-duda{font-size:inherit}
+
+/* ══ BIBLIOTECA ════════════════════════════════════════════════════════ */
+.bib{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;align-items:start}
+.bib-ind{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--abyss);
+  border:1px solid var(--edge);border-radius:var(--rad);box-shadow:var(--sh)}
+.bib-q{position:sticky;top:0;background:var(--abyss);padding:12px;border-bottom:1px solid var(--edge);z-index:1}
+.bib-q input{width:100%;padding:9px 11px;border:1px solid var(--edge-hi);border-radius:7px;background:var(--gl-2);
+  color:var(--ink);font:inherit;font-size:13.5px}
+.bib-ind h3{margin:0;padding:14px 14px 5px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.bib-ind .bd{display:block;width:100%;text-align:left;padding:8px 14px;border:0;border-left:3px solid transparent;background:none;
+  color:var(--ink-2);font:inherit;font-size:13.5px;line-height:1.35;cursor:pointer}
+.bib-ind .bd:hover{background:var(--gl-2);color:var(--ink)}
+.bib-ind .bd.act{border-left-color:var(--cyan);background:var(--gl-2);color:var(--ink);font-weight:600}
+.bib-ind .bd small{display:block;white-space:pre-line;font-size:11.5px;font-weight:400;color:var(--ink-3);margin-top:2px}
+.bib-ind mark{background:var(--warn-dim);color:var(--ink);border-radius:2px}
+.bib-tit{font-size:23px;font-weight:700;color:var(--ink);margin:0 0 5px;line-height:1.2}
+.bib-res{color:var(--ink-2);font-size:14.5px;margin:0 0 10px;max-width:72ch}
+.bib-meta{font-size:12px;color:var(--ink-3);margin-bottom:14px}
+.bib-saltos{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.bib-nota,.bib-duda{padding:10px 13px;border-radius:8px;font-size:13.5px;line-height:1.5;background:var(--gl-2);
+  border:1px solid var(--edge-hi);color:var(--ink);margin:0 0 14px}
+.bib-duda{background:var(--warn-dim);border-color:var(--warn);color:var(--warn)}
+.bib-pasos{list-style:none;margin:0;padding:0;counter-reset:p}
+.bib-pasos>li{counter-increment:p;position:relative;padding:0 0 18px 42px;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+.bib-pasos>li:last-child{padding-bottom:0}
+.bib-pasos>li::before{content:counter(p);position:absolute;left:0;top:-2px;width:27px;height:27px;border-radius:50%;
+  display:grid;place-items:center;background:var(--cyan);color:var(--abyss);font-size:12.5px;font-weight:700}
+.bib-pasos b{color:var(--ink)}
+.bib-pasos ul{margin:6px 0 0;padding-left:18px}
+.bib-pasos .bib-nota{margin:9px 0 0;font-size:13px}
+.bib a{color:var(--ink);overflow-wrap:anywhere}
+.bib-img{display:block;margin-top:11px;padding:0;border:1px solid var(--edge-hi);border-radius:8px;overflow:hidden;
+  background:#fff;cursor:zoom-in;max-width:100%}
+.bib-img img{display:block;max-width:100%;height:auto;max-height:460px}
+.bib table.dt td{white-space:normal}
+#bib-zoom{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.86);display:flex;overflow:auto;padding:52px 20px 20px}
+#bib-zoom img{margin:auto;background:#fff;border-radius:6px;max-width:100%;height:auto}
+#bib-zoom.lleno img{max-width:none}
+#bib-zoom .bt{position:fixed;top:12px;background:#fff;color:#161618;border-color:#fff}
+.bib-volver{display:none!important}
+@media(max-width:900px){
+  .bib{grid-template-columns:minmax(0,1fr)} .bib-ind{position:static;max-height:none}
+  .bib.doc .bib-ind{display:none} .bib:not(.doc) .bib-doc{display:none} .bib-volver{display:inline-block!important;margin-bottom:12px}
+}
+
 /* ══ IMPRESIÓN ═════════════════════════════════════════════════════════ */
 @page{margin:10mm}
 @page nomina{size:landscape;margin:8mm}
@@ -677,6 +729,8 @@ body.sobrio #bot-log .bmg{animation:none}
   .gl,.panelo,.tj,.medidor,.aud{border-color:#CBD5E1;box-shadow:none;break-inside:avoid}
   table.dt th{background:#F1F5F9;color:#334155}
   .nota{border-left-color:#94A3B8}
+  .bib-ind,.bib-saltos,.bib-volver,#bib-zoom{display:none!important}
+  .bib{display:block} .bib .panelo{break-inside:auto} .bib-pasos>li{break-inside:avoid} .bib-img img{max-height:75mm}
 }
 </style>
 </head>
@@ -694,6 +748,7 @@ body.sobrio #bot-log .bmg{animation:none}
      vacía, el archivo es el de supervisión y espera que se cargue el Excel.
      ══════════════════════════════════════════════════════════════════════ -->
 <!--PAQUETE-->
+<!--BIBLIOTECA-->
 
 <!-- ══ ACCESO ══════════════════════════════════════════════════════════ -->
 <div id="acceso">
@@ -808,6 +863,12 @@ body.sobrio #bot-log .bmg{animation:none}
           ni esta pantalla de supervisión.</div>
       </div>
       <div id="c-paquete"></div>
+    </div>
+
+    <!-- Biblioteca: manuales y novedades, por proceso -->
+    <div class="vista" id="v-biblio">
+      <div class="cab"><h1>Biblio<b>teca</b></h1><div class="sub">Procesos, manuales y novedades del banco, paso a paso.</div></div>
+      <div id="c-biblio"></div>
     </div>
 
     <!-- La sala de juegos -->
@@ -6037,7 +6098,7 @@ function salir(){
 function pintarPestanas(){
   var lista = MANDO
     ? [['mando','Mando'],['equipo','Mi equipo'],['dias','Día a día'],['detalle','Agente'],
-       ['pegar','Pegar del BI'],['turnos','Turnos'],['paquete','Portal de agentes']]
+       ['biblio','Biblioteca'],['pegar','Pegar del BI'],['turnos','Turnos'],['paquete','Portal de agentes']]
     : [['detalle','Mis resultados']];
   if(!MANDO && misTurnos().length) lista.push(['turnos','Mi semana']);
   lista.push(['juegos','Juegos']);
@@ -6215,6 +6276,7 @@ function pintarVista(v){
   else if(v==='juegos')  pintarJuegos();
   else if(v==='paquete') pintarPaquete();
   else if(v==='pegar')   pintarPegar();
+  else if(v==='biblio')  pintarBiblio();
   activarCristal();
 }
 function hayDatos(){ return !!(IND.length || PEND.length || AUD.length); }
@@ -8152,6 +8214,11 @@ function generarPortal(){
     salida=salida.replace(/<script id="semilla"[\s\S]*?<\/script>/, '');
     if(salida.indexOf('<'+'script id="semilla" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
   }
+  /* La biblioteca es de uso interno: tampoco viaja */
+  if(document.getElementById('biblioteca')){
+    salida=salida.replace(/<script id="biblioteca"[\s\S]*?<\/script>/, '');
+    if(salida.indexOf('<'+'script id="biblioteca" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
+  }
   /* Y sin el lector de Excel, que ya no hace falta: el archivo abre sin internet */
   salida=salida.replace(/<script id="lector-xlsx"[\s\S]*?<\/script>/,
     '<!-- Este portal trae los datos adentro: no necesita internet -->');
@@ -8171,6 +8238,225 @@ function generarPortal(){
   }catch(e){
     aviso('No se pudo descargar: '+e.message, true);
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   BIBLIOTECA
+   El contenido llega en su propio bloque, que arma equipo/armar_biblioteca.py.
+   En el repositorio ese bloque no existe y la pestaña sale vacía.
+   ══════════════════════════════════════════════════════════════════════ */
+var BIB=(function(){
+  var e=document.getElementById('biblioteca');
+  try{ return e? JSON.parse(e.textContent) : null; }catch(x){ return null; }
+})();
+var BIB_DOC='', BIB_Q='';
+function bibTxt(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/https:\/\/[^\s<]+/g,function(u){ return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'; });
+}
+/* Cada renglón del documento, para buscar y mostrar dónde estaba */
+function bibLineas(d){
+  if(d._l) return d._l;
+  var l=[d.res]; if(d.duda) l.push(d.duda);
+  d.fases.forEach(function(f){
+    l.push(f.tit); if(f.txt) l.push(f.txt); if(f.nota) l.push(f.nota);
+    (f.pasos||[]).forEach(function(p){ l.push(p.t); (p.sub||[]).forEach(function(x){ l.push(x); }); if(p.nota) l.push(p.nota); });
+    if(f.tabla) f.tabla.filas.forEach(function(r){ l.push(r.filter(function(x){ return x!=='—'; }).join(' · ')); });
+  });
+  Object.defineProperty(d,'_l',{value:l.map(function(x){ return x.replace(/\*\*/g,''); })});
+  return d._l;
+}
+var BIB_VACIAS=/^(COMO|QUE|CUAL|CUANDO|DONDE|PARA|POR|CON|SIN|UNA|UNO|UNOS|UNAS|LOS|LAS|DEL|EL|LA|DE|EN|UN|ES|SE|ME|MI|LE|SU|AL|LO|Y|O|A|SI|HAGO|HACER|HACE|HACEN|PUEDO|PUEDE|DEBO|QUIERO|NECESITO|TENGO|TIENE|HAY|ESTA|ESTE|ESTO|ESA|ESE|ESO|SON|SER|SIGNIFICA|DECIR|DICE|SABER|DIME|EXPLICAME|MUESTRAME|VER|VEO|MIRO|MIRAR|SIRVE|DAME|AYUDAME|FAVOR|QUIEN|CUALES|HOY|AHORA|MANANA|MAS|YA|NO|CLIENTES|SENOR|SENORA|USUARIO|CLIENTE|TARJETA|TARJETAS|TC|PROCESO|PASO|PASOS)$/;
+function bibRaiz(w){
+  if(/^\d{7,}$/.test(w)) return w.slice(0,6);      /* pegaron la tarjeta entera: basta el BIN */
+  return /^\d/.test(w)||w.length<6 ? w : w.slice(0, Math.max(5,w.length-2));
+}
+/* Palabras que en este portal hablan del equipo, no de un proceso del banco */
+var BIB_AJENAS=/^(PENDIE|RESULT|META|TURNO|HORA|ENTRO|SALGO|EQUIP|CALID|OBSERV|TIPIF|ADHER|ENCUE|AUSEN|CUMPL|INDIC|SEMAN|DESCA|AUDIT|TIEMP|ROJO)/;
+var BIB_VOC=null;
+function bibTiene(s, w){ return new RegExp('[^A-Z0-9Ñ]'+w).test(s); }
+function bibDist(a,b){
+  var f=[], i, j; for(j=0;j<=b.length;j++) f[j]=j;
+  for(i=1;i<=a.length;i++){ var d=f[0]; f[0]=i;
+    for(j=1;j<=b.length;j++){ var t=f[j]; f[j]=Math.min(f[j]+1, f[j-1]+1, d+(a[i-1]===b[j-1]?0:1)); d=t; } }
+  return f[b.length];
+}
+/* «bloquiar», «targeta»: si la palabra no existe en la biblioteca, la más cercana */
+function bibCorrige(w){
+  if(!BIB_VOC){ var v={}; BIB.docs.forEach(function(d){
+      norm([d.tit,d.claves||''].concat(bibLineas(d)).join(' ')).split(/[^A-Z0-9Ñ]+/).forEach(function(x){ if(x) v[x]=1; }); });
+    BIB_VOC=Object.keys(v); }
+  var r=bibRaiz(w);
+  if(/\d/.test(w) || w.length<5 || BIB_VOC.some(function(x){ return x.indexOf(r)===0; })) return r;
+  var tope=w.length>7?2:1, m='';
+  BIB_VOC.forEach(function(x){ if(x.length<5 || Math.abs(x.length-w.length)>tope) return;
+    var k=bibDist(w,x); if(k<=tope){ tope=k-(m?1:0); m=x; if(tope<0) tope=0; } });
+  return m && !BIB_VACIAS.test(m)? bibRaiz(m) : m? '' : r;
+}
+function bibBuscar(q, estricto){
+  if(!BIB) return [];
+  var todas=norm(q).split(/[^A-Z0-9Ñ_]+/).filter(Boolean);
+  var t=todas.filter(function(w){ return !BIB_VACIAS.test(w) && (w.length>1 || /\d/.test(w)); }).map(bibCorrige).filter(Boolean);
+  if(!t.length){ if(estricto) return []; t=todas; }
+  if(!t.length) return [];
+  var out=[];
+  BIB.docs.forEach(function(d){
+    var tit=' '+norm(d.tit), cl=' '+norm(d.claves||''), l=bibLineas(d), ln=l.map(function(x){ return ' '+norm(x); });
+    var p=0, faltan=0, propias=0;
+    t.forEach(function(w){
+      var v=0, en=function(s){ return bibTiene(s,w); };
+      if(en(tit)) v+=6; if(en(cl)) v+=4;
+      if(v && !BIB_AJENAS.test(w)) propias++;
+      if(ln.some(en)) v+=1;
+      if(!v) faltan++; p+=v;
+    });
+    /* Escribiendo en el buscador van todas las palabras; preguntándole al
+       asistente se perdona alguna, si al menos dos sí están */
+    if(faltan && !(estricto && t.length-faltan>=2 && faltan<=t.length/2) && !(estricto==='flojo' && propias)) return;
+    p-=faltan*4;
+    var mejor=-1, n=0;
+    ln.forEach(function(x,i){ var c=t.filter(function(w){ return bibTiene(x,w); }).length; if(c>n){ n=c; mejor=i; } });
+    out.push({ d:d, p:p, faltan:faltan, propias:propias, t:t, tit:t.every(function(w){ return bibTiene(tit+' '+cl,w); }), linea:mejor>=0? l[mejor] : d.res, todas:n===t.length? l.filter(function(x,i){ return t.every(function(w){ return bibTiene(ln[i],w); }); }) : [] });
+  });
+  return out.sort(function(a,b){ return b.p-a.p; });
+}
+function pintarBiblio(){
+  var c=document.getElementById('c-biblio');
+  if(!BIB){ c.innerHTML='<div class="panelo"><div class="pc pad">La biblioteca de este archivo está vacía.</div></div>'; return; }
+  if(!BIB_DOC) BIB_DOC=BIB.docs[0].id;
+  if(!document.getElementById('bib-lista')){
+    c.innerHTML='<div class="bib" id="bib"><aside class="bib-ind"><div class="bib-q">'
+      +'<input id="bib-q" type="search" autocomplete="off" aria-label="Buscar en la biblioteca" placeholder="Buscar: robo, 448186, cuota…" oninput="BIB_Q=this.value;bibLista()">'
+      +'</div><div id="bib-lista"></div></aside><div class="bib-doc" id="bib-doc"></div></div>';
+  }
+  document.getElementById('bib-q').value=BIB_Q;
+  bibLista(); bibDoc();
+}
+function bibBoton(d, extra){
+  return '<button class="bd'+(d.id===BIB_DOC?' act':'')+'" onclick="abrirBiblio(\''+d.id+'\')">'+esc(d.tit)+(extra? '<small>'+esc(extra)+'</small>':'')+'</button>';
+}
+function bibLista(){
+  var h='', e=document.getElementById('bib-lista');
+  if(BIB_Q.trim()){
+    var r=bibBuscar(BIB_Q);
+    h='<h3>'+(r.length? r.length+(r.length===1?' resultado':' resultados') : 'Sin resultados')+'</h3>'
+      +r.map(function(x){
+        /* Un número puede salir en varias filas (un BIN se repite): van todas */
+        return bibBoton(x.d, /\d{3}/.test(BIB_Q) && x.todas.length>1 ? x.todas.slice(0,5).join('\n') : x.linea); }).join('');
+    if(!r.length) h+='<div style="padding:4px 14px 16px;font-size:13px;color:var(--ink-3)">Prueba con una sola palabra.</div>';
+  } else BIB.secciones.forEach(function(s){
+    var ds=BIB.docs.filter(function(d){ return d.sec===s.id; });
+    if(ds.length) h+='<h3>'+esc(s.tit)+'</h3>'+ds.map(function(d){ return bibBoton(d); }).join('');
+  });
+  e.innerHTML=h+'<div style="height:10px"></div>';
+}
+function bibImgs(a, alt){
+  return (a||[]).map(function(n){
+    return '<button class="bib-img" onclick="bibZoom(\''+n+'\')" aria-label="Ampliar imagen: '+esc(alt)+'"><img src="'+BIB.img[n]+'" alt="'+esc(alt)+'"></button>';
+  }).join('');
+}
+function bibDoc(){
+  var d=BIB.docs.filter(function(x){ return x.id===BIB_DOC; })[0]; if(!d) return;
+  var s=BIB.secciones.filter(function(x){ return x.id===d.sec; })[0];
+  var h='<button class="bt bib-volver" onclick="bibVolver()">← Toda la biblioteca</button>'
+    +'<h2 class="bib-tit">'+esc(d.tit)+'</h2><p class="bib-res">'+bibTxt(d.res)+'</p>'
+    +'<div class="bib-meta">'+esc(s.tit)+(d.usuario? ' · Usuario '+esc(d.usuario):'')+' · Fuente: '+esc(d.fuente)+'</div>';
+  if(d.duda) h+='<div class="bib-duda"><b>Por confirmar:</b> '+bibTxt(d.duda)+'</div>';
+  if(d.fases.length>2) h+='<div class="bib-saltos">'+d.fases.map(function(f,i){
+    return '<button class="bt" onclick="bibSalto('+i+')">'+(f.pasos? (i+1)+'. ':'')+esc(f.tit)+'</button>'; }).join('')+'</div>';
+  d.fases.forEach(function(f,i){
+    h+='<section class="panelo" id="bib-f'+i+'" style="scroll-margin-top:80px"><div class="ph"><span class="tt">'
+      +(d.fases.length>1 && f.pasos? (i+1)+'. ':'')+esc(f.tit)+'</span></div>';
+    var in2='';
+    if(f.txt)  in2+='<p style="margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--ink-2)">'+bibTxt(f.txt)+'</p>';
+    if(f.nota) in2+='<div class="bib-nota">'+bibTxt(f.nota)+'</div>';
+    if(f.pasos) in2+='<ol class="bib-pasos">'+f.pasos.map(function(p){
+      return '<li>'+bibTxt(p.t)+(p.sub? '<ul>'+p.sub.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>':'')
+        +(p.nota? '<div class="bib-nota">'+bibTxt(p.nota)+'</div>':'')+bibImgs(p.img, p.t.replace(/\*\*/g,'').replace(/"/g,''))+'</li>'; }).join('')+'</ol>';
+    if(f.imgs) in2+=bibImgs(f.imgs, d.tit);
+    if(in2) h+='<div class="pc pad">'+in2+'</div>';
+    if(f.tabla) h+='<div class="pc"><table class="dt"><thead><tr>'+f.tabla.cab.map(function(x){ return '<th>'+esc(x)+'</th>'; }).join('')
+      +'</tr></thead><tbody>'+f.tabla.filas.map(function(r){ return '<tr>'+r.map(function(x,k){ return '<td'+(k?'':' class="nm"')+'>'+bibTxt(x)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+    h+='</section>';
+  });
+  document.getElementById('bib-doc').innerHTML=h;
+}
+function abrirBiblio(id){
+  BIB_DOC=id;
+  if(VISTA!=='biblio') irA('biblio', null, true); else { bibLista(); bibDoc(); }
+  document.getElementById('bib').classList.add('doc');
+  window.scrollTo(0,0);
+}
+function bibVolver(){ document.getElementById('bib').classList.remove('doc'); window.scrollTo(0,0); }
+function bibSalto(i){ document.getElementById('bib-f'+i).scrollIntoView({behavior:QUIETO?'auto':'smooth'}); }
+function bibZoom(n){
+  bibCerrar();
+  var z=document.createElement('div'); z.id='bib-zoom'; z.setAttribute('role','dialog'); z.setAttribute('aria-label','Imagen ampliada');
+  z.innerHTML='<button class="bt" style="right:20px" onclick="bibCerrar()">Cerrar</button>'
+    +'<button class="bt" style="right:104px" onclick="this.parentNode.classList.toggle(\'lleno\')">Tamaño real</button><img src="'+BIB.img[n]+'" alt="">';
+  z.addEventListener('click', function(e){ if(e.target===z) bibCerrar(); });
+  document.body.appendChild(z); z.querySelector('button').focus();
+}
+function bibCerrar(){ var z=document.getElementById('bib-zoom'); if(z) z.remove(); }
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') bibCerrar(); });
+/* ── Lo que contesta el asistente ─────────────────────────────────────── */
+function bibTema(d){ return '<button class="bot-tema" onclick="BOT.proceso(\''+d.id+'\')">'+esc(d.tit)+'</button>'; }
+function bibTemas(){
+  return BIB.secciones.map(function(s){
+    var ds=BIB.docs.filter(function(d){ return d.sec===s.id; });
+    return ds.length? '<span class="et">'+esc(s.tit)+'</span>'+ds.map(bibTema).join('') : '';
+  }).join('');
+}
+/* El documento completo, en versión de chat: avisos, pasos y tablas */
+function bibCompleto(d, directa){
+  var h='<b>'+esc(d.tit)+'</b><br>'+bibTxt(d.res);
+  if(directa) h+='<div class="bot-dir">'+directa+'</div>';
+  if(d.duda) h+='<div class="bib-duda" style="margin:9px 0 0">'+bibTxt(d.duda)+'</div>';
+  d.fases.forEach(function(f){
+    if(f.imgs && !f.pasos && !f.tabla && !f.txt) return;
+    h+='<span class="et">'+esc(f.tit)+'</span>';
+    if(f.txt) h+=bibTxt(f.txt);
+    if(f.nota) h+='<div>'+bibTxt(f.nota)+'</div>';
+    if(f.pasos) h+='<ol>'+f.pasos.map(function(p){
+      return '<li>'+bibTxt(p.t)+(p.sub? '<ul>'+p.sub.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>':'')+(p.nota? '<br><i>'+bibTxt(p.nota)+'</i>':'')+'</li>'; }).join('')+'</ol>';
+    if(f.tabla) h+='<ul>'+f.tabla.filas.map(function(r){ return '<li>'+bibFila(f.tabla.cab,r)+'</li>'; }).join('')+'</ul>';
+  });
+  return h+'<button class="bot-tema" onclick="BOT.biblio(\''+d.id+'\')">Ver con pantallazos</button>';
+}
+function bibFila(cab, r){
+  return '<b>'+esc(r[0])+'</b>'+r.slice(1).map(function(x,i){
+    return x==='—'? '' : (cab.length>2? ' · '+esc(cab[i+1])+': ' : ' → ')+bibTxt(x); }).join('');
+}
+/* modo 'seguro': solo si la pregunta es claramente de un proceso (va antes que
+   los indicadores). modo 'flojo': ya nadie más supo; se ofrece lo parecido. */
+function biblioParaBot(q, modo){
+  if(!BIB) return '';
+  var n=norm(q), calc='';
+  if(/(QUE|CUALES|LISTA|TODOS LOS).*(PROCESOS|MANUALES|TEMAS|GUIAS)|^(PROCESOS|MANUALES|BIBLIOTECA|TEMAS)/.test(n)) return 'Esto es lo que tengo en la biblioteca. Toca uno y te doy los pasos:'+bibTemas();
+  /* Reglas que trae el propio documento, como leer la tasa de cinco dígitos */
+  BIB.docs.forEach(function(d){
+    var m; if(calc || !d.regla || !new RegExp(d.regla.con).test(n) || !(m=n.match(new RegExp(d.regla.re)))) return;
+    calc=bibCompleto(d, '<b>'+esc(m[0])+' → '+esc(d.regla.da.replace(/\$(\d)/g,function(_,k){ return m[k]; }))+'</b>');
+  });
+  if(calc) return calc;
+  var r=bibBuscar(q, modo==='flojo'? 'flojo' : true);
+  if(modo==='seguro') r=r.filter(function(x){ return x.propias; });
+  if(!r.length) return '';
+  var u=r[0], d=u.d;
+  if(modo==='flojo') return 'Exactamente eso no lo encuentro. Lo más parecido que tengo:'+r.slice(0,4).map(function(x){ return bibTema(x.d); }).join('');
+  /* Dos procesos empatados: mejor preguntar que escoger por él */
+  var emp=r.filter(function(x){ return x.p===u.p; });
+  if(emp.length>1) return 'Tengo '+emp.length+' que sirven. ¿Cuál necesitas?'+emp.slice(0,5).map(function(x){ return bibTema(x.d); }).join('');
+  /* Las filas o renglones que contestan justo lo preguntado, de primeras */
+  var filas=[], cab;
+  d.fases.forEach(function(f){ if(f.tabla) f.tabla.filas.forEach(function(x){
+    var s=' '+norm(x.join(' ')); if(u.t.every(function(w){ return bibTiene(s,w); })) filas.push(bibFila(f.tabla.cab,x)); }); });
+  var directa='';
+  if(filas.length && filas.length<6) directa=filas.filter(function(x,i){ return filas.indexOf(x)===i; }).join('<br>');
+  else if(!u.tit && u.todas.length) directa=u.todas.slice(0,3).map(bibTxt).join('<br>');
+  var h=bibCompleto(d, directa), otros=r.slice(1).filter(function(x){ return !x.faltan; }).slice(0,3);
+  if(otros.length) h+='<span class="et">También puede servirte</span>'+otros.map(function(x){ return bibTema(x.d); }).join('');
+  return h;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -8569,7 +8855,7 @@ function noLoSe(q){
   h+='<span class="et">Lo que sí sé contestar</span>'
     +'Tus indicadores y si cumples la meta · tus pendientes por tipificar · tus lado a lado '
     +'con la conversación · tu turno, descansos y pausas'
-    +(MANDO? ' · cómo va el equipo y quién está en rojo':'')+'.';
+    +(MANDO? ' · cómo va el equipo y quién está en rojo':'')+(MANDO && BIB? ' · y estos procesos:'+bibTemas() : '.');
   if(MANDO) h+='<hr>Si esto debería saberlo, enséñaselo una vez y queda para todos: '
     +lk('✎ Enseñarle esto',"BOT.enseniar(true)");
   else h+='<hr>Si es algo de guion o de tipificación, pídele a tu supervisor que me lo cargue.';
@@ -8586,6 +8872,7 @@ function ayuda(){
     +'<li><i>¿a qué hora entro mañana?</i> · <i>¿cuándo descanso?</i></li>';
   if(MANDO) h+='<li><i>¿cómo va el equipo?</i> · <i>¿quién está en rojo en TMO?</i> · '
     +'<i>¿cómo va Galvis?</i></li>';
+  if(MANDO && BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué tarjeta es 448186?</i> — los procesos de la biblioteca</li>';
   h+='</ul>';
   if(KB.length) h+='Y '+KB.length+' respuesta(s) de guiones y tipificación que me enseñaron.';
   else if(MANDO) h+='De guiones todavía no sé nada: eso se me enseña una vez y queda dentro del '
@@ -8596,6 +8883,9 @@ function ayuda(){
 
 /* ══ EL MOTOR ════════════════════════════════════════════════════════ */
 function responder(q){
+  /* «Hola, ¿cómo bloqueo una tarjeta?»: se contesta la pregunta, no el saludo */
+  var sin=q.replace(/^\s*[¡¿]?\s*(hola|hey|buen[oa]s(\s+(d[ií]as|tardes|noches))?)[\s,.;:!?¡¿]+/i,'');
+  if(sin!==q && sin.trim().length>4) return responder(sin);
   var n=norm(q);
   var ag=agenteDeTexto(q);
   var yo=ag || sujeto();
@@ -8604,6 +8894,11 @@ function responder(q){
   if(/^(HOLA|BUENAS|BUENOS DIAS|HEY|QUE MAS|AYUDA|MENU)/.test(n) || /QUE (PUEDES|SABES|HACES)/.test(n)
      || /QUIEN ERES/.test(n))
     return ayuda();
+
+  /* Lo que es claramente un proceso del banco va antes que los indicadores:
+     «pendiente de activación» no es un pendiente, y «¿cómo entro a ASCARD?» no es un turno */
+  var k=kbBuscar(q, yo), bb='';
+  if(MANDO && !ag && (bb=biblioParaBot(q,'seguro'))) return (k.length? k.map(kbPinta).join('<hr>')+'<hr>' : '')+bb;
 
   if(/PENDIENT|SIN TIPIFICAR|POR TIPIFICAR/.test(n))
     return pendientes(yo, /EQUIPO|TODOS|TODO EL/.test(n));
@@ -8627,8 +8922,8 @@ function responder(q){
     return resultados(yo);
 
   /* Guiones, tipificación y todo lo que se le haya enseñado */
-  var k=kbBuscar(q, yo);
   if(k.length) return k.map(kbPinta).join('<hr>');
+  if(MANDO && !ag && (bb=biblioParaBot(q) || biblioParaBot(q,'flojo'))) return bb;
 
   if(/NATURAL|JURIDIC|GUION|SCRIPT|QUE LE DIGO|COMO LE RESPONDO|TIPIFIC|PROCESO|MACROPROCESO/.test(n)){
     var h='De eso todavía no tengo nada cargado'
@@ -8651,7 +8946,9 @@ function burbuja(cls, html){
   d.className='bmg '+cls;
   d.innerHTML=html;
   log.appendChild(d);
-  log.scrollTop=log.scrollHeight;
+  /* Una respuesta larga se lee desde su comienzo, no desde el final */
+  log.scrollTop = cls==='el' && d.offsetHeight>log.clientHeight-60
+    ? log.scrollTop+d.getBoundingClientRect().top-log.getBoundingClientRect().top-8 : log.scrollHeight;
 }
 
 function chips(){
@@ -8663,6 +8960,7 @@ function chips(){
     : [['¿Cómo voy?','¿Cómo voy?'],['¿Tengo pendientes?','¿Tengo pendientes por tipificar?'],
        ['Mi lado a lado','¿Qué me dijeron en el lado a lado?'],
        ['¿A qué hora entro mañana?','¿A qué hora entro mañana?']];
+  if(MANDO && BIB) c.unshift(['Procesos y manuales','¿Qué procesos tienes?']);
   el('bot-chips').innerHTML=c.map(function(x){
     return x[1]
       ? '<button onclick="BOT.pregunta(\''+jsq(x[1])+'\')">'+esc(x[0])+'</button>'
@@ -8686,6 +8984,7 @@ function firma(){
     if(d && d.aud.length)  p.push(d.aud.length+' lado a lado');
     if(d && d.malla.length)p.push('tu semana');
   }
+  if(MANDO && BIB) p.push(BIB.docs.length+' procesos');
   if(KB.length) p.push(KB.length+(KB.length===1?' respuesta enseñada':' respuestas enseñadas'));
   el('bot-sub').textContent = p.length? p.join(' · ') : 'Todavía no hay nada cargado';
 }
@@ -8750,6 +9049,11 @@ return {
   ir:function(v){ BOT.cerrar(); irA(v); },
   ver:function(c){ BOT.cerrar(); verAgente(c); },
   pend:function(){ BOT.cerrar(); irA('detalle'); irSub('pend'); },
+  biblio:function(id){ BOT.cerrar(); abrirBiblio(id); },
+  proceso:function(id){
+    var d=BIB.docs.filter(function(x){ return x.id===id; })[0]; if(!d) return;
+    burbuja('yo', esc(d.tit)); burbuja('el', bibCompleto(d));
+  },
   lal:function(){ BOT.cerrar(); irA('detalle'); irSub('aud'); },
 
   /* ── Conocimiento ─────────────────────────────────────────────────── */

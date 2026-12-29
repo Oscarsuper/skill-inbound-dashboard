@@ -8340,6 +8340,10 @@ function bibBuscar(q, estricto){
        asistente se perdona alguna, si al menos dos sí están */
     if(faltan && !(estricto && propias && t.length-faltan>=2 && faltan<=t.length/2) && !(estricto==='flojo' && propias)) return;
     p-=faltan*4;
+    /* Entre dos parecidos gana el título que la pregunta nombra completo */
+    var gd=(BIB.grupos||[]).filter(function(g){ return g.quita && g.id===bibSec(d).grupo; })[0];
+    var pt=norm(d.tit).split(/[^A-Z0-9Ñ]+/).filter(function(x){ return x.length>1 && !BIB_VACIAS.test(x) && !(gd && new RegExp(gd.con).test(x)); });
+    if(pt.length && pt.every(function(x){ return t.some(function(w){ return new RegExp('^'+w).test(x); }); })) p+=3;
     var mejor=-1, n=0;
     ln.forEach(function(x,i){ var c=t.filter(function(w){ return bibTiene(x,w); }).length; if(c>n){ n=c; mejor=i; } });
     out.push({ d:d, p:p, faltan:faltan, propias:propias, t:t, tit:t.every(function(w){ return bibTiene(tit+' '+cl,w); }), linea:mejor>=0? l[mejor] : d.res, todas:n===t.length? l.filter(function(x,i){ return t.every(function(w){ return bibTiene(ln[i],w); }); }) : [] });
@@ -8481,7 +8485,7 @@ function bibZoom(n){
 function bibCerrar(){ var z=document.getElementById('bib-zoom'); if(z) z.remove(); }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') bibCerrar(); });
 /* ── Lo que contesta el asistente ─────────────────────────────────────── */
-function bibTema(d){ return '<button class="bot-tema" onclick="BOT.proceso(\''+d.id+'\')">'+esc(d.tit)+'</button>'; }
+function bibTema(d, de){ return '<button class="bot-tema" onclick="BOT.proceso(\''+d.id+'\')">'+esc(d.tit)+(de? ' · '+esc(de) : '')+'</button>'; }
 function bibTemas(g){
   var gs=BIB.grupos||[];
   if(g===undefined && gs.length>1) return gs.map(function(x){
@@ -8489,7 +8493,7 @@ function bibTemas(g){
   return BIB.secciones.map(function(s){
     if(g && s.grupo!==g) return '';
     var ds=BIB.docs.filter(function(d){ return d.sec===s.id; });
-    return ds.length? '<span class="et">'+esc(s.tit)+'</span>'+ds.map(bibTema).join('') : '';
+    return ds.length? '<span class="et">'+esc(s.tit)+'</span>'+ds.map(function(d){ return bibTema(d); }).join('') : '';
   }).join('');
 }
 /* El documento completo, en versión de chat: avisos, pasos y tablas */
@@ -8513,7 +8517,7 @@ function bibCompleto(d, directa){
   return h+'<button class="bot-tema" onclick="BOT.biblio(\''+d.id+'\')">'+(d.fases.some(function(f){ return f.imgs || (f.pasos||[]).some(function(p){ return p.img; }); })? 'Ver con pantallazos' : 'Abrir en la biblioteca')+'</button>';
 }
 function bibFila(cab, r){
-  return '<b>'+esc(r[0])+'</b>'+r.slice(1).map(function(x,i){
+  return '<b>'+bibTxt(r[0])+'</b>'+r.slice(1).map(function(x,i){
     return x==='—'? '' : (cab.length>2? ' · '+esc(cab[i+1])+': ' : ' → ')+bibTxt(x); }).join('');
 }
 /* modo 'seguro': solo si la pregunta es claramente de un proceso (va antes que
@@ -8528,6 +8532,8 @@ function biblioParaBot(q, modo){
     calc=bibCompleto(d, '<b>'+esc(m[0])+' → '+esc(d.regla.da.replace(/\$(\d)/g,function(_,k){ return m[k]; }))+'</b>');
   });
   if(calc) return calc;
+  var igual=BIB.docs.filter(function(d){ return norm(d.tit)===n; })[0];
+  if(igual) return bibCompleto(igual);
   /* Preguntas que se distinguen por un «sí» o un «no», que el buscador descarta */
   var fr=BIB.docs.filter(function(d){ return d.frase && new RegExp(d.frase).test(n); })[0];
   if(fr) return bibCompleto(fr);
@@ -8537,17 +8543,31 @@ function biblioParaBot(q, modo){
     var gr=(BIB.grupos||[]).filter(function(g){ var c=g.con && new RegExp(g.con); return c && pal.every(function(w){ return c.test(w); }); })[0];
     if(gr) return '<b>'+esc(gr.tit)+'</b>. Toca el tema que necesitas:'+bibTemas(gr.id);
   }
-  var r=bibBuscar(q, modo==='flojo'? 'flojo' : true);
+  /* «... de la banca virtual de empresas»: dice en qué grupo buscar, no qué buscar */
+  var gq=(BIB.grupos||[]).filter(function(g){ return g.quita && new RegExp(g.solo).test(n); })[0], q2=q;
+  if(gq) q2=n.split(/[^A-Z0-9Ñ_-]+/).filter(function(w){ return !new RegExp(gq.con).test(w); }).join(' ');
+  var r=bibBuscar(q2, modo==='flojo'? 'flojo' : true);
   /* «Bloquear una tarjeta» y «bloquear una llave» se parecen: manda lo que nombró */
   var gs=(BIB.grupos||[]).filter(function(g){ return g.solo && new RegExp(g.solo).test(n); });
   if(gs.length===1){ var del=r.filter(function(x){ return bibSec(x.d).grupo===gs[0].id; }); if(del.length) r=del; }
-  if(modo==='seguro') r=r.filter(function(x){ return x.propias; });
+  if(modo==='seguro' && !(gq && q2.length<n.length)) r=r.filter(function(x){ return x.propias; });
   if(!r.length) return '';
   var u=r[0], d=u.d;
   if(modo==='flojo') return 'Exactamente eso no lo encuentro. Lo más parecido que tengo:'+r.slice(0,4).map(function(x){ return bibTema(x.d); }).join('');
+  /* El mismo trámite puede existir en dos aplicativos: si no dijo de cuál, se
+     contesta el más parecido y se deja el otro a un toque, arriba y no al final */
+  var suyo=bibSec(d).grupo, vistos=[suyo], de=[];
+  if(!gs.length) r.forEach(function(x){ var g=bibSec(x.d).grupo;
+    if(!x.faltan && x.p>=u.p*.4 && vistos.indexOf(g)<0){ vistos.push(g); de.push(x); } });
+  var tg=function(id){ return ((BIB.grupos||[]).filter(function(g){ return g.id===id; })[0]||{}).tit||''; };
+  var ir=function(x){ return bibTema(x.d, tg(bibSec(x.d).grupo)); };
+  var aviso=de.length? '<span class="et">Esto es de '+esc(tg(suyo))+'. ¿Era de otra parte?</span>'+de.map(ir).join('') : '';
   /* Dos procesos empatados: mejor preguntar que escoger por él */
   var emp=r.filter(function(x){ return x.p===u.p; });
-  if(emp.length>1) return 'Tengo '+emp.length+' que sirven. ¿Cuál necesitas?'+emp.slice(0,5).map(function(x){ return bibTema(x.d); }).join('');
+  if(emp.length>1){
+    var mas=de.filter(function(x){ return emp.indexOf(x)<0; }), nom=de.length? ir : function(x){ return bibTema(x.d); };
+    return 'Tengo '+(emp.length+mas.length)+' que sirven. ¿Cuál necesitas?'+emp.slice(0,5).concat(mas).map(nom).join('');
+  }
   /* Las filas o renglones que contestan justo lo preguntado, de primeras */
   var filas=[], cab;
   d.fases.forEach(function(f){ if(f.tabla) f.tabla.filas.forEach(function(x){
@@ -8555,7 +8575,8 @@ function biblioParaBot(q, modo){
   var directa='';
   if(filas.length && filas.length<6) directa=filas.filter(function(x,i){ return filas.indexOf(x)===i; }).join('<br>');
   else if(!u.tit && u.todas.length) directa=u.todas.slice(0,3).map(bibTxt).join('<br>');
-  var h=bibCompleto(d, directa), otros=r.slice(1).filter(function(x){ return !x.faltan; }).slice(0,3);
+  r=r.filter(function(x){ return de.indexOf(x)<0; });
+  var h=aviso+bibCompleto(d, directa), otros=r.slice(1).filter(function(x){ return !x.faltan; }).slice(0,3);
   if(otros.length) h+='<span class="et">También puede servirte</span>'+otros.map(function(x){ return bibTema(x.d); }).join('');
   return h;
 }

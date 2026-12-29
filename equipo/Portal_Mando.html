@@ -8587,6 +8587,8 @@ function biblioParaBot(q, modo){
   /* Entre dos documentos hermanos gana el del aplicativo nombrado; si no nombró, se pregunta */
   var elige=function(l){
     if(l.length>1 && dicho.length) l=l.filter(function(d){ return es(d,dicho[0]); }).concat(l).slice(0,1);
+    /* Dos temas del mismo aplicativo que solo cambian de a quién aplican: se pregunta */
+    if(l.length>1 && l.every(function(d){ return d.en; })) return '<b>'+esc(bibGrupo(l[0].en[0]).pide||'¿De cuál?')+'</b>'+l.map(function(d){ return '<span class="et">'+esc(bibGrupo(d.en[0]).tit||'')+'</span>'+bibTema(d); }).join('');
     return !l.length? '' : bibGrupo(bibSec(l[0]).grupo).fam && l.some(function(d){ return bibSec(d).grupo!==bibSec(l[0]).grupo; })? bibPide(l) : bibCompleto(l[0]); };
   var igual=elige(BIB.docs.filter(function(d){ return norm(d.tit)===n; }));
   if(igual) return igual;

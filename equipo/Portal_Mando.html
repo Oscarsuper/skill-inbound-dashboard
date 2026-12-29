@@ -6101,6 +6101,7 @@ function pintarPestanas(){
        ['biblio','Biblioteca'],['pegar','Pegar del BI'],['turnos','Turnos'],['paquete','Portal de agentes']]
     : [['detalle','Mis resultados']];
   if(!MANDO && misTurnos().length) lista.push(['turnos','Mi semana']);
+  if(!MANDO && BIB) lista.push(['biblio','Biblioteca']);
   lista.push(['juegos','Juegos']);
   document.getElementById('pestanas').innerHTML = lista.map(function(x,i){
     return '<button class="pes'+(i===0?' act':'')+'" data-v="'+x[0]+'" '
@@ -8115,6 +8116,8 @@ function pintarPaquete(){
          'Las observaciones de cada acompañamiento, tal como las escribiste.', true, false)
       +opcion('inc-pend', 'Incluir los pendientes por tipificar',
          'La cola de cada agente, con el enlace a la interacción.', true, false)
+      +(BIB? opcion('inc-bib', 'Incluir la biblioteca',
+         'Los '+BIB.docs.length+' temas, con sus pantallazos, y el asistente respondiendo con ellos.', true, false) : '')
       +'</div>'
       +'<button class="bt viol" style="margin-top:22px;padding:13px 24px;font-size:13px" '
         +'onclick="generarPortal()">⬇ Generar y descargar el portal</button>'
@@ -8214,10 +8217,11 @@ function generarPortal(){
     salida=salida.replace(/<script id="semilla"[\s\S]*?<\/script>/, '');
     if(salida.indexOf('<'+'script id="semilla" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
   }
-  /* La biblioteca es de uso interno: tampoco viaja */
-  if(document.getElementById('biblioteca')){
+  /* La biblioteca viaja con los agentes, salvo que le quiten la marca */
+  var ib=document.getElementById('inc-bib');
+  if(BIB && ib && !ib.checked){
     salida=salida.replace(/<script id="biblioteca"[\s\S]*?<\/script>/, '');
-    if(salida.indexOf('<'+'script id="biblioteca" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
+    if(salida.indexOf('<'+'script id="biblioteca" type')>=0){ aviso('No se pudo quitar la biblioteca de la copia. No la reparta.', true); return; }
   }
   /* Y sin el lector de Excel, que ya no hace falta: el archivo abre sin internet */
   salida=salida.replace(/<script id="lector-xlsx"[\s\S]*?<\/script>/,
@@ -8855,7 +8859,7 @@ function noLoSe(q){
   h+='<span class="et">Lo que sí sé contestar</span>'
     +'Tus indicadores y si cumples la meta · tus pendientes por tipificar · tus lado a lado '
     +'con la conversación · tu turno, descansos y pausas'
-    +(MANDO? ' · cómo va el equipo y quién está en rojo':'')+(MANDO && BIB? ' · y estos procesos:'+bibTemas() : '.');
+    +(MANDO? ' · cómo va el equipo y quién está en rojo':'')+(BIB? ' · y estos procesos:'+bibTemas() : '.');
   if(MANDO) h+='<hr>Si esto debería saberlo, enséñaselo una vez y queda para todos: '
     +lk('✎ Enseñarle esto',"BOT.enseniar(true)");
   else h+='<hr>Si es algo de guion o de tipificación, pídele a tu supervisor que me lo cargue.';
@@ -8872,7 +8876,7 @@ function ayuda(){
     +'<li><i>¿a qué hora entro mañana?</i> · <i>¿cuándo descanso?</i></li>';
   if(MANDO) h+='<li><i>¿cómo va el equipo?</i> · <i>¿quién está en rojo en TMO?</i> · '
     +'<i>¿cómo va Galvis?</i></li>';
-  if(MANDO && BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué tarjeta es 448186?</i> — los procesos de la biblioteca</li>';
+  if(BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué tarjeta es 448186?</i> — los procesos de la biblioteca</li>';
   h+='</ul>';
   if(KB.length) h+='Y '+KB.length+' respuesta(s) de guiones y tipificación que me enseñaron.';
   else if(MANDO) h+='De guiones todavía no sé nada: eso se me enseña una vez y queda dentro del '
@@ -8898,7 +8902,7 @@ function responder(q){
   /* Lo que es claramente un proceso del banco va antes que los indicadores:
      «pendiente de activación» no es un pendiente, y «¿cómo entro a ASCARD?» no es un turno */
   var k=kbBuscar(q, yo), bb='';
-  if(MANDO && !ag && (bb=biblioParaBot(q,'seguro'))) return (k.length? k.map(kbPinta).join('<hr>')+'<hr>' : '')+bb;
+  if(!ag && (bb=biblioParaBot(q,'seguro'))) return (k.length? k.map(kbPinta).join('<hr>')+'<hr>' : '')+bb;
 
   if(/PENDIENT|SIN TIPIFICAR|POR TIPIFICAR/.test(n))
     return pendientes(yo, /EQUIPO|TODOS|TODO EL/.test(n));
@@ -8923,7 +8927,7 @@ function responder(q){
 
   /* Guiones, tipificación y todo lo que se le haya enseñado */
   if(k.length) return k.map(kbPinta).join('<hr>');
-  if(MANDO && !ag && (bb=biblioParaBot(q) || biblioParaBot(q,'flojo'))) return bb;
+  if(!ag && (bb=biblioParaBot(q) || biblioParaBot(q,'flojo'))) return bb;
 
   if(/NATURAL|JURIDIC|GUION|SCRIPT|QUE LE DIGO|COMO LE RESPONDO|TIPIFIC|PROCESO|MACROPROCESO/.test(n)){
     var h='De eso todavía no tengo nada cargado'
@@ -8960,7 +8964,7 @@ function chips(){
     : [['¿Cómo voy?','¿Cómo voy?'],['¿Tengo pendientes?','¿Tengo pendientes por tipificar?'],
        ['Mi lado a lado','¿Qué me dijeron en el lado a lado?'],
        ['¿A qué hora entro mañana?','¿A qué hora entro mañana?']];
-  if(MANDO && BIB) c.unshift(['Procesos y manuales','¿Qué procesos tienes?']);
+  if(BIB) c.unshift(['Procesos y manuales','¿Qué procesos tienes?']);
   el('bot-chips').innerHTML=c.map(function(x){
     return x[1]
       ? '<button onclick="BOT.pregunta(\''+jsq(x[1])+'\')">'+esc(x[0])+'</button>'
@@ -8984,7 +8988,7 @@ function firma(){
     if(d && d.aud.length)  p.push(d.aud.length+' lado a lado');
     if(d && d.malla.length)p.push('tu semana');
   }
-  if(MANDO && BIB) p.push(BIB.docs.length+' procesos');
+  if(BIB) p.push(BIB.docs.length+' procesos');
   if(KB.length) p.push(KB.length+(KB.length===1?' respuesta enseñada':' respuestas enseñadas'));
   el('bot-sub').textContent = p.length? p.join(' · ') : 'Todavía no hay nada cargado';
 }

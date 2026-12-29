@@ -26,7 +26,7 @@ assert len({d['id'] for d in c.DOCS}) == len(c.DOCS), 'hay dos documentos con el
 sobran = {p.stem for p in (a.carpeta / 'img').glob('*.webp')} - usadas
 if sobran: print('Imágenes sin usar:', ', '.join(sorted(sobran)))
 img = {n: 'data:image/webp;base64,' + base64.b64encode((a.carpeta / 'img' / (n + '.webp')).read_bytes()).decode() for n in sorted(usadas)}
-j = json.dumps({'secciones': c.SECCIONES, 'docs': c.DOCS, 'img': img}, ensure_ascii=False, separators=(',', ':'))
+j = json.dumps({'grupos': getattr(c, 'GRUPOS', []), 'secciones': c.SECCIONES, 'docs': c.DOCS, 'img': img}, ensure_ascii=False, separators=(',', ':'))
 j = j.replace('<', '\\u003c').replace('>', '\\u003e').replace('\u2028', '').replace('\u2029', '')
 h = a.portal.read_text('utf-8'); M = '<!--BIBLIOTECA-->\n'
 assert h.count(M) == 1

@@ -657,6 +657,21 @@ body.sobrio #bot-log .bmg{animation:none}
 .bib-q{position:sticky;top:0;background:var(--abyss);padding:12px;border-bottom:1px solid var(--edge);z-index:1}
 .bib-q input{width:100%;padding:9px 11px;border:1px solid var(--edge-hi);border-radius:7px;background:var(--gl-2);
   color:var(--ink);font:inherit;font-size:13.5px}
+.bib-gr:empty{display:none}
+.bib-gr{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.bib-gr button{padding:5px 10px;border:1px solid var(--edge-hi);border-radius:99px;background:var(--abyss);color:var(--ink-2);
+  font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.bib-gr button i{font-style:normal;font-weight:400;color:var(--ink-3)}
+.bib-gr button[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--abyss)}
+.bib-gr button[aria-pressed=true] i{color:inherit}
+.bib-guion{padding:15px 17px;border:1px solid var(--edge-hi);border-left:3px solid var(--cyan);border-radius:8px;background:var(--gl-2);
+  color:var(--ink);font-size:15.5px;line-height:1.6;margin-bottom:14px;overflow-wrap:anywhere}
+.bib-guion mark,.bot-dir mark{background:var(--warn-dim);color:var(--warn);border-radius:4px;padding:1px 6px;font-weight:600}
+.bib-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.bib-campos label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.bib-campos input{display:block;width:100%;margin-top:5px;padding:9px 11px;border:1px solid var(--edge-hi);border-radius:7px;
+  background:var(--abyss);color:var(--ink);font:inherit;font-size:14px;font-weight:400}
+.bib-lis{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55;color:var(--ink-2)} .bib-lis li{margin-bottom:6px} .bib-lis b{color:var(--ink)}
 .bib-ind h3{margin:0;padding:14px 14px 5px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
 .bib-ind .bd{display:block;width:100%;text-align:left;padding:8px 14px;border:0;border-left:3px solid transparent;background:none;
   color:var(--ink-2);font:inherit;font-size:13.5px;line-height:1.35;cursor:pointer}
@@ -691,6 +706,9 @@ body.sobrio #bot-log .bmg{animation:none}
 .bib-volver{display:none!important}
 @media(max-width:900px){
   .bib{grid-template-columns:minmax(0,1fr)} .bib-ind{position:static;max-height:none}
+  .bib table.larga thead{display:none} .bib table.larga,.bib table.larga tbody,.bib table.larga tr{display:block;min-width:0;width:auto}
+  .bib table.larga td{display:block;border:0;padding:3px 18px;text-align:left} .bib table.larga tr{padding:11px 0;border-bottom:1px solid var(--edge)}
+  .bib table.larga td:not(.nm)::before{content:attr(data-l) ': ';font-weight:600;color:var(--ink-3)}
   .bib.doc .bib-ind{display:none} .bib:not(.doc) .bib-doc{display:none} .bib-volver{display:inline-block!important;margin-bottom:12px}
 }
 
@@ -8253,7 +8271,7 @@ var BIB=(function(){
   var e=document.getElementById('biblioteca');
   try{ return e? JSON.parse(e.textContent) : null; }catch(x){ return null; }
 })();
-var BIB_DOC='', BIB_Q='';
+var BIB_DOC='', BIB_Q='', BIB_GR=null;   /* BIB_GR: el filtro; '' = todo */
 function bibTxt(s){
   return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
     .replace(/https:\/\/[^\s<]+/g,function(u){ return '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'; });
@@ -8265,18 +8283,21 @@ function bibLineas(d){
   d.fases.forEach(function(f){
     l.push(f.tit); if(f.txt) l.push(f.txt); if(f.nota) l.push(f.nota);
     (f.pasos||[]).forEach(function(p){ l.push(p.t); (p.sub||[]).forEach(function(x){ l.push(x); }); if(p.nota) l.push(p.nota); });
+    (f.lista||[]).forEach(function(x){ l.push(x); }); if(f.guion) l.push(f.guion.replace(/\{(.+?)\}/g,'[$1]'));
     if(f.tabla) f.tabla.filas.forEach(function(r){ l.push(r.filter(function(x){ return x!=='—'; }).join(' · ')); });
   });
   Object.defineProperty(d,'_l',{value:l.map(function(x){ return x.replace(/\*\*/g,''); })});
   return d._l;
 }
-var BIB_VACIAS=/^(COMO|QUE|CUAL|CUANDO|DONDE|PARA|POR|CON|SIN|UNA|UNO|UNOS|UNAS|LOS|LAS|DEL|EL|LA|DE|EN|UN|ES|SE|ME|MI|LE|SU|AL|LO|Y|O|A|SI|HAGO|HACER|HACE|HACEN|PUEDO|PUEDE|DEBO|QUIERO|NECESITO|TENGO|TIENE|HAY|ESTA|ESTE|ESTO|ESA|ESE|ESO|SON|SER|SIGNIFICA|DECIR|DICE|SABER|DIME|EXPLICAME|MUESTRAME|VER|VEO|MIRO|MIRAR|SIRVE|DAME|AYUDAME|FAVOR|QUIEN|CUALES|HOY|AHORA|MANANA|MAS|YA|NO|CLIENTES|SENOR|SENORA|USUARIO|CLIENTE|TARJETA|TARJETAS|TC|PROCESO|PASO|PASOS)$/;
+var BIB_VACIAS=/^(COMO|QUE|CUAL|CUANDO|DONDE|PARA|POR|CON|SIN|UNA|UNO|UNOS|UNAS|LOS|LAS|DEL|EL|LA|DE|EN|UN|ES|SE|ME|MI|LE|SU|AL|LO|Y|O|A|SI|HAGO|HACER|HACE|HACEN|PUEDO|PUEDE|DEBO|QUIERO|NECESITO|TENGO|TIENE|HAY|ESTA|ESTE|ESTO|ESA|ESE|ESO|SON|SER|SIGNIFICA|DECIR|DICE|SABER|DIME|HOLA|VA|VAN|VOY|EXPLICAME|MUESTRAME|VER|VEO|MIRO|MIRAR|SIRVE|DAME|AYUDAME|FAVOR|QUIEN|CUALES|HOY|AHORA|MANANA|MAS|YA|NO|CLIENTES|SENOR|SENORA|USUARIO|CLIENTE|TARJETA|TARJETAS|TC|PROCESO|PASO|PASOS)$/;
 function bibRaiz(w){
   if(/^\d{7,}$/.test(w)) return w.slice(0,6);      /* pegaron la tarjeta entera: basta el BIN */
   return /^\d/.test(w)||w.length<6 ? w : w.slice(0, Math.max(5,w.length-2));
 }
 /* Palabras que en este portal hablan del equipo, no de un proceso del banco */
-var BIB_AJENAS=/^(PENDIE|RESULT|META|TURNO|HORA|ENTRO|SALGO|EQUIP|CALID|OBSERV|TIPIF|ADHER|ENCUE|AUSEN|CUMPL|INDIC|SEMAN|DESCA|AUDIT|TIEMP|ROJO)/;
+var BIB_AJENAS=/^(PENDIE|RESULT|META|TURNO|HORA|ENTRO|SALGO|EQUIP|CALID|OBSERV|TIPIF|ADHER|ENCUE|AUSEN|CUMPL|INDIC|SEMAN|DESCA|AUDIT|TIEMP|ROJO|GUION|RESPU|RESPO|CONTES|MENSAJ|PLANTI|REDES|RRSS|SOCIA|COMEN|DIGO|PUBLI)/;
+/* Y las que nombran la herramienta, no el tema: solas no bastan para escoger */
+var BIB_GENER=/^(GUION|RESPU|RESPO|CONTES|MENSAJ|PLANTI|REDES|RRSS|SOCIA|COMEN|DIGO|SCRIPT)/;
 var BIB_VOC=null;
 function bibTiene(s, w){ return new RegExp('[^A-Z0-9Ñ]'+w).test(s); }
 function bibDist(a,b){
@@ -8300,12 +8321,15 @@ function bibCorrige(w){
 function bibBuscar(q, estricto){
   if(!BIB) return [];
   var todas=norm(q).split(/[^A-Z0-9Ñ_]+/).filter(Boolean);
-  var t=todas.filter(function(w){ return !BIB_VACIAS.test(w) && (w.length>1 || /\d/.test(w)); }).map(bibCorrige).filter(Boolean);
+  var t=todas.filter(function(w){ return !BIB_VACIAS.test(w) && (w.length>1 || /\d/.test(w)); }).map(bibCorrige).filter(Boolean)
+    /* En una pregunta, las palabras cortas van enteras: «va» no es «validación» */
+    .map(function(w){ return estricto && /^[A-ZÑ]{2,3}$/.test(w)? w+'(?![A-Z0-9Ñ])' : w; });
   if(!t.length){ if(estricto) return []; t=todas; }
   if(!t.length) return [];
   var out=[];
   BIB.docs.forEach(function(d){
-    var tit=' '+norm(d.tit), cl=' '+norm(d.claves||''), l=bibLineas(d), ln=l.map(function(x){ return ' '+norm(x); });
+    var guia=d.fases[0].guion? ' guion respuesta respondo responder contesto contestar mensaje plantilla redes sociales rrss comentario digo' : '';
+    var tit=' '+norm(d.tit), cl=' '+norm((d.claves||'')+guia), l=bibLineas(d), ln=l.map(function(x){ return ' '+norm(x); });
     var p=0, faltan=0, propias=0;
     t.forEach(function(w){
       var v=0, en=function(s){ return bibTiene(s,w); };
@@ -8316,7 +8340,7 @@ function bibBuscar(q, estricto){
     });
     /* Escribiendo en el buscador van todas las palabras; preguntándole al
        asistente se perdona alguna, si al menos dos sí están */
-    if(faltan && !(estricto && t.length-faltan>=2 && faltan<=t.length/2) && !(estricto==='flojo' && propias)) return;
+    if(faltan && !(estricto && propias && t.length-faltan>=2 && faltan<=t.length/2) && !(estricto==='flojo' && propias)) return;
     p-=faltan*4;
     var mejor=-1, n=0;
     ln.forEach(function(x,i){ var c=t.filter(function(w){ return bibTiene(x,w); }).length; if(c>n){ n=c; mejor=i; } });
@@ -8327,11 +8351,16 @@ function bibBuscar(q, estricto){
 function pintarBiblio(){
   var c=document.getElementById('c-biblio');
   if(!BIB){ c.innerHTML='<div class="panelo"><div class="pc pad">La biblioteca de este archivo está vacía.</div></div>'; return; }
-  if(!BIB_DOC) BIB_DOC=BIB.docs[0].id;
+  if(BIB_GR===null){
+    /* A quien trabaja un canal con grupo propio se le abre en el suyo */
+    var mio=(BIB.grupos||[]).filter(function(g){ return !MANDO && YO && g.canal && norm(YO.canal)===norm(g.canal); })[0];
+    BIB_GR=mio? mio.id : '';
+  }
+  if(!BIB_DOC) BIB_DOC=bibDe(BIB_GR)[0].id;
   if(!document.getElementById('bib-lista')){
     c.innerHTML='<div class="bib" id="bib"><aside class="bib-ind"><div class="bib-q">'
-      +'<input id="bib-q" type="search" autocomplete="off" aria-label="Buscar en la biblioteca" placeholder="Buscar: robo, 448186, cuota…" oninput="BIB_Q=this.value;bibLista()">'
-      +'</div><div id="bib-lista"></div></aside><div class="bib-doc" id="bib-doc"></div></div>';
+      +'<input id="bib-q" type="search" autocomplete="off" aria-label="Buscar en la biblioteca" placeholder="Buscar: robo, 448186, queja…" oninput="BIB_Q=this.value;bibLista()">'
+      +'<div class="bib-gr" id="bib-gr" role="group" aria-label="Filtrar la biblioteca"></div></div><div id="bib-lista"></div></aside><div class="bib-doc" id="bib-doc"></div></div>';
   }
   document.getElementById('bib-q').value=BIB_Q;
   bibLista(); bibDoc();
@@ -8339,20 +8368,58 @@ function pintarBiblio(){
 function bibBoton(d, extra){
   return '<button class="bd'+(d.id===BIB_DOC?' act':'')+'" onclick="abrirBiblio(\''+d.id+'\')">'+esc(d.tit)+(extra? '<small>'+esc(extra)+'</small>':'')+'</button>';
 }
+function bibSec(d){ return BIB.secciones.filter(function(s){ return s.id===d.sec; })[0]; }
+function bibDe(g){ return BIB.docs.filter(function(d){ return !g || bibSec(d).grupo===g; }); }
+function bibFiltro(g){
+  BIB_GR=g;
+  var ds=bibDe(g);
+  if(!ds.some(function(d){ return d.id===BIB_DOC; })){ BIB_DOC=ds[0].id; bibDoc(); }
+  bibLista();
+}
 function bibLista(){
-  var h='', e=document.getElementById('bib-lista');
+  var h='', e=document.getElementById('bib-lista'), gs=BIB.grupos||[];
+  document.getElementById('bib-gr').innerHTML = gs.length<2? '' : [{id:'',tit:'Todo'}].concat(gs).map(function(g){
+    return '<button aria-pressed="'+(BIB_GR===g.id)+'" onclick="bibFiltro(\''+g.id+'\')">'+esc(g.tit)+' <i>'+bibDe(g.id).length+'</i></button>'; }).join('');
   if(BIB_Q.trim()){
-    var r=bibBuscar(BIB_Q);
-    h='<h3>'+(r.length? r.length+(r.length===1?' resultado':' resultados') : 'Sin resultados')+'</h3>'
-      +r.map(function(x){
-        /* Un número puede salir en varias filas (un BIN se repite): van todas */
-        return bibBoton(x.d, /\d{3}/.test(BIB_Q) && x.todas.length>1 ? x.todas.slice(0,5).join('\n') : x.linea); }).join('');
+    var r=bibBuscar(BIB_Q), dentro=r.filter(function(x){ return !BIB_GR || bibSec(x.d).grupo===BIB_GR; }),
+        fuera=r.filter(function(x){ return dentro.indexOf(x)<0; });
+    var pinta=function(x){
+      /* Un número puede salir en varias filas (un BIN se repite): van todas */
+      return bibBoton(x.d, /\d{3}/.test(BIB_Q) && x.todas.length>1 ? x.todas.slice(0,5).join('\n') : x.linea); };
+    h='<h3>'+(dentro.length? dentro.length+(dentro.length===1?' resultado':' resultados') : 'Sin resultados'+(BIB_GR?' en este filtro':''))+'</h3>'+dentro.map(pinta).join('');
+    if(fuera.length) h+='<h3>Fuera del filtro</h3>'+fuera.map(pinta).join('');
     if(!r.length) h+='<div style="padding:4px 14px 16px;font-size:13px;color:var(--ink-3)">Prueba con una sola palabra.</div>';
   } else BIB.secciones.forEach(function(s){
+    if(BIB_GR && s.grupo!==BIB_GR) return;
     var ds=BIB.docs.filter(function(d){ return d.sec===s.id; });
     if(ds.length) h+='<h3>'+esc(s.tit)+'</h3>'+ds.map(function(d){ return bibBoton(d); }).join('');
   });
   e.innerHTML=h+'<div style="height:10px"></div>';
+}
+/* ── Guiones: se completan los datos y se copian ───────────────────────── */
+function bibCampos(g){ var c=[]; g.replace(/\{(.+?)\}/g,function(_,k){ if(c.indexOf(k)<0) c.push(k); }); return c; }
+function bibGuionHtml(g, v){
+  return esc(g).replace(/\{(.+?)\}/g,function(_,k){ return v && v[k]? '<b>'+esc(v[k])+'</b>' : '<mark>'+k+'</mark>'; });
+}
+/* Sin nombre queda «Hola.», como en el manual; lo demás no puede faltar */
+function bibGuionTexto(g, v){
+  return g.replace(/,? \{nombre\}/g,function(m){ return v.nombre? m.replace('{nombre}',function(){ return v.nombre; }) : ''; })
+    .replace(/\{(.+?)\}/g,function(_,k){ return v[k]||''; });
+}
+function bibGuion(id){ return BIB.docs.filter(function(x){ return x.id===id; })[0].fases.filter(function(f){ return f.guion; })[0].guion; }
+function bibValores(){
+  var v={}; document.querySelectorAll('#bib-doc [data-campo]').forEach(function(i){
+    v[i.getAttribute('data-campo')]=i.value.trim().replace(/[.\s]+$/,''); }); return v;
+}
+function bibCompletar(id){ document.getElementById('bib-guion').innerHTML=bibGuionHtml(bibGuion(id), bibValores()); }
+function bibCopiar(id, btn){
+  var g=bibGuion(id), v=btn.closest('#bib-doc')? bibValores() : {};
+  var falta=bibCampos(g).filter(function(k){ return k!=='nombre' && !v[k]; });
+  if(falta.length){ aviso('Falta completar: '+falta.join(', '), true); return; }
+  var t=bibGuionTexto(g,v), listo=function(){
+    var a=btn.textContent; btn.textContent='✔ Copiado'; setTimeout(function(){ btn.textContent=a; },1800); aviso('Guion copiado. Pégalo en la red social.'); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(listo,function(){ copiarAntiguo(t,listo); });
+  else copiarAntiguo(t,listo);
 }
 function bibImgs(a, alt){
   return (a||[]).map(function(n){
@@ -8373,20 +8440,32 @@ function bibDoc(){
       +(d.fases.length>1 && f.pasos? (i+1)+'. ':'')+esc(f.tit)+'</span></div>';
     var in2='';
     if(f.txt)  in2+='<p style="margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--ink-2)">'+bibTxt(f.txt)+'</p>';
-    if(f.nota) in2+='<div class="bib-nota">'+bibTxt(f.nota)+'</div>';
+    if(f.nota && !f.guion) in2+='<div class="bib-nota">'+bibTxt(f.nota)+'</div>';
+    if(f.guion){
+      var cs=bibCampos(f.guion);
+      in2+='<div class="bib-guion" id="bib-guion">'+bibGuionHtml(f.guion)+'</div>'
+        +(cs.length? '<div class="bib-campos">'+cs.map(function(k){ return '<label>'+esc(k.charAt(0).toUpperCase()+k.slice(1))+(k==='nombre'?' (opcional)':'')
+          +'<input type="text" autocomplete="off" data-campo="'+esc(k)+'" oninput="bibCompletar(\''+d.id+'\')"></label>'; }).join('')+'</div>' : '')
+        +'<button class="bt cian" onclick="bibCopiar(\''+d.id+'\',this)">Copiar guion</button>';
+    }
+    if(f.nota && f.guion) in2+='<div class="bib-nota" style="margin:14px 0 0">'+bibTxt(f.nota)+'</div>';
+    if(f.lista) in2+='<ul class="bib-lis">'+f.lista.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>';
     if(f.pasos) in2+='<ol class="bib-pasos">'+f.pasos.map(function(p){
       return '<li>'+bibTxt(p.t)+(p.sub? '<ul>'+p.sub.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>':'')
         +(p.nota? '<div class="bib-nota">'+bibTxt(p.nota)+'</div>':'')+bibImgs(p.img, p.t.replace(/\*\*/g,'').replace(/"/g,''))+'</li>'; }).join('')+'</ol>';
     if(f.imgs) in2+=bibImgs(f.imgs, d.tit);
     if(in2) h+='<div class="pc pad">'+in2+'</div>';
-    if(f.tabla) h+='<div class="pc"><table class="dt"><thead><tr>'+f.tabla.cab.map(function(x){ return '<th>'+esc(x)+'</th>'; }).join('')
-      +'</tr></thead><tbody>'+f.tabla.filas.map(function(r){ return '<tr>'+r.map(function(x,k){ return '<td'+(k?'':' class="nm"')+'>'+bibTxt(x)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+    /* Las de texto largo se vuelven fichas en el celular */
+    var larga=f.tabla && f.tabla.filas.some(function(r){ return r.length>2 && r.join('').length>70; });
+    if(f.tabla) h+='<div class="pc"><table class="dt'+(larga?' larga':'')+'"><thead><tr>'+f.tabla.cab.map(function(x){ return '<th>'+esc(x)+'</th>'; }).join('')
+      +'</tr></thead><tbody>'+f.tabla.filas.map(function(r){ return '<tr>'+r.map(function(x,k){ return '<td'+(k?'':' class="nm"')+' data-l="'+esc(f.tabla.cab[k])+'">'+bibTxt(x)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
     h+='</section>';
   });
   document.getElementById('bib-doc').innerHTML=h;
 }
 function abrirBiblio(id){
   BIB_DOC=id;
+  if(BIB_GR){ var dd=BIB.docs.filter(function(x){ return x.id===id; })[0]; if(bibSec(dd).grupo!==BIB_GR && !BIB_Q.trim()) BIB_GR=bibSec(dd).grupo||''; }
   if(VISTA!=='biblio') irA('biblio', null, true); else { bibLista(); bibDoc(); }
   document.getElementById('bib').classList.add('doc');
   window.scrollTo(0,0);
@@ -8405,8 +8484,12 @@ function bibCerrar(){ var z=document.getElementById('bib-zoom'); if(z) z.remove(
 document.addEventListener('keydown', function(e){ if(e.key==='Escape') bibCerrar(); });
 /* ── Lo que contesta el asistente ─────────────────────────────────────── */
 function bibTema(d){ return '<button class="bot-tema" onclick="BOT.proceso(\''+d.id+'\')">'+esc(d.tit)+'</button>'; }
-function bibTemas(){
+function bibTemas(g){
+  var gs=BIB.grupos||[];
+  if(g===undefined && gs.length>1) return gs.map(function(x){
+    return '<button class="bot-tema" onclick="BOT.grupo(\''+x.id+'\')">'+esc(x.tit)+' · '+bibDe(x.id).length+' temas</button>'; }).join('');
   return BIB.secciones.map(function(s){
+    if(g && s.grupo!==g) return '';
     var ds=BIB.docs.filter(function(d){ return d.sec===s.id; });
     return ds.length? '<span class="et">'+esc(s.tit)+'</span>'+ds.map(bibTema).join('') : '';
   }).join('');
@@ -8420,12 +8503,16 @@ function bibCompleto(d, directa){
     if(f.imgs && !f.pasos && !f.tabla && !f.txt) return;
     h+='<span class="et">'+esc(f.tit)+'</span>';
     if(f.txt) h+=bibTxt(f.txt);
+    if(f.guion) h+='<div class="bot-dir">'+bibGuionHtml(f.guion)+'</div>'+(bibCampos(f.guion).some(function(k){ return k!=='nombre'; })
+      ? '<button class="bot-tema" onclick="BOT.biblio(\''+d.id+'\')">Completar y copiar</button>'
+      : '<button class="bot-tema" onclick="bibCopiar(\''+d.id+'\',this)">Copiar guion</button>');
+    if(f.lista) h+='<ul>'+f.lista.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>';
     if(f.nota) h+='<div>'+bibTxt(f.nota)+'</div>';
     if(f.pasos) h+='<ol>'+f.pasos.map(function(p){
       return '<li>'+bibTxt(p.t)+(p.sub? '<ul>'+p.sub.map(function(x){ return '<li>'+bibTxt(x)+'</li>'; }).join('')+'</ul>':'')+(p.nota? '<br><i>'+bibTxt(p.nota)+'</i>':'')+'</li>'; }).join('')+'</ol>';
     if(f.tabla) h+='<ul>'+f.tabla.filas.map(function(r){ return '<li>'+bibFila(f.tabla.cab,r)+'</li>'; }).join('')+'</ul>';
   });
-  return h+'<button class="bot-tema" onclick="BOT.biblio(\''+d.id+'\')">Ver con pantallazos</button>';
+  return h+'<button class="bot-tema" onclick="BOT.biblio(\''+d.id+'\')">'+(d.fases.some(function(f){ return f.imgs || (f.pasos||[]).some(function(p){ return p.img; }); })? 'Ver con pantallazos' : 'Abrir en la biblioteca')+'</button>';
 }
 function bibFila(cab, r){
   return '<b>'+esc(r[0])+'</b>'+r.slice(1).map(function(x,i){
@@ -8436,13 +8523,22 @@ function bibFila(cab, r){
 function biblioParaBot(q, modo){
   if(!BIB) return '';
   var n=norm(q), calc='';
-  if(/(QUE|CUALES|LISTA|TODOS LOS).*(PROCESOS|MANUALES|TEMAS|GUIAS)|^(PROCESOS|MANUALES|BIBLIOTECA|TEMAS)/.test(n)) return 'Esto es lo que tengo en la biblioteca. Toca uno y te doy los pasos:'+bibTemas();
+  if(/(QUE|CUALES|LISTA|TODOS LOS).*(PROCESOS|MANUALES|TEMAS|GUIAS)|^(PROCESOS|MANUALES|BIBLIOTECA|TEMAS)/.test(n)) return 'Esto es lo que tengo en la biblioteca. Toca uno y te lo muestro:'+bibTemas();
   /* Reglas que trae el propio documento, como leer la tasa de cinco dígitos */
   BIB.docs.forEach(function(d){
     var m; if(calc || !d.regla || !new RegExp(d.regla.con).test(n) || !(m=n.match(new RegExp(d.regla.re)))) return;
     calc=bibCompleto(d, '<b>'+esc(m[0])+' → '+esc(d.regla.da.replace(/\$(\d)/g,function(_,k){ return m[k]; }))+'</b>');
   });
   if(calc) return calc;
+  /* Preguntas que se distinguen por un «sí» o un «no», que el buscador descarta */
+  var fr=BIB.docs.filter(function(d){ return d.frase && new RegExp(d.frase).test(n); })[0];
+  if(fr) return bibCompleto(fr);
+  /* «guiones», «redes sociales»: nombran el grupo entero, no un tema */
+  var pal=n.split(/[^A-Z0-9Ñ]+/).filter(function(w){ return w.length>1 && !BIB_VACIAS.test(w); });
+  if(pal.length && pal.every(function(w){ return BIB_GENER.test(w); })){
+    var gr=(BIB.grupos||[]).filter(function(g){ return g.con && new RegExp(g.con).test(n); })[0];
+    if(gr) return '<b>'+esc(gr.tit)+'</b>. Toca el tema que necesitas:'+bibTemas(gr.id);
+  }
   var r=bibBuscar(q, modo==='flojo'? 'flojo' : true);
   if(modo==='seguro') r=r.filter(function(x){ return x.propias; });
   if(!r.length) return '';
@@ -8876,7 +8972,7 @@ function ayuda(){
     +'<li><i>¿a qué hora entro mañana?</i> · <i>¿cuándo descanso?</i></li>';
   if(MANDO) h+='<li><i>¿cómo va el equipo?</i> · <i>¿quién está en rojo en TMO?</i> · '
     +'<i>¿cómo va Galvis?</i></li>';
-  if(BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué tarjeta es 448186?</i> — los procesos de la biblioteca</li>';
+  if(BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué le respondo a una queja?</i> — lo que está en la biblioteca</li>';
   h+='</ul>';
   if(KB.length) h+='Y '+KB.length+' respuesta(s) de guiones y tipificación que me enseñaron.';
   else if(MANDO) h+='De guiones todavía no sé nada: eso se me enseña una vez y queda dentro del '
@@ -8988,7 +9084,7 @@ function firma(){
     if(d && d.aud.length)  p.push(d.aud.length+' lado a lado');
     if(d && d.malla.length)p.push('tu semana');
   }
-  if(BIB) p.push(BIB.docs.length+' procesos');
+  if(BIB) p.push(BIB.docs.length+' temas en la biblioteca');
   if(KB.length) p.push(KB.length+(KB.length===1?' respuesta enseñada':' respuestas enseñadas'));
   el('bot-sub').textContent = p.length? p.join(' · ') : 'Todavía no hay nada cargado';
 }
@@ -9054,6 +9150,10 @@ return {
   ver:function(c){ BOT.cerrar(); verAgente(c); },
   pend:function(){ BOT.cerrar(); irA('detalle'); irSub('pend'); },
   biblio:function(id){ BOT.cerrar(); abrirBiblio(id); },
+  grupo:function(id){
+    var g=BIB.grupos.filter(function(x){ return x.id===id; })[0];
+    burbuja('yo', esc(g.tit)); burbuja('el', '<b>'+esc(g.tit)+'</b>. Toca el tema que necesitas:'+bibTemas(id));
+  },
   proceso:function(id){
     var d=BIB.docs.filter(function(x){ return x.id===id; })[0]; if(!d) return;
     burbuja('yo', esc(d.tit)); burbuja('el', bibCompleto(d));

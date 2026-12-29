@@ -8296,8 +8296,6 @@ function bibRaiz(w){
 }
 /* Palabras que en este portal hablan del equipo, no de un proceso del banco */
 var BIB_AJENAS=/^(PENDIE|RESULT|META|TURNO|HORA|ENTRO|SALGO|EQUIP|CALID|OBSERV|TIPIF|ADHER|ENCUE|AUSEN|CUMPL|INDIC|SEMAN|DESCA|AUDIT|TIEMP|ROJO|GUION|RESPU|RESPO|CONTES|MENSAJ|PLANTI|REDES|RRSS|SOCIA|COMEN|DIGO|PUBLI)/;
-/* Y las que nombran la herramienta, no el tema: solas no bastan para escoger */
-var BIB_GENER=/^(GUION|RESPU|RESPO|CONTES|MENSAJ|PLANTI|REDES|RRSS|SOCIA|COMEN|DIGO|SCRIPT)/;
 var BIB_VOC=null;
 function bibTiene(s, w){ return new RegExp('[^A-Z0-9Ñ]'+w).test(s); }
 function bibDist(a,b){
@@ -8535,11 +8533,14 @@ function biblioParaBot(q, modo){
   if(fr) return bibCompleto(fr);
   /* «guiones», «redes sociales»: nombran el grupo entero, no un tema */
   var pal=n.split(/[^A-Z0-9Ñ]+/).filter(function(w){ return w.length>1 && !BIB_VACIAS.test(w); });
-  if(pal.length && pal.every(function(w){ return BIB_GENER.test(w); })){
-    var gr=(BIB.grupos||[]).filter(function(g){ return g.con && new RegExp(g.con).test(n); })[0];
+  if(pal.length){
+    var gr=(BIB.grupos||[]).filter(function(g){ var c=g.con && new RegExp(g.con); return c && pal.every(function(w){ return c.test(w); }); })[0];
     if(gr) return '<b>'+esc(gr.tit)+'</b>. Toca el tema que necesitas:'+bibTemas(gr.id);
   }
   var r=bibBuscar(q, modo==='flojo'? 'flojo' : true);
+  /* «Bloquear una tarjeta» y «bloquear una llave» se parecen: manda lo que nombró */
+  var gs=(BIB.grupos||[]).filter(function(g){ return g.solo && new RegExp(g.solo).test(n); });
+  if(gs.length===1){ var del=r.filter(function(x){ return bibSec(x.d).grupo===gs[0].id; }); if(del.length) r=del; }
   if(modo==='seguro') r=r.filter(function(x){ return x.propias; });
   if(!r.length) return '';
   var u=r[0], d=u.d;

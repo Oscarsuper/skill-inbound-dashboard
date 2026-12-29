@@ -8596,7 +8596,7 @@ function biblioParaBot(q, modo){
   var fr=elige(BIB.docs.filter(function(d){ return d.frase && new RegExp(d.frase).test(n) && !(dicho.length && bibGrupo(bibSec(d).grupo).fam && !es(d,dicho[0])); }));
   if(fr) return fr;
   /* «guiones», «redes sociales»: nombran el grupo entero, no un tema */
-  var pal=n.split(/[^A-Z0-9Ñ]+/).filter(function(w){ return w.length>1 && !BIB_VACIAS.test(w); });
+  var pal=n.split(/[^A-Z0-9Ñ]+/).filter(function(w){ return (w.length>1 || /\d/.test(w)) && !BIB_VACIAS.test(w); });
   if(pal.length){
     var gr=todos.filter(function(g){ var c=g.con && new RegExp(g.con); return c && pal.every(function(w){ return c.test(w); }); });
     if(gr.length>1 && dicho.length) gr=dicho;
@@ -8635,6 +8635,8 @@ function biblioParaBot(q, modo){
   var aviso=de.length? '<span class="et">Esto es de '+esc(tg(suyo))+'. ¿Era de otra parte?</span>'+de.map(ir).join('') : '';
   /* Dos procesos empatados: mejor preguntar que escoger por él */
   var emp=r.filter(function(x){ return x.p===u.p; });
+  /* Con guiones, se ofrecen todas las versiones del mismo tema, no solo las dos más parecidas */
+  if(emp.length>1 && emp.every(function(x){ return x.d.num; })) emp=emp.concat(r.filter(function(x){ return x.d.num && x.d.sec===d.sec && !x.faltan && emp.indexOf(x)<0; }));
   if(emp.length>1){
     var mas=de.filter(function(x){ return emp.indexOf(x)<0; }), nom=de.length? ir : function(x){ return bibTema(x.d); };
     return 'Tengo '+(emp.length+mas.length)+' que sirven. ¿Cuál necesitas?'+emp.slice(0,5).concat(mas).map(nom).join('');

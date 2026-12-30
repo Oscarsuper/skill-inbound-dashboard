@@ -5641,21 +5641,29 @@ function leerMalla(wb){
    mano en «Generar malla», que siempre mandan.
      PLAN.per  personas: { doc, nom, alta, baja, nc, tr:[tramos] }
                nc:1 tiene turno, pero no se suma en la cobertura
-               tramo: { d:desde, sk, rot, s:turno, dia:5 sáb|6 dom, w:turno }
-               (en los nocheros, dia es el día fijo de descanso: 0 lunes … 6 domingo)
+               tramo: { d:desde, sk, rot, s:turno entre semana, w:grupo del fin de semana, dia }
+               (dia solo se usa en los nocheros: su día fijo de descanso, 0 lunes … 6 domingo)
      PLAN.env  lo ya enviado o cargado   { cédula:{ fecha:[nov,ini,fin,pausas?,horas?] } }
      PLAN.aj   los cambios hechos a mano { cédula:{ fecha:[nov,ini,fin] } }
    ══════════════════════════════════════════════════════════════════════ */
 var CARGA=[];                       // lo que se cargó por Excel, tal cual
 var PLAN=null, DESHACER=[];
 var CICLO_SEM=[[360,780],[840,1260],[420,840],[900,1320]];      // 6-13 → 14-21 → 7-14 → 15-22
-var CICLO_FDS=[[360,780],[600,1020],[900,1320]];                // 6-13 → 10-17 → 15-22
+/* El fin de semana depende de la semana que lleva cada quien, para que nadie salga
+   a las 22 un domingo y abra el lunes, ni salga a las 22 un viernes y abra el sábado:
+   tras 6-13 o 7-14 puede cerrar el domingo; tras 14-21 o 15-22, no.
+   Cada casilla: [día 5 sáb|6 dom, inicio, fin], en el orden de CICLO_SEM.
+   En chat hay dos grupos (tramo.w) que entre los dos cubren los tres turnos cada día. */
+var FIN_CHAT=[ [[5,360,780],[6,600,1020],[5,900,1320],[6,360,780]],
+               [[6,360,780],[5,600,1020],[6,900,1320],[5,900,1320]] ];
+var FIN_RRSS=[ [[5,360,780],[5,900,1320],[6,900,1320],[6,360,780]] ];
+var FIN_FIJO=[ [6,360,780],[5,600,1020],[5,900,1320],[6,360,780],[5,600,1020],[6,900,1320] ];   // uno por semana, desde tramo.w
 var ROT={
-  CHAT :{ nom:'Rotación de chat', sem:CICLO_SEM, fds:CICLO_FDS },
-  RRSS :{ nom:'Rotación de RRSS', sem:CICLO_SEM, fds:[[360,780],[900,1320]], ans:3 },   // ans: horas que hay para responder; un rato solo más corto no es un hueco
-  FIJO :{ nom:'Turno fijo entre semana, fin de semana rota', sem:CICLO_SEM, fds:CICLO_FDS, fijo:1 },
-  NOCHE:{ nom:'Nochero, 22 a 5', sem:[[1320,300]], fds:[[1320,300]], libre:1 },   // descansa siempre el mismo día: tramo.dia
-  /* Videollamada va de lunes a viernes: una semana abre y a la otra cierra */
+  CHAT :{ nom:'Rotación de chat', sem:CICLO_SEM, fin:FIN_CHAT },
+  RRSS :{ nom:'Rotación de RRSS', sem:CICLO_SEM, fin:FIN_RRSS, ans:3 },   // ans: horas que hay para responder; un rato solo más corto no es un hueco
+  FIJO :{ nom:'Turno fijo entre semana, fin de semana rota', sem:CICLO_SEM, fin:FIN_FIJO, fijo:1 },
+  NOCHE:{ nom:'Nochero, 22 a 5', sem:[[1320,300]], libre:1 },   // descansa siempre el mismo día: tramo.dia
+  /* Videollamada va de lunes a viernes, sin festivos: una semana abre y a la otra cierra */
   VIDEO:{ nom:'Videollamada, lunes a viernes', dia:[
     [[480,1020],[480,990],[480,960],[480,990],[480,960]],
     [[540,1080],[570,1080],[600,1080],[570,1080],[600,1080]] ] }
@@ -5716,15 +5724,14 @@ function regla(p,f){
   var t=tramoDe(p,f);
   if(!t) return null;
   var R=ROT[t.rot]||ROT.CHAT, n=(nd(lunesDe(f))-nd(lunesDe(t.d)))/7, d=dowL(f), h;
-  if(R.dia){ if(d>4) return ['DES',0,0]; h=R.dia[(t.s+n)%2][d]; return ['TUR',h[0],h[1]]; }
+  if(R.dia){ if(d>4 || festivo(f)) return ['DES',0,0]; h=R.dia[(t.s+n)%2][d]; return ['TUR',h[0],h[1]]; }
   if(R.libre){ h=R.sem[0]; return d===t.dia? ['DES',0,0] : ['TUR',h[0],h[1]]; }
   if(d<5){ h=R.sem[R.fijo? t.s : (t.s+n)%R.sem.length]; return ['TUR',h[0],h[1]]; }
-  /* Una semana trabaja el sábado y a la siguiente el domingo; el otro día descansa */
-  var trabaja=n%2===0? t.dia : 11-t.dia;
-  if(d!==trabaja) return ['DES',0,0];
-  h=R.fds[(t.w+n)%R.fds.length];
-  return ['TUR',h[0],h[1]];
+  /* Del fin de semana trabaja un día y el otro descansa */
+  h=finDe(R, R.fijo? t.w+n : t.s+n, t.w);
+  return d===h[0]? ['TUR',h[1],h[2]] : ['DES',0,0];
 }
+function finDe(R, k, w){ return R.fijo? R.fin[k%R.fin.length] : R.fin[w%R.fin.length][k%R.sem.length]; }
 function filaPlan(p,f,x,m){
   var t=tramoDe(p,f)||p.tr[0], tur=x[0]==='TUR';
   return { f:f, doc:p.doc, nom:p.nom, sup:SUPERVISOR.enMalla, sk:t.sk, nov:x[0],
@@ -7950,8 +7957,8 @@ function vistaGenerar(){
   var ds=diasVista(), s=planSemilla(), hay=PLAN.per.length;
   return avisoSemilla()+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
     +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
-    +'El fin de semana cada quien trabaja un día y descansa el otro: si esta semana le tocó sábado, a la siguiente le toca domingo con el turno '
-    +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, 6-13 → 15-22, y de 13 a 15 responde el ANS de 3 horas. Los nocheros descansan siempre el mismo día.'
+    +'El fin de semana cada quien trabaja un día y descansa el otro. El turno se acomoda a la semana que lleva: el que cierra a las 22 el domingo no abre el lunes, '
+    +'y el que cierra el viernes no abre el sábado. En chat son 6-13, 10-17 y 15-22; en RRSS, 6-13 y 15-22, y de 13 a 15 responde el ANS de 3 horas. Videollamada no trabaja sábados, domingos ni festivos. Los nocheros descansan siempre el mismo día.'
     +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'"></label><button class="bt" onclick="extenderPlan(document.getElementById(\'plan-fin\').value)">Ampliar o recortar</button>'
       +(s && PLAN.toc? '<button class="bt" onclick="volverASemilla()">Volver a la malla original</button>':'')+'</div>' : '')+'</div>';
 }
@@ -8055,10 +8062,9 @@ function sugerir(rot, lun, menos){
     return otros.filter(function(x){ var r=regla(x[0],lun); return r && r[1]===h[0]; }).length; });
   if(R.dia) return { s:s, dia:5, w:0 };
   if(R.libre) return { s:0, dia:menor([5,4,6,0,1,2,3], function(d){ return otros.filter(function(x){ return x[1].dia===d; }).length; }), w:0 };
-  var ops=[]; [5,6].forEach(function(d){ R.fds.forEach(function(h,i){ ops.push([d,i]); }); });
-  var f=menor(ops, function(o){ var dia=masDias(lun,o[0]), en=otros.map(function(x){ return regla(x[0],dia); }).filter(function(r){ return r && r[0]==='TUR'; });
-    return en.length*10+en.filter(function(r){ return r[1]===R.fds[o[1]][0]; }).length; });
-  return { s:s, dia:f[0], w:f[1] };
+  var w=menor(R.fin.map(function(_,i){ return i; }), function(i){ var e=finDe(R, R.fijo? i : s, i);
+    return otros.map(function(x){ return regla(x[0],masDias(lun,e[0])); }).filter(function(r){ return r && r[0]==='TUR' && r[1]===e[1]; }).length; });
+  return { s:s, dia:5, w:w };
 }
 function fichaPersona(doc){
   var p=personaPlan(doc), l=limites(), hoy=hoyISO();
@@ -8088,14 +8094,22 @@ function peTurnos(inicio){
   var lun=lunesDe(d), g=sugerir(rot, lun, FICHA), t=p&&tramoDe(p,lun), n;
   /* Si ya venía rotando así, se le deja lo que le toca esa semana */
   if(t && t.rot===rot){ n=(nd(lun)-nd(lunesDe(t.d)))/7;
-    g=R.libre? { s:0, dia:t.dia, w:0 } : R.dia? { s:(t.s+n)%2, dia:5, w:0 } : { s:R.fijo? t.s : (t.s+n)%R.sem.length, dia:n%2? 11-t.dia : t.dia, w:(t.w+n)%R.fds.length }; }
+    g=R.libre? { s:0, dia:t.dia, w:0 } : R.dia? { s:(t.s+n)%2, dia:5, w:0 } : { s:R.fijo? t.s : (t.s+n)%R.sem.length, dia:5, w:R.fijo? (t.w+n)%R.fin.length : t.w%R.fin.length }; }
   var h=function(x){ return hc(x[0])+'-'+hc(x[1]); };
-  document.getElementById('pe-tur').innerHTML='<label>'+(R.fijo?'Turno fijo de lunes a viernes':'Turno la semana del '+fCorta(lun))+'<select id="pe-s">'
+  document.getElementById('pe-tur').innerHTML='<label>'+(R.fijo?'Turno fijo de lunes a viernes':'Turno la semana del '+fCorta(lun))+'<select id="pe-s" onchange="peFin()">'
     +(R.dia? ['Abre: 8 a 17','Cierra: 9 a 18'] : R.sem.map(h)).map(function(x,i){ return '<option value="'+i+'"'+(i===g.s?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>'
     +(R.dia? '' : R.libre? '<label>Descansa siempre el<select id="pe-w">'+[0,1,2,3,4,5,6].map(function(d){
-      return '<option value="'+d+'|0"'+(d===g.dia?' selected':'')+'>'+DIAS[(d+1)%7]+'</option>'; }).join('')+'</select></label>' : '<label>Ese fin de semana trabaja<select id="pe-w">'+[[5,'Sábado'],[6,'Domingo']].map(function(q){ return R.fds.map(function(x,i){
-      return '<option value="'+q[0]+'|'+i+'"'+(q[0]===g.dia&&i===g.w?' selected':'')+'>'+q[1]+' '+h(x)+'</option>'; }).join(''); }).join('')+'</select></label>')
+      return '<option value="'+d+'|0"'+(d===g.dia?' selected':'')+'>'+DIAS[(d+1)%7]+'</option>'; }).join('')+'</select></label>' : '<label>Ese fin de semana trabaja<select id="pe-w"></select></label>')
     +(p?'':'<p class="ed-n">Viene puesto el turno que menos gente tiene esa semana. Cámbialo si quieres.</p>');
+  peFin(g.w);
+}
+/* El fin de semana sale del turno que tenga entre semana */
+function peFin(w){
+  var R=ROT[document.getElementById('pe-rot').value], c=document.getElementById('pe-w'), s=+document.getElementById('pe-s').value;
+  if(R.dia||R.libre||!c) return;
+  if(w===undefined) w=+(c.value.split('|')[1]||0);
+  c.innerHTML=R.fin.map(function(_,i){ var e=finDe(R, R.fijo? i : s, i);
+    return '<option value="5|'+i+'"'+(i===w?' selected':'')+'>'+(e[0]===5?'Sábado ':'Domingo ')+hc(e[1])+'-'+hc(e[2])+(R.fijo? ', y sigue rotando' : '')+'</option>'; }).join('');
 }
 function guardarPersona(doc){
   var v=function(i){ return (document.getElementById(i)||{}).value||''; };
@@ -8113,7 +8127,7 @@ function guardarPersona(doc){
     p.nom=nom; p.nc=nc;
     /* Solo se abre un tramo nuevo si de verdad cambió algo: lo de antes no se toca */
     t.d=lunesDe(d); var a=tramoDe(p,t.d), igual=a && a.sk===t.sk, k;
-    var q={ tr:[t] }; for(k=0;igual && k<14;k++) igual=String(regla(p,masDias(t.d,k)))===String(regla(q,masDias(t.d,k)));
+    var q={ tr:[t] }; for(k=0;igual && k<42;k++) igual=String(regla(p,masDias(t.d,k)))===String(regla(q,masDias(t.d,k)));
     if(!igual || a.rot!==t.rot){ if(t.d<p.tr[0].d) t.d=p.tr[0].d; p.tr=p.tr.filter(function(x){ return x.d<t.d; }); p.tr.push(t); }
   }, doc? 'Datos guardados' : nom+' ya está en la malla');
 }
@@ -8147,7 +8161,7 @@ function revisarMalla(ds){
   ds=ds.filter(function(f){ return delDia(f).length; });
   ds.forEach(function(f){
     Object.keys(rots).forEach(function(sk){
-      if(rots[sk]==='VIDEO' && dowL(f)>4) return;
+      if(rots[sk]==='VIDEO' && (dowL(f)>4 || festivo(f))) return;
       var v=rots[sk]==='VIDEO'? horasVacias(f,sk,8,18) : horasVacias(f,sk,6,22), ans=ROT[rots[sk]].ans||0;
       v=v.filter(function(x){ return x[1]-x[0]>=ans; });       // dentro del ANS no pasa nada
       /* Una o dos horas sueltas se avisan aparte: no son lo mismo que un turno descubierto */

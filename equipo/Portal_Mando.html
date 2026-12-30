@@ -5797,6 +5797,13 @@ function deshacerPlan(){
   if(!DESHACER.length) return;
   PLAN=JSON.parse(DESHACER.pop()); aplicarPlan(); aviso('✔ Deshecho');
 }
+/* Este archivo trae una malla más nueva que la que él cambió aquí */
+function avisoSemilla(){
+  var s=planSemilla();
+  return s && PLAN.toc && s.gen>PLAN.gen? '<div class="nota rev" id="sem-nueva" style="margin-bottom:14px"><b>Este archivo trae una malla más nueva.</b> '
+    +'Estás viendo la tuya porque aquí hiciste cambios. <button class="bt cian" onclick="volverASemilla()">Usar la nueva</button> '
+    +'<button class="bt" onclick="PLAN.gen=planSemilla().gen;guardarPlan();pintarTurVista()">Seguir con la mía</button></div>' : '';
+}
 function volverASemilla(){
   if(!confirm('¿Volver a la malla con la que vino este archivo?\n\nSe quitan los cambios, las vacaciones y las '
     +'personas que hayas agregado aquí. Si te arrepientes, usa Deshacer.')) return;
@@ -7935,7 +7942,7 @@ function pintarGenerar(){
 }
 function vistaGenerar(){
   var ds=diasVista(), s=planSemilla(), hay=PLAN.per.length;
-  return vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
+  return avisoSemilla()+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
     +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
     +'El fin de semana cada quien trabaja un día y descansa el otro: si esta semana le tocó sábado, a la siguiente le toca domingo con el turno '
     +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, los mismos cuatro de la semana. Los nocheros descansan siempre el mismo día.'

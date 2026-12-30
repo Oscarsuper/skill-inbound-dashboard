@@ -5652,7 +5652,7 @@ var CICLO_SEM=[[360,780],[840,1260],[420,840],[900,1320]];      // 6-13 → 14-2
 var CICLO_FDS=[[360,780],[600,1020],[900,1320]];                // 6-13 → 10-17 → 15-22
 var ROT={
   CHAT :{ nom:'Rotación de chat', sem:CICLO_SEM, fds:CICLO_FDS },
-  RRSS :{ nom:'Rotación de RRSS', sem:CICLO_SEM, fds:CICLO_SEM },
+  RRSS :{ nom:'Rotación de RRSS', sem:CICLO_SEM, fds:[[360,780],[900,1320]], ans:3 },   // ans: horas que hay para responder; un rato solo más corto no es un hueco
   FIJO :{ nom:'Turno fijo entre semana, fin de semana rota', sem:CICLO_SEM, fds:CICLO_FDS, fijo:1 },
   NOCHE:{ nom:'Nochero, 22 a 5', sem:[[1320,300]], fds:[[1320,300]], libre:1 },   // descansa siempre el mismo día: tramo.dia
   /* Videollamada va de lunes a viernes: una semana abre y a la otra cierra */
@@ -7810,6 +7810,13 @@ function vistaCalor(){
   /* Un cero solo se marca en rojo si a esa hora normalmente sí hay gente */
   var suele=[];
   for(var h=0;h<24;h++) suele.push(fs.filter(function(x){ return x.t[h]; }).length>=fs.length/2);
+  /* Con el filtro en un skill que tiene ANS de horas, un rato corto sin nadie no va en rojo */
+  var ans=(ROT[ft.sk]||{}).ans||0;
+  function falta(t,h){
+    if(t[h]||!suele[h]) return false;
+    for(var a=h; a>0 && !t[a-1];) a--; for(var b=h+1; b<24 && !t[b];) b++;
+    return a===0 || b===24 || b-a>=ans;
+  }
   var o='<div class="panelo gl blur rev" style="margin-bottom:18px"><div class="ph">'
     +'<span class="tt">Cuántos agentes tengo cada hora</span><span class="ss">de 00:00 a 24:00</span>'
     +'<span class="der">'+botonesCob()+'</span></div>'
@@ -7822,7 +7829,7 @@ function vistaCalor(){
       +(fe?' · Festivo: '+fe:'')+'">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)
       +(fe?' <i>festivo</i>':'')+'</button></td>';
     x.t.forEach(function(n,h){
-      o+='<td class="c'+(!n&&suele[h]?' falta':'')+'" style="'+(!n&&suele[h]?'':tono(n,max))+'" onclick="verFranjaDia(\''+x.f+'\','+h+')" '
+      o+='<td class="c'+(falta(x.t,h)?' falta':'')+'" style="'+(falta(x.t,h)?'':tono(n,max))+'" onclick="verFranjaDia(\''+x.f+'\','+h+')" '
         +'title="'+fechaLarga(x.f)+' · '+hhmm(h*60)+' a '+(h===23?'24:00':hhmm(h*60+60))+' · '+n+(n===1?' agente':' agentes')+'">'+n+'</td>'; });
     o+='<td class="nt">'+x.n+'</td></tr>';
   });
@@ -7944,7 +7951,7 @@ function vistaGenerar(){
   return avisoSemilla()+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
     +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
     +'El fin de semana cada quien trabaja un día y descansa el otro: si esta semana le tocó sábado, a la siguiente le toca domingo con el turno '
-    +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, los mismos cuatro de la semana. Los nocheros descansan siempre el mismo día.'
+    +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, 6-13 → 15-22, y de 13 a 15 responde el ANS de 3 horas. Los nocheros descansan siempre el mismo día.'
     +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'"></label><button class="bt" onclick="extenderPlan(document.getElementById(\'plan-fin\').value)">Ampliar o recortar</button>'
       +(s && PLAN.toc? '<button class="bt" onclick="volverASemilla()">Volver a la malla original</button>':'')+'</div>' : '')+'</div>';
 }
@@ -8141,7 +8148,8 @@ function revisarMalla(ds){
   ds.forEach(function(f){
     Object.keys(rots).forEach(function(sk){
       if(rots[sk]==='VIDEO' && dowL(f)>4) return;
-      var v=rots[sk]==='VIDEO'? horasVacias(f,sk,8,18) : horasVacias(f,sk,6,22);
+      var v=rots[sk]==='VIDEO'? horasVacias(f,sk,8,18) : horasVacias(f,sk,6,22), ans=ROT[rots[sk]].ans||0;
+      v=v.filter(function(x){ return x[1]-x[0]>=ans; });       // dentro del ANS no pasa nada
       /* Una o dos horas sueltas se avisan aparte: no son lo mismo que un turno descubierto */
       if(v.length) (v.some(function(x){ return x[1]-x[0]>2; })? huecos : ratos).push([f,(SKILL[sk]||sk)+' sin nadie de '+v.map(function(x){ return hc(x[0]*60)+' a '+hc(x[1]*60); }).join(' y de ')]);
     });

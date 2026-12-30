@@ -722,6 +722,65 @@ body.sobrio #bot-log .bmg{animation:none}
   .bib.doc .bib-ind{display:none} .bib:not(.doc) .bib-doc{display:none} .bib-volver{display:inline-block!important;margin-bottom:12px}
 }
 
+/* ══ MALLAS ═══════════════════════════════════════════════════════════ */
+.per{gap:7px} .per-n{min-width:210px;text-align:center;font-size:14px;color:var(--ink)}
+.per-m{display:inline-flex;gap:4px;margin-left:8px} .per-f{font-size:12px;color:var(--ink-3);margin-left:8px}
+.filtros input[type=date]{min-width:0}
+.mapa.calor td.c{min-width:29px;height:30px;font-size:12px;font-weight:600}
+.mapa.calor td.sk button{font:inherit;color:inherit;background:none;border:0;padding:6px 8px 6px 0;cursor:pointer;white-space:nowrap}
+.mapa.calor td.sk button:hover{text-decoration:underline} .mapa.calor i{font-style:normal;font-size:10px;color:var(--ink-3);font-weight:500}
+.mapa.calor tr.sel td.sk{box-shadow:inset 3px 0 0 var(--cyan);background:var(--gl-2)}
+.mapa.calor .nt{font-weight:700;color:var(--ink);padding:0 10px}
+.mapa.calor td.falta,.leg i.falta{background:var(--bad-dim);color:var(--bad)}
+.leg i.falta{border:1px solid var(--bad)}
+.mapa.calor td.sk,.mapa.calor th.sk{position:sticky;left:0;z-index:1;background:var(--abyss)} .mapa.calor th.sk{background:var(--gl-2)}
+table.malla{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+table.malla th{padding:6px 2px;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--gl-2);border-bottom:1px solid var(--edge);text-align:center}
+table.malla th b{display:block;font-size:13px;color:var(--ink)} table.malla th.fds{background:var(--deep2)}
+table.malla th.fes b{color:var(--bad)}
+table.malla td{padding:2px;border-bottom:1px solid var(--edge);text-align:center}
+table.malla .nm{position:sticky;left:0;z-index:2;background:var(--abyss);text-align:left;padding:4px 10px 4px 14px;width:270px;min-width:270px;max-width:270px;
+  font-weight:600;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--edge)}
+table.malla th.nm{background:var(--gl-2);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+table.malla .nm button{all:unset;cursor:pointer} table.malla .nm button:hover{text-decoration:underline}
+table.malla .nm button:focus-visible{outline:2px solid var(--cyan)} table.malla .nm i{font-style:normal;font-weight:400;color:var(--ink-3);font-size:11px}
+table.malla td.lun,table.malla th.lun{border-left:1px solid var(--edge-hi)}
+table.malla tr.gr td{padding:0;text-align:left;background:var(--gl-2)}
+table.malla tr.gr span{position:sticky;left:0;display:inline-block;padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.malla tr.tot td{font-weight:700;color:var(--ink);background:var(--gl-2);padding:7px 2px;font-family:var(--mono)} table.malla tr.tot td.nm{font-family:var(--sans);padding-left:14px}
+.tc{width:100%;min-width:52px;padding:7px 3px;border:1px solid transparent;border-radius:5px;font:600 11.5px var(--mono);cursor:pointer;white-space:nowrap}
+.malla.mes .tc{min-width:44px;padding:6px 1px;font-size:10.5px}
+.tc:hover,.tc:focus-visible{outline:2px solid var(--cyan);outline-offset:-1px}
+.g-6{background:#F0F0F2;color:#161618;border-color:#D5D5DA!important} .g-7{background:#D9D9DE;color:#161618} .g-10{background:#BCBCC3;color:#161618}
+.g-14{background:#92929A;color:#0E0E10} .g-15{background:#55555B;color:#fff} .g-22{background:#161618;color:#fff;border-color:#55555B!important}
+.g-des{background:transparent;color:var(--ink-3)} .leg i.g-des{border:1px solid var(--edge-hi)}
+.g-vac{background:var(--warn-dim);color:var(--warn)} .g-nov{background:var(--bad-dim);color:var(--bad)}
+.tc.mano{box-shadow:inset 0 -3px 0 var(--ok)} .leg i.mano{background:linear-gradient(var(--deep2) 72%,var(--ok) 72%)}
+.gen-bar{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px} .gen-b{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.gen-bar label,.gen-fin label{font-size:12.5px;color:var(--ink-2)}
+.gen-bar input,.gen-fin input{padding:6px 8px;border:1px solid var(--edge-hi);border-radius:7px;background:var(--abyss);color:var(--ink);font:inherit;font-size:12.5px}
+.gen-fin{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.rev-g{border:1px solid var(--edge);border-radius:8px;margin-bottom:8px;background:var(--gl-2)} .rev-g summary{padding:10px 13px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.rev-g.bad summary{color:var(--bad)} .rev-g ul{margin:0;padding:0 13px 11px 32px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
+.rev-g li button{all:unset;cursor:pointer;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px} .rev-g li button:focus-visible{outline:2px solid var(--cyan)}
+.ed fieldset{border:0;margin:0 0 18px;padding:0} .ed legend{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.ed label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:10px}
+.ed input:not([type=radio]):not([type=checkbox]),.ed select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--edge-hi);border-radius:7px;background:var(--gl-2);color:var(--ink);font:inherit;font-size:14px;font-weight:400}
+.ed input:focus,.ed select:focus{outline:2px solid var(--cyan);outline-offset:-1px}
+.ed-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px} .ed-op{display:flex;flex-wrap:wrap;gap:6px}
+.ed-op label{margin:0;position:relative;cursor:pointer} .ed-op input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.ed-op span{display:block;padding:8px 12px;border:1px solid var(--edge-hi);border-radius:7px;font-size:13px;color:var(--ink)} .ed-op span i{font-style:normal;font-size:10.5px;opacity:.7}
+.ed-op input:checked+span{background:var(--cyan);border-color:var(--cyan);color:var(--abyss)} .ed-op input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+.ed .ed-ck{font-weight:400} .ed-n{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin:0 0 14px} .ed-ac{display:flex;gap:8px;flex-wrap:wrap}
+.j24{position:relative;height:20px;border-radius:5px;background:var(--deep2);overflow:hidden;min-width:200px}
+.j24 .hr{position:absolute;top:0;bottom:0;width:1px;background:var(--edge-hi)} .j24 .t{position:absolute;top:0;bottom:0;background:var(--cyan);border-radius:4px}
+.j24 .p{position:absolute;top:0;bottom:0;background:var(--abyss);opacity:.75}
+.e24{display:flex;justify-content:space-between;margin-top:3px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+@media(max-width:700px){
+  table.malla .nm{width:132px;min-width:132px;max-width:132px;padding-left:9px;font-size:11px} .per-n{min-width:0;flex:1} .per-m,.per-f{margin-left:0}
+  .sp{overflow-x:auto} .sp button{white-space:nowrap;flex:none}
+}
+
 /* ══ IMPRESIÓN ═════════════════════════════════════════════════════════ */
 @page{margin:10mm}
 @page nomina{size:landscape;margin:8mm}
@@ -5534,7 +5593,7 @@ function leerMalla(wb){
           if(m) e.ps.push({ c:c, k:m[1].replace(/_?(\d)$/,'_$1'), cual:m[2] });
         }
       }
-      if(e.f!==undefined && e.nom!==undefined && e.ini!==undefined){ hdr=r; col=e; break; }
+      if(e.f!==undefined && (e.nom!==undefined||e.doc!==undefined) && e.ini!==undefined){ hdr=r; col=e; break; }
     }
     if(hdr===-1) return;
 
@@ -5549,6 +5608,8 @@ function leerMalla(wb){
     for(var r2=hdr+1;r2<=rg.e.r;r2++){
       var f=fechaISO(cel(ws,r2,col.f));
       var nom=tx(r2,col.nom).replace(/\s+/g,' ');
+      /* El formato de cargue no trae nombres: se buscan por la cédula */
+      if(!nom){ var dc=ced(cel(ws,r2,col.doc)); if(dc && dc!=='0') nom=(personaPlan(dc)||{}).nom||(porCedula(dc)||{}).nombre||'C.C. '+dc; }
       if(!f || !nom) continue;
       var ps=[];
       Object.keys(pares).forEach(function(k){
@@ -5569,6 +5630,192 @@ function leerMalla(wb){
     }
   });
   return filas;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MALLA PROGRAMADA
+   La malla del equipo se calcula con la rotación: cada persona tiene un
+   punto de partida y de ahí en adelante los turnos salen solos. Encima
+   van lo que ya se envió o se cargue por Excel y los cambios hechos a
+   mano en «Generar malla», que siempre mandan.
+     PLAN.per  personas: { doc, nom, alta, baja, tr:[tramos] }
+               tramo: { d:desde, sk, rot, s:turno, dia:5 sáb|6 dom, w:turno }
+     PLAN.env  lo ya enviado o cargado   { cédula:{ fecha:[nov,ini,fin,pausas?,horas?] } }
+     PLAN.aj   los cambios hechos a mano { cédula:{ fecha:[nov,ini,fin] } }
+   ══════════════════════════════════════════════════════════════════════ */
+var CARGA=[];                       // lo que se cargó por Excel, tal cual
+var PLAN=null, DESHACER=[];
+var CICLO_SEM=[[360,780],[840,1260],[420,840],[900,1320]];      // 6-13 → 14-21 → 7-14 → 15-22
+var CICLO_FDS=[[360,780],[600,1020],[900,1320]];                // 6-13 → 10-17 → 15-22
+var ROT={
+  CHAT :{ nom:'Rotación de chat', sem:CICLO_SEM, fds:CICLO_FDS },
+  RRSS :{ nom:'Rotación de RRSS', sem:CICLO_SEM, fds:CICLO_SEM },
+  NOCHE:{ nom:'Nochero, 22 a 5', sem:[[1320,300]], fds:[[1320,300]] },
+  /* Videollamada va de lunes a viernes: una semana abre y a la otra cierra */
+  VIDEO:{ nom:'Videollamada, lunes a viernes', dia:[
+    [[480,1020],[480,990],[480,960],[480,990],[480,960]],
+    [[540,1080],[570,1080],[600,1080],[570,1080],[600,1080]] ] }
+};
+var ROT_DE={ 'RRSS':'RRSS','VIDEOLLAMADA':'VIDEO' };
+var AGENTES_BASE=AGENTES.slice();
+AGENTES_BASE.forEach(function(a){ a.canal0=a.canal; });
+
+/* Fechas como número de día, para sumar y restar sin líos de zona horaria */
+function nd(f){ return Date.UTC(+f.slice(0,4), +f.slice(5,7)-1, +f.slice(8,10))/864e5; }
+function deNd(n){ return new Date(n*864e5).toISOString().slice(0,10); }
+function masDias(f,n){ return deNd(nd(f)+n); }
+function dowL(f){ return (nd(f)+3)%7; }                          // 0 lunes … 6 domingo
+function lunesDe(f){ return masDias(f,-dowL(f)); }
+function hoyISO(){ return isoDe(new Date()); }
+function rangoDias(a,b){ var r=[]; for(var n=nd(a);n<=nd(b);n++) r.push(deNd(n)); return r; }
+
+/* Festivos de Colombia: los fijos, los que pasan al lunes y los de Pascua */
+var _FEST={};
+function festivo(f){
+  var y=+f.slice(0,4);
+  if(!_FEST[y]){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,g=Math.floor((8*b+13)/25),
+        h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        me=Math.floor((h+l-7*m+114)/31), di=(h+l-7*m+114)%31+1;
+    var p=y+'-'+String(me).padStart(2,'0')+'-'+String(di).padStart(2,'0'), o={};
+    [['01-01','Año Nuevo'],['05-01','Día del Trabajo'],['07-20','Independencia'],['08-07','Batalla de Boyacá'],
+     ['12-08','Inmaculada Concepción'],['12-25','Navidad']].forEach(function(x){ o[y+'-'+x[0]]=x[1]; });
+    [['01-06','Reyes Magos'],['03-19','San José'],['06-29','San Pedro y San Pablo'],['08-15','Asunción'],
+     ['10-12','Día de la Raza'],['11-01','Todos los Santos'],['11-11','Independencia de Cartagena']].forEach(function(x){
+      var q=y+'-'+x[0]; o[masDias(q,(7-dowL(q))%7)]=x[1]; });
+    [[-3,'Jueves Santo'],[-2,'Viernes Santo'],[43,'Ascensión'],[64,'Corpus Christi'],[71,'Sagrado Corazón']]
+      .forEach(function(x){ o[masDias(p,x[0])]=x[1]; });
+    _FEST[y]=o;
+  }
+  return _FEST[y][f]||'';
+}
+
+function duracion(ini,fin){ return fin<=ini? fin+1440-ini : fin-ini; }
+/* Las dos pausas de 15 minutos, como se le envían al analista */
+function pausasDe(ini,fin){
+  var d=duracion(ini,fin), a, b;
+  if(d<=420){ a=ini+120; b=d>330? ini+315 : 0; }
+  else if(ini>=540 && fin===1080){ a=720; b=930; }
+  else { a=ini+120; b=ini+360; }
+  var r=[[a%1440,(a+15)%1440||1440,'Descanso 1']];
+  if(d<180) r=[];
+  if(b) r.push([b%1440,(b+15)%1440||1440,'Descanso 2']);
+  return r;
+}
+function tramoDe(p,f){
+  var t=null;
+  p.tr.forEach(function(x){ if(lunesDe(x.d)<=f && (!t||x.d>=t.d)) t=x; });
+  return t;
+}
+/* Lo que dice la rotación para esa persona ese día: [novedad, inicio, fin] */
+function regla(p,f){
+  var t=tramoDe(p,f);
+  if(!t) return null;
+  var R=ROT[t.rot]||ROT.CHAT, n=(nd(lunesDe(f))-nd(lunesDe(t.d)))/7, d=dowL(f), h;
+  if(R.dia){ if(d>4) return ['DES',0,0]; h=R.dia[(t.s+n)%2][d]; return ['TUR',h[0],h[1]]; }
+  if(d<5){ h=R.sem[(t.s+n)%R.sem.length]; return ['TUR',h[0],h[1]]; }
+  /* Una semana trabaja el sábado y a la siguiente el domingo; el otro día descansa */
+  var trabaja=n%2===0? t.dia : 11-t.dia;
+  if(d!==trabaja) return ['DES',0,0];
+  h=R.fds[(t.w+n)%R.fds.length];
+  return ['TUR',h[0],h[1]];
+}
+function filaPlan(p,f,x,m){
+  var t=tramoDe(p,f)||p.tr[0], tur=x[0]==='TUR';
+  return { f:f, doc:p.doc, nom:p.nom, sup:SUPERVISOR.enMalla, sk:t.sk, nov:x[0],
+    hrs:tur? (x[4]||duracion(x[1],x[2])/60) : 0, ini:tur?x[1]:0, fin:tur?x[2]:0, ps:tur? (x[3]||pausasDe(x[1],x[2])):[], m:m?1:0 };
+}
+function activo(p,f){ return !(p.alta && f<p.alta) && !(p.baja && f>=p.baja); }
+function armarMalla(){
+  if(!PLAN || !PLAN.per.length){ MALLA=CARGA.slice(); return; }
+  var docs={}, car={}, out=[];
+  PLAN.per.forEach(function(p){ docs[p.doc]=p; });
+  CARGA.forEach(function(x){ if(docs[x.doc]) car[x.doc+'|'+x.f]=x; else out.push(x); });
+  PLAN.per.forEach(function(p){
+    var env=PLAN.env[p.doc]||{}, aj=PLAN.aj[p.doc]||{};
+    var ini=Object.keys(env).concat(Object.keys(aj),[p.alta||p.tr[0].d]).sort()[0];
+    var fin=[PLAN.fin].concat(Object.keys(env)).sort().pop();
+    CARGA.forEach(function(x){ if(x.doc===p.doc){ if(x.f<ini) ini=x.f; if(x.f>fin) fin=x.f; } });
+    rangoDias(ini,fin).forEach(function(f){
+      if(!activo(p,f)) return;
+      var x, c=car[p.doc+'|'+f];
+      if((x=aj[f])) out.push(filaPlan(p,f,x,1));
+      else if(c) out.push(c);
+      else if((x=env[f]||(f<=PLAN.fin? regla(p,f):null))) out.push(filaPlan(p,f,x));
+    });
+  });
+  MALLA=out;
+}
+/* Quien entra o sale en la malla entra o sale también del resto del tablero */
+function sincronizarEquipo(){
+  var hoy=hoyISO(), l=AGENTES_BASE.slice();
+  l.forEach(function(a){ a.canal=a.canal0; });
+  if(PLAN) PLAN.per.forEach(function(p){
+    var a=l.filter(function(x){ return ced(x.ced)===p.doc; })[0];
+    if(p.baja && p.baja<=hoy){ if(a) l.splice(l.indexOf(a),1); return; }
+    var t=tramoDe(p,hoy)||p.tr[0], canal=SKILL[t.sk]||t.sk;
+    if(a) a.canal=canal; else l.push({ ced:p.doc, nombre:p.nom, canal:canal });
+  });
+  AGENTES.length=0; l.forEach(function(a){ AGENTES.push(a); });
+}
+function planVacio(){
+  var h=hoyISO(), y=h.slice(0,4);
+  return { v:1, gen:0, toc:0, fin:h<y+'-05-01'? y+'-06-30' : y+'-12-31', per:[], aj:{}, env:{} };
+}
+function planSemilla(){
+  var e=document.getElementById('semilla-turnos');
+  try{ return e? JSON.parse(e.textContent) : null; }catch(x){ return null; }
+}
+function guardarPlan(){
+  if(PAQUETE || !MANDO || !PLAN) return;
+  try{ localStorage.setItem('mando-turnos', JSON.stringify(PLAN)); }
+  catch(e){ aviso('El cambio está en pantalla, pero no se pudo guardar en este navegador: '+e.message, true); }
+}
+function recuperarPlan(){
+  PLAN=null; DESHACER=[];
+  if(PAQUETE) return;
+  var g=null, s=planSemilla();
+  try{ g=JSON.parse(localStorage.getItem('mando-turnos')||'null'); }catch(e){}
+  if(g && g.v!==1) g=null;
+  /* Lo que él haya cambiado aquí no se pierde por abrir un archivo más nuevo */
+  PLAN = g && (g.toc || !s || g.gen>=s.gen) ? g : (s||g||planVacio());
+  guardarPlan();
+}
+function cambiarPlan(fn, msg){
+  DESHACER.push(JSON.stringify(PLAN)); if(DESHACER.length>40) DESHACER.shift();
+  fn(); PLAN.toc=Date.now();
+  aplicarPlan(); if(msg) aviso('✔ '+msg);
+}
+function aplicarPlan(){ guardarPlan(); sincronizarEquipo(); armarMalla(); if(VISTA==='turnos') pintarTurnos(); }
+function deshacerPlan(){
+  if(!DESHACER.length) return;
+  PLAN=JSON.parse(DESHACER.pop()); aplicarPlan(); aviso('✔ Deshecho');
+}
+function volverASemilla(){
+  if(!confirm('¿Volver a la malla con la que vino este archivo?\n\nSe quitan los cambios, las vacaciones y las '
+    +'personas que hayas agregado aquí. Si te arrepientes, usa Deshacer.')) return;
+  DESHACER.push(JSON.stringify(PLAN)); PLAN=planSemilla(); aplicarPlan(); aviso('✔ Malla original');
+}
+/* Los turnos se envían cada semana, miércoles o jueves, para la semana que sigue.
+   Lo que va después de lo enviado es tentativo: puede cambiar. PLAN.pub es la
+   última fecha enviada. */
+function finEnvio(){
+  var h=hoyISO(), f=masDias(lunesDe(h), dowL(h)>=2? 13 : 6), l=limites();
+  if(!PLAN || !PLAN.per.length || f>l[1]) f=l[1];
+  return f<l[0]? l[1] : f;
+}
+function marcarEnviada(f){ if(PLAN && PLAN.per.length && f>(PLAN.pub||'')){ PLAN.pub=f; guardarPlan(); } }
+function personaPlan(doc){ return PLAN? PLAN.per.filter(function(p){ return p.doc===doc; })[0] : null; }
+function nomMalla(){ return ARCH_MAL || (PLAN && PLAN.per.length? 'programada en este tablero' : ''); }
+
+/* Las filas de un día, sin recorrer los seis meses cada vez */
+var _IDX={ m:null, n:0, d:{} };
+function delDia(f){
+  if(_IDX.m!==MALLA || _IDX.n!==MALLA.length){
+    var d={}; MALLA.forEach(function(x){ (d[x.f]=d[x.f]||[]).push(x); });
+    _IDX={ m:MALLA, n:MALLA.length, d:d };
+  }
+  return _IDX.d[f]||[];
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -5595,9 +5842,8 @@ function pasaTur(f, ft){
   return true;
 }
 function turnosQueTocan(fecha, ft){
-  var ayer=new Date(new Date(fecha+'T00:00:00').getTime()-86400000).toISOString().slice(0,10);
-  var out=[];
-  MALLA.forEach(function(f){
+  var ayer=masDias(fecha,-1), out=[];
+  delDia(fecha).concat(delDia(ayer)).forEach(function(f){
     if(f.nov!=='TUR' || f.fin===f.ini) return;
     if(!pasaTur(f, ft)) return;
     var cruza = f.fin <= f.ini;
@@ -5614,6 +5860,7 @@ function dentro(t, a, b, modo){
   var libre=Math.min(t.fin,b)-Math.max(t.ini,a);
   (t.f.ps||[]).forEach(function(p){
     var pi=p[0], pf=p[1];
+    if(t.f.fin<=t.f.ini && pi<t.f.ini){ pi+=1440; pf+=1440; }   // la pausa de después de medianoche
     if(t.ini<0){ pi-=1440; pf-=1440; }     // la cola de madrugada corre un día
     libre-=Math.max(0, Math.min(pf,b)-Math.max(pi,a));
   });
@@ -5683,7 +5930,7 @@ var FECHAS={ pend:0, malla:0 };
 function persistirDatos(){
   if(PAQUETE || !MANDO) return;
   try{
-    localStorage.setItem('mando-datos', JSON.stringify({ v:1, ind:IND, pend:PEND, malla:MALLA,
+    localStorage.setItem('mando-datos', JSON.stringify({ v:1, ind:IND, pend:PEND, malla:CARGA,
       res:ARCH_RES, mal:ARCH_MAL, fechas:FECHAS }));
   }catch(e){ aviso('Los datos están en pantalla, pero no se pudieron guardar en este navegador: '+e.message, true); }
 }
@@ -5699,15 +5946,15 @@ function recuperarDatos(){
     PEND=(d.pend||[]).filter(function(x){ return noms[norm(x.agente)]; });
     /* «inds» y «todos» son los mismos objetos: al leerlos quedan duplicados */
     IND.forEach(function(f){ if(f.todos) f.inds=f.todos.slice(); });
-    MALLA=d.malla||[]; ARCH_RES=d.res||''; ARCH_MAL=d.mal||'';
+    CARGA=d.malla||[]; armarMalla(); ARCH_RES=d.res||''; ARCH_MAL=d.mal||'';
     FECHAS=d.fechas||{ pend:0, malla:0 };
     recalcularFaltantes();
   }catch(e){ aviso('No pude leer los datos guardados: '+e.message, true); }
 }
 function borrarDatos(){
-  if(!confirm('¿Borrar los indicadores, los pendientes y la malla guardados?\n\n'
-    +'El historial del día a día, los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
-  IND=[]; PEND=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; FECHAS={ pend:0, malla:0 };
+  if(!confirm('¿Borrar los indicadores, los pendientes y la malla cargada por Excel?\n\n'
+    +'Lo de «Generar malla», el historial del día a día, los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
+  IND=[]; PEND=[]; CARGA=[]; armarMalla(); ARCH_RES=''; ARCH_MAL=''; FECHAS={ pend:0, malla:0 };
   try{ localStorage.removeItem('mando-datos'); }catch(e){}
   pintarPestanas(); irA('mando'); aviso('✔ Listo, empiezas de cero');
 }
@@ -6074,7 +6321,7 @@ function cargarInforme(files){
 
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
-  if(mando){ recuperarDatos(); recuperarHist(); sembrar(); }
+  if(mando){ recuperarPlan(); sincronizarEquipo(); armarMalla(); recuperarDatos(); recuperarHist(); sembrar(); }
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -6106,7 +6353,7 @@ function abrirSesion(quien, mando){
 function salir(){
   YO=null; MANDO=false; FOCO=null;
   if(!PAQUETE){
-    IND=[]; PEND=[]; AUD=[]; MALLA=[]; ARCH_RES=''; ARCH_MAL=''; HIST=histVacio(); DIA.ced='';
+    IND=[]; PEND=[]; AUD=[]; MALLA=[]; CARGA=[]; PLAN=null; DESHACER=[]; TUR_FIRMA=''; ARCH_RES=''; ARCH_MAL=''; HIST=histVacio(); DIA.ced='';
     /* Sin esto, al volver a entrar la lista estaba vacía y el siguiente
        lado a lado que se guardara borraba todos los anteriores. */
     recuperarLAL();
@@ -6126,7 +6373,7 @@ function salir(){
 function pintarPestanas(){
   var lista = MANDO
     ? [['mando','Mando'],['equipo','Mi equipo'],['dias','Día a día'],['detalle','Agente'],
-       ['biblio','Biblioteca'],['pegar','Pegar del BI'],['turnos','Turnos'],['paquete','Portal de agentes']]
+       ['biblio','Biblioteca'],['pegar','Pegar del BI'],['turnos','Mallas'],['paquete','Portal de agentes']]
     : [['detalle','Mis resultados']];
   if(!MANDO && misTurnos().length) lista.push(['turnos','Mi semana']);
   if(!MANDO && BIB) lista.push(['biblio','Biblioteca']);
@@ -6220,8 +6467,18 @@ function recibirArchivos(files){
            de WFM. Los resultados se pegan del BI y los acompañamientos se
            escriben aquí mismo. */
         if(esMalla(wb)){
-          MALLA=leerMalla(wb); ARCH_MAL=file.name; FECHAS.malla=Date.now(); persistirDatos();
-          leidos.push('Malla: '+MALLA.length+' registros');
+          var nuevas=leerMalla(wb);
+          if(!nuevas.length) throw new Error('la malla no trae filas');
+          /* Lo recién cargado manda sobre lo programado y sobre los cambios a mano de esos
+             días. Lo de mi equipo entra a la malla y se puede deshacer; lo de otros, aparte. */
+          CARGA=nuevas.filter(function(x){ return !personaPlan(x.doc); });
+          var mias=nuevas.filter(function(x){ return personaPlan(x.doc); });
+          ARCH_MAL=file.name; FECHAS.malla=Date.now();
+          if(mias.length) cambiarPlan(function(){ mias.forEach(function(x){
+            (PLAN.env[x.doc]=PLAN.env[x.doc]||{})[x.f]=[x.nov,x.ini,x.fin,x.ps,x.hrs];
+            if(PLAN.aj[x.doc]) delete PLAN.aj[x.doc][x.f]; }); });
+          armarMalla(); persistirDatos(); DIA_TUR=nuevas[0].f; PT.ini='';
+          leidos.push('Malla: '+nuevas.length+' registros');
         } else {
           aviso('Ese no es el archivo de la malla. Los resultados ya no se cargan por '
                 +'Excel: se pegan del BI.', true);
@@ -6346,7 +6603,7 @@ function zonaCarga(){
           +'de cada agente.')+'</p></div>'
     +'<div class="paso'+(m?' listo':'')+'"><div class="k">'+(m?'✔ LISTO':'03')+'</div>'
       +'<h4>Malla de turnos</h4><p>'+(m
-        ? esc(ARCH_MAL)+'<br>'+MALLA.length+' registros · '+fechasMalla().length+' días'
+        ? esc(nomMalla().replace(/^./,function(x){ return x.toUpperCase(); }))+'<br>'+fechasMalla().length+' días'
         : 'Opcional, y esta sí por archivo: sirve para la cobertura hora a hora y para que '
           +'cada agente vea su jornada.')+'</p></div>'
     +'</div></div>';
@@ -6356,8 +6613,8 @@ function zonaCarga(){
 function pintarMando(){
   var c=document.getElementById('c-mando');
   document.getElementById('s-mando').textContent = hayDatos()
-    ? 'Archivo: '+ARCH_RES+(MALLA.length? ' · Malla: '+ARCH_MAL : '')
-    : 'Carga el Excel del mes para ver cómo va el equipo.';
+    ? 'Archivo: '+ARCH_RES+(MALLA.length? ' · Malla: '+nomMalla() : '')
+    : 'Carga el Excel del mes para ver cómo va el equipo.'+(MALLA.length? ' La malla ya está lista en «Mallas».':'');
   if(!hayDatos()){ c.innerHTML=zonaCarga(); activarSoltar(document.getElementById('suelta')); return; }
 
   var r=resumen();
@@ -7155,8 +7412,8 @@ function recuperarLAL(){
   }catch(e){}
 }
 function respaldoLAL(){
-  if(!AUD.length && !hayHist()){ aviso('Todavía no hay nada que respaldar.', true); return; }
-  var b=new Blob([JSON.stringify({ v:2, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST })],
+  if(!AUD.length && !hayHist() && !(PLAN&&PLAN.toc)){ aviso('Todavía no hay nada que respaldar.', true); return; }
+  var b=new Blob([JSON.stringify({ v:2, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST, turnos:PLAN&&PLAN.toc?PLAN:null })],
     {type:'application/json'});
   var u=URL.createObjectURL(b), a=document.createElement('a');
   a.href=u; a.download='Respaldo_portal_'+hoyInput()+'.json';
@@ -7171,6 +7428,8 @@ function restaurarLAL(files){
     try{
       var v=JSON.parse(ev.target.result), dias=0;
       /* Los respaldos viejos eran solo la lista de lado a lado */
+      if(v && v.turnos && v.turnos.v===1 && (!PLAN || !PLAN.toc || confirm('El respaldo trae también la malla. ¿Reemplazar la que tienes aquí?'))){
+        PLAN=v.turnos; guardarPlan(); sincronizarEquipo(); armarMalla(); }
       if(v && v.hist){ dias=unirHist(v.hist); v=v.lal||[]; }
       if(!Array.isArray(v)) throw new Error('el archivo no trae una lista');
       var ya={}; AUD.forEach(function(a){ if(a.lid) ya[a.lid]=1; });
@@ -7321,8 +7580,13 @@ function pintarAuditorias(d){
   revelar(c);
 }
 
-/* ══ TURNOS ══════════════════════════════════════════════════════════ */
+/* ══ MALLAS ══════════════════════════════════════════════════════════ */
 var TUR_FIRMA='';
+var PT={ modo:'semana', ini:'' };           // el periodo que se está mirando
+var EXP={ a:'', b:'', k:'' };               // el rango que se va a descargar
+var VISTAS_TUR=[['mapa','Mapa de calor'],['malla','Malla del equipo'],['lista','Agentes del día'],
+  ['semana','Resumen por skill'],['gen','Generar malla']];
+
 /* El mapa de cobertura: una escala de un solo color, de claro a oscuro.
    Con dos colores había que acordarse de cuál era «más»; con uno se ve. */
 function tono(n, max){
@@ -7333,19 +7597,53 @@ function tono(n, max){
   return 'background:hsl(240,2%,'+l.toFixed(0)+'%);color:'+(l>52?'#111113':'#FFFFFF');
 }
 function setModoCob(m){ MODO_COB=m; pintarTurVista(); pulso(); }
-function verDia(f){ DIA_TUR=f; pintarDias(); pintarTurVista(); }
-function irTur(v, btn){
-  VISTA_TUR=v;
-  document.querySelectorAll('#sp-tur button').forEach(function(b){ b.classList.remove('act'); });
-  if(btn) btn.classList.add('act');
-  document.getElementById('dias').style.display = (v==='semana')? 'none':'flex';
-  pintarTurVista(); pulso();
+function verDia(f){
+  DIA_TUR=f; pintarDias(); pintarTurVista();
+  if(VISTA_TUR==='mapa'){ var d=document.getElementById('cob-dia'); if(d) d.scrollIntoView({ behavior:QUIETO?'auto':'smooth', block:'start' }); }
 }
+function irTur(v){ VISTA_TUR=v; pintarTurnos(); pulso(); }
 function soloMiEquipo(){
   var s=document.getElementById('f-sup');
   if(!s) return;
   s.value = s.value===SUPERVISOR.enMalla ? '' : SUPERVISOR.enMalla;
   pintarTurVista();
+}
+
+/* ── El periodo: una semana o un mes ── */
+function limites(){ var fs=fechasMalla(), h=hoyISO(); return fs.length? [fs[0],fs[fs.length-1]] : [h,h]; }
+function diasVista(){
+  if(PT.modo==='semana') return rangoDias(PT.ini, masDias(PT.ini,6));
+  var y=+PT.ini.slice(0,4), m=+PT.ini.slice(5,7);
+  return rangoDias(PT.ini, deNd(Date.UTC(y,m,0)/864e5));
+}
+function ponerPeriodo(f){
+  var l=limites(); f=f<l[0]? l[0] : f>l[1]? l[1] : f;
+  DIA_TUR=f; PT.ini=PT.modo==='semana'? lunesDe(f) : f.slice(0,8)+'01';
+}
+function irFecha(f){ if(/^\d{4}-\d\d-\d\d$/.test(f)){ ponerPeriodo(f); pintarTurnos(); } }
+function moverPeriodo(d){
+  var ds=diasVista(), dw=nd(DIA_TUR)-nd(ds[0]);
+  var ini=d>0? masDias(ds[ds.length-1],1) : masDias(ds[0],-1);
+  ini=PT.modo==='semana'? lunesDe(ini) : ini.slice(0,8)+'01';
+  irFecha(PT.modo==='semana'? masDias(ini,dw) : ini);
+}
+function modoPeriodo(m){ PT.modo=m; ponerPeriodo(DIA_TUR); pintarTurnos(); }
+function nomPeriodo(){
+  var ds=diasVista(), a=new Date(ds[0]+'T00:00:00'), b=new Date(ds[ds.length-1]+'T00:00:00');
+  if(PT.modo==='mes') return MESES[a.getMonth()].replace(/^./,function(x){ return x.toUpperCase(); })+' '+a.getFullYear();
+  return a.getDate()+(a.getMonth()!==b.getMonth()? ' de '+MESES[a.getMonth()]:'')
+    +(a.getFullYear()!==b.getFullYear()? ' de '+a.getFullYear():'')+' al '+b.getDate()+' de '+MESES[b.getMonth()]+' de '+b.getFullYear();
+}
+function barraPeriodo(){
+  var ds=diasVista(), l=limites(), hoy=hoyISO();
+  return '<button class="bt" aria-label="Anterior" onclick="moverPeriodo(-1)"'+(ds[0]<=l[0]?' disabled':'')+'>‹</button>'
+    +'<b class="per-n">'+nomPeriodo()+'</b>'
+    +'<button class="bt" aria-label="Siguiente" onclick="moverPeriodo(1)"'+(ds[ds.length-1]>=l[1]?' disabled':'')+'>›</button>'
+    +(hoy>=l[0]&&hoy<=l[1]? '<button class="bt" onclick="irFecha(\''+hoy+'\')">Hoy</button>':'')
+    +(PT.modo==='semana'&&masDias(lunesDe(hoy),7)<=l[1]&&hoy>=l[0]? '<button class="bt" onclick="irFecha(\''+masDias(lunesDe(hoy),7)+'\')">Semana que viene</button>':'')
+    +'<span class="per-m"><button class="bt'+(PT.modo==='semana'?' cian':'')+'" onclick="modoPeriodo(\'semana\')">Semana</button>'
+    +'<button class="bt'+(PT.modo==='mes'?' cian':'')+'" onclick="modoPeriodo(\'mes\')">Mes</button></span>'
+    +'<label class="per-f">Ir al <input type="date" value="'+DIA_TUR+'" min="'+l[0]+'" max="'+l[1]+'" onchange="irFecha(this.value)"></label>';
 }
 
 function pintarTurnos(){
@@ -7359,67 +7657,69 @@ function pintarTurnos(){
     s.textContent = mios.length
       ? 'Tu jornada día por día, con tus descansos marcados.'
       : 'Tu supervisor no incluyó la malla en este archivo.';
-    c.innerHTML = mios.length? semanaDe(mios)
+    c.innerHTML = mios.length? miSemana(mios)
       : '<div class="panelo gl blur"><div class="vacio"><div class="ic">◌</div>'
         +'<b>No hay malla en este archivo.</b></div></div>';
     activarCristal(c);
     return;
   }
 
-  t.innerHTML='Malla de <b>turnos</b>';
-  if(!MALLA.length){
-    s.textContent='Carga la malla de la semana para ver la cobertura hora a hora.';
-    c.innerHTML=zonaCarga();
+  t.innerHTML='Mallas de <b>turnos</b>';
+  if(!MALLA.length && !(PLAN && PLAN.per.length) && VISTA_TUR!=='gen'){
+    s.textContent='Arma la malla del equipo aquí mismo o carga la que manda WFM.';
+    c.innerHTML='<div class="nota rev" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+      +'<span style="flex:1;min-width:240px"><b>¿Todavía no hay malla?</b> Agrega a tu gente y los turnos rotan solos.</span>'
+      +'<button class="bt cian" onclick="irTur(\'gen\')">Generar malla</button></div>'+zonaCarga();
     activarSoltar(document.getElementById('suelta'));
     TUR_FIRMA='';
     return;
   }
 
-  var fs=fechasMalla();
-  s.textContent = MALLA.length+' registros · '
-    +[...new Set(MALLA.map(function(x){ return x.doc; }))].length+' agentes · '
-    +fechaLarga(fs[0])+' al '+fechaLarga(fs[fs.length-1]);
+  var l=limites(), n=new Set(MALLA.map(function(x){ return x.doc; })).size;
+  s.textContent = MALLA.length? n+' personas · del '+fechaLarga(l[0])+' de '+l[0].slice(0,4)
+    +' al '+fechaLarga(l[1])+' de '+l[1].slice(0,4)+(ARCH_MAL? ' · último Excel cargado: '+ARCH_MAL : '')
+    : 'Empieza agregando a las personas del equipo.';
+  if(!PT.ini || !DIA_TUR || DIA_TUR<l[0] || DIA_TUR>l[1]) ponerPeriodo(DIA_TUR||hoyISO());
 
-  var firma=MALLA.length+'|'+ARCH_MAL+'|'+fs.join(',');
-  if(firma!==TUR_FIRMA){
-    TUR_FIRMA=firma;
-    if(fs.indexOf(DIA_TUR)<0) DIA_TUR=fs[0];
-    var sks=[...new Set(MALLA.map(function(x){ return x.sk; }))].filter(Boolean).sort();
-    var sups=[...new Set(MALLA.map(function(x){ return x.sup; }))].filter(Boolean).sort();
-    c.innerHTML='<div class="filtros rev">'
-      +'<select id="f-sk" onchange="pintarTurVista()"><option value="">Todos los skills</option>'
+  var sks=[...new Set(MALLA.map(function(x){ return x.sk; }))].filter(Boolean).sort();
+  var sups=[...new Set(MALLA.map(function(x){ return x.sup; }))].filter(Boolean).sort();
+  var fm=sks.join()+'|'+sups.join();
+  if(fm!==TUR_FIRMA || !document.getElementById('tur-vista')){
+    var ant=filtrosTur(), qv=(document.getElementById('f-q')||{}).value||'';
+    TUR_FIRMA=fm;
+    c.innerHTML='<div class="sp rev" id="sp-tur"></div>'
+      +'<div class="filtros per" id="tur-per"></div>'
+      +'<div class="filtros">'
+      +'<select id="f-sk" aria-label="Skill" onchange="pintarTurVista()"><option value="">Todos los skills</option>'
         +sks.map(function(x){ return '<option value="'+esc(x)+'">'+esc(SKILL[x]||x)+'</option>'; }).join('')
       +'</select>'
-      +'<select id="f-sup" onchange="pintarTurVista()">'
+      +(sups.length>1? '<select id="f-sup" aria-label="Supervisor" onchange="pintarTurVista()">'
         +'<option value="">Todos los supervisores</option>'
         +sups.map(function(x){ return '<option value="'+esc(x)+'">'+esc(x)+'</option>'; }).join('')
-      +'</select>'
-      +'<input type="text" id="f-q" placeholder="Buscar agente o cédula…" '
-        +'oninput="pintarTurVista()">'
-      +(sups.indexOf(SUPERVISOR.enMalla)>=0
+      +'</select>' : '')
+      +'<input type="text" id="f-q" placeholder="Buscar agente o cédula…" oninput="pintarTurVista()">'
+      +(sups.length>1 && sups.indexOf(SUPERVISOR.enMalla)>=0
         ? '<button class="bt viol" onclick="soloMiEquipo()">◉ Solo mi equipo</button>' : '')
-      +'</div>'
-      +'<div class="dias" id="dias"></div>'
-      +'<div class="sp rev" id="sp-tur">'
-        +'<button class="'+(VISTA_TUR==='mapa'?'act':'')+'" onclick="irTur(\'mapa\',this)">'
-          +'Cobertura hora a hora</button>'
-        +'<button class="'+(VISTA_TUR==='lista'?'act':'')+'" onclick="irTur(\'lista\',this)">'
-          +'Agentes del día</button>'
-        +'<button class="'+(VISTA_TUR==='semana'?'act':'')+'" onclick="irTur(\'semana\',this)">'
-          +'Resumen de la semana</button>'
-      +'</div><div id="tur-vista"></div>';
+      +'</div><div class="dias" id="dias"></div><div id="tur-vista"></div>';
+    if(sks.indexOf(ant.sk)>=0) document.getElementById('f-sk').value=ant.sk;
+    if(sups.length>1 && sups.indexOf(ant.sup)>=0) document.getElementById('f-sup').value=ant.sup;
+    document.getElementById('f-q').value=qv;
   }
+  document.getElementById('sp-tur').innerHTML=VISTAS_TUR.map(function(x){
+    return '<button class="'+(VISTA_TUR===x[0]?'act':'')+'" onclick="irTur(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
   pintarDias();
-  document.getElementById('dias').style.display = (VISTA_TUR==='semana')? 'none':'flex';
   pintarTurVista();
   activarCristal(c);
 }
 
 function pintarDias(){
-  var el=document.getElementById('dias');
+  var p=document.getElementById('tur-per'), el=document.getElementById('dias');
+  if(p) p.innerHTML=barraPeriodo();
   if(!el) return;
-  el.innerHTML=fechasMalla().map(function(f){
-    var n=MALLA.filter(function(x){ return x.f===f && x.nov==='TUR'; }).length;
+  el.style.display=VISTA_TUR==='lista'? 'flex':'none';
+  if(VISTA_TUR!=='lista'){ el.innerHTML=''; return; }
+  el.innerHTML=diasVista().map(function(f){
+    var n=delDia(f).filter(function(x){ return x.nov==='TUR'; }).length;
     var d=new Date(f+'T00:00:00');
     return '<button class="dia'+(f===DIA_TUR?' act':'')+'" onclick="verDia(\''+f+'\')">'
       +'<b>'+DIAS[d.getDay()]+'</b><span>'+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+'</span>'
@@ -7430,30 +7730,468 @@ function pintarDias(){
 function pintarTurVista(){
   var c=document.getElementById('tur-vista');
   if(!c) return;
-  if(VISTA_TUR==='mapa')       c.innerHTML=vistaMapa();
+  /* Repintar no puede devolver la tabla al principio mientras se edita */
+  var x=(c.querySelector('.pc')||{}).scrollLeft||0;
+  if(VISTA_TUR==='mapa')       c.innerHTML=vistaCalor()+vistaMapa();
+  else if(VISTA_TUR==='malla') c.innerHTML=vistaMalla(false);
   else if(VISTA_TUR==='lista') c.innerHTML=vistaLista();
+  else if(VISTA_TUR==='gen')   c.innerHTML=vistaGenerar();
   else                         c.innerHTML=vistaSemana();
+  if(x && c.querySelector('.pc')) c.querySelector('.pc').scrollLeft=x;
   activarCristal(c);
   revelar(c);
+}
+function botonesCob(){
+  return '<button class="bt'+(MODO_COB==='turno'?' cian':'')+'" onclick="setModoCob(\'turno\')">En turno</button>'
+    +'<button class="bt'+(MODO_COB==='conectado'?' cian':'')+'" onclick="setModoCob(\'conectado\')">Descontando pausas</button>';
+}
+
+/* ── Mapa de calor: un renglón por día y una casilla por hora ── */
+function vistaCalor(){
+  var ft=filtrosTur(), ds=diasVista(), max=0;
+  var fs=ds.map(function(f){
+    var t=cobertura(f, ft, MODO_COB).total;
+    max=Math.max(max, Math.max.apply(null,t));
+    return { f:f, t:t, n:delDia(f).filter(function(x){ return x.nov==='TUR' && pasaTur(x,ft); }).length };
+  }).filter(function(x){ return delDia(x.f).length; });
+  if(!max) return '<div class="panelo gl blur"><div class="vacio"><div class="ic">◌</div>'
+    +'<b>Nadie en turno en este periodo con estos filtros.</b></div></div>';
+  /* Un cero solo se marca en rojo si a esa hora normalmente sí hay gente */
+  var suele=[];
+  for(var h=0;h<24;h++) suele.push(fs.filter(function(x){ return x.t[h]; }).length>=fs.length/2);
+  var o='<div class="panelo gl blur rev" style="margin-bottom:18px"><div class="ph">'
+    +'<span class="tt">Cuántos agentes tengo cada hora</span><span class="ss">de 00:00 a 24:00</span>'
+    +'<span class="der">'+botonesCob()+'</span></div>'
+    +'<div class="pc"><table class="mapa calor"><thead><tr><th class="sk">Día</th>';
+  for(h=0;h<24;h++) o+='<th title="de '+hhmm(h*60)+' a '+(h===23?'24:00':hhmm(h*60+60))+'">'+String(h).padStart(2,'0')+'</th>';
+  o+='<th>Agentes</th></tr></thead><tbody>';
+  fs.forEach(function(x){
+    var d=new Date(x.f+'T00:00:00'), fe=festivo(x.f);
+    o+='<tr'+(x.f===DIA_TUR?' class="sel"':'')+'><td class="sk"><button onclick="verDia(\''+x.f+'\')" title="Ver ese día por skill'
+      +(fe?' · Festivo: '+fe:'')+'">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)
+      +(fe?' <i>festivo</i>':'')+'</button></td>';
+    x.t.forEach(function(n,h){
+      o+='<td class="c'+(!n&&suele[h]?' falta':'')+'" style="'+(!n&&suele[h]?'':tono(n,max))+'" onclick="verFranjaDia(\''+x.f+'\','+h+')" '
+        +'title="'+fechaLarga(x.f)+' · '+hhmm(h*60)+' a '+(h===23?'24:00':hhmm(h*60+60))+' · '+n+(n===1?' agente':' agentes')+'">'+n+'</td>'; });
+    o+='<td class="nt">'+x.n+'</td></tr>';
+  });
+  return o+'</tbody></table></div><div class="leg"><b style="color:var(--ink-2)">Toca una casilla para ver quiénes son, o el día para verlo por skill.</b>'
+    +'<span><i style="'+tono(1,max)+'"></i> pocos</span><span><i style="'+tono(max,max)+'"></i> muchos</span>'
+    +'<span><i class="falta"></i> nadie, y a esa hora normalmente sí hay</span></div></div>';
+}
+function verFranjaDia(f, h){ DIA_TUR=f; verFranja((document.getElementById('f-sk')||{}).value||'', h); }
+
+/* ── La malla del equipo: un renglón por persona ── */
+function claseTurno(x){
+  if(x.nov==='DES') return 'g-des';
+  if(x.nov==='VAC') return 'g-vac';
+  if(x.nov!=='TUR') return 'g-nov';
+  var i=x.ini;
+  return i>=1200||i<300? 'g-22' : i>=900? 'g-15' : i>=780? 'g-14' : i>=480? 'g-10' : i>=390? 'g-7' : 'g-6';
+}
+function hc(m){ return Math.floor(m/60)%24+(m%60? ':'+String(m%60).padStart(2,'0') : ''); }
+function txtTurno(x){ return x.nov==='TUR'? hc(x.ini)+'-'+hc(x.fin) : x.nov; }
+function personasVista(ds, soloPlan){
+  var ft=filtrosTur(), m={}, l=[];
+  ds.forEach(function(f){ delDia(f).forEach(function(x){
+    if(!pasaTur(x,ft) || (soloPlan && !personaPlan(x.doc))) return;
+    if(!m[x.doc]){ m[x.doc]={ doc:x.doc, nom:x.nom, sk:x.sk, d:{} }; l.push(m[x.doc]); }
+    m[x.doc].d[f]=x; }); });
+  var ord=['CHAT','RRSS','VIDEOLLAMADA'], noc=function(p){ var q=personaPlan(p.doc); return q && q.tr[q.tr.length-1].rot==='NOCHE'?1:0; };
+  l.forEach(function(p){ p.n=noc(p); p.o=ord.indexOf(p.sk); if(p.o<0) p.o=9; });
+  return l.sort(function(a,b){ return a.n-b.n || a.o-b.o || a.sk.localeCompare(b.sk) || a.nom.localeCompare(b.nom); });
+}
+/* Lo enviado y lo que todavía es tentativo se distinguen a simple vista */
+function sello(ds){
+  if(!PLAN || !PLAN.per.length) return '';
+  var p=PLAN.pub||'', z=ds[ds.length-1];
+  return '<span class="der"><span class="etq '+(z<=p?'ok">Enviada':ds[0]>p?'gr">Tentativa: puede cambiar':'gr">Enviada hasta el '+fCorta(p)+'; lo demás es tentativo')+'</span></span>';
+}
+function vistaMalla(edita){
+  var ds=diasVista(), ps=personasVista(ds, edita), mes=PT.modo==='mes';
+  if(!ps.length) return '<div class="panelo gl blur"><div class="vacio"><div class="ic">◌</div><b>'
+    +(edita && !(PLAN&&PLAN.per.length)? 'Todavía no hay nadie. Agrega a la primera persona.' : 'Nadie en este periodo con estos filtros.')+'</b></div></div>';
+  var h='<div class="panelo gl blur rev"><div class="ph"><span class="tt">'+(edita?'Toca una casilla para cambiarla':'Malla del equipo')+'</span>'
+    +'<span class="ss">'+nomPeriodo()+'</span>'+sello(ds)+'</div><div class="pc"><table class="malla'+(mes?' mes':'')+'"><thead><tr><th class="nm">Persona</th>';
+  ds.forEach(function(f){
+    var d=new Date(f+'T00:00:00'), fe=festivo(f), k=dowL(f);
+    h+='<th class="'+(k>4?'fds':'')+(fe?' fes':'')+(k===0?' lun':'')+'"'+(fe?' title="Festivo: '+fe+'"':'')+'>'
+      +(mes? DIAS[d.getDay()].charAt(0).toUpperCase() : DIAS[d.getDay()].slice(0,3))+'<b>'+d.getDate()+'</b></th>'; });
+  h+='</tr></thead><tbody>';
+  var sk='';
+  ps.forEach(function(p){
+    var g=p.n? 'Nocheros' : SKILL[p.sk]||p.sk;
+    if(g!==sk){ sk=g; h+='<tr class="gr"><td colspan="'+(ds.length+1)+'"><span>'+esc(g)+'</span></td></tr>'; }
+    h+='<tr><td class="nm" title="'+esc(p.nom)+' · C.C. '+esc(p.doc)+'">'
+      +(edita? '<button onclick="fichaPersona(\''+p.doc+'\')">'+esc(p.nom)+'</button>' : esc(p.nom))+'</td>';
+    ds.forEach(function(f){
+      var x=p.d[f], l=dowL(f)===0?' lun':'';
+      if(!x){ h+='<td class="'+l+'"></td>'; return; }
+      var ti=esc(p.nom)+' · '+fechaLarga(f)+' · '+(x.nov==='TUR'? hhmm(x.ini)+' a '+hhmm(x.fin) : (NOVEDAD[x.nov]||[x.nov])[0])+(x.m?' · cambiado a mano':'');
+      h+='<td class="'+l+'"><button class="tc '+claseTurno(x)+(x.m?' mano':'')+'" title="'+ti+'" '
+        +(edita? 'onclick="editarTurno(\''+p.doc+'\',\''+f+'\')"' : 'onclick="verFila(\''+p.doc+'\',\''+f+'\')"')+'>'+txtTurno(x)+'</button></td>';
+    });
+    h+='</tr>';
+  });
+  h+='<tr class="tot"><td class="nm">En turno</td>'+ds.map(function(f){
+    var n=ps.filter(function(p){ return p.d[f] && p.d[f].nov==='TUR'; }).length;
+    return '<td class="'+(dowL(f)===0?'lun':'')+'">'+(delDia(f).length? n:'')+'</td>'; }).join('')+'</tr>';
+  return h+'</tbody></table></div><div class="leg">'
+    +[['g-6','6-13'],['g-7','7-14'],['g-10','10-17'],['g-14','14-21'],['g-15','15-22'],['g-22','22-5'],['g-des','descanso'],['g-vac','vacaciones']]
+      .map(function(x){ return '<span><i class="'+x[0]+'"></i>'+x[1]+'</span>'; }).join('')
+    +'<span><i class="mano"></i>cambiado a mano</span></div></div>';
+}
+function verFila(doc, f){
+  var x=delDia(f).filter(function(y){ return y.doc===doc; })[0];
+  if(!x) return;
+  abrirLado(x.nom, fechaLarga(f), (x.nov==='TUR'? tarjetaLado(x) : '<div class="lag"><b>'+esc((NOVEDAD[x.nov]||[x.nov])[0])+'</b></div>')
+    +(personaPlan(doc)? '<button class="bt cian" onclick="irTur(\'gen\');editarTurno(\''+doc+'\',\''+f+'\')">Cambiar este día</button>':''));
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   GENERAR MALLA
+   Aquí se cambia lo que haga falta: un turno, un descanso, vacaciones,
+   quién entra y quién sale. De aquí sale el Excel de cargue.
+   ══════════════════════════════════════════════════════════════════════ */
+function vistaGenerar(){
+  var ds=diasVista(), k=PT.modo+PT.ini;
+  if(EXP.k!==k) EXP={ a:ds[0], b:ds[ds.length-1]>PLAN.fin? PLAN.fin : ds[ds.length-1], k:k };
+  var s=planSemilla(), hay=PLAN.per.length;
+  return '<div class="gen-bar rev"><div class="gen-b"><button class="bt cian" onclick="fichaPersona(\'\')">＋ Agregar persona</button>'
+    +'<button class="bt" onclick="deshacerPlan()"'+(DESHACER.length?'':' disabled')+'>↶ Deshacer</button></div>'
+    +(hay? '<div class="gen-b gen-x"><label>Del <input type="date" id="exp-a" value="'+EXP.a+'" onchange="EXP.a=this.value"></label>'
+      +'<label>al <input type="date" id="exp-b" value="'+EXP.b+'" onchange="EXP.b=this.value"></label>'
+      +'<button class="bt viol" onclick="descargarMalla(false)">⬇ Formato de cargue</button>'
+      +'<button class="bt" onclick="descargarMalla(true)" title="El mismo archivo, con la columna Nombre de primera">⬇ Con nombres</button></div>' : '')
+    +'</div>'+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
+    +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
+    +'El fin de semana cada quien trabaja un día y descansa el otro: si esta semana le tocó sábado, a la siguiente le toca domingo con el turno '
+    +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, los mismos cuatro de la semana.'
+    +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'" onchange="extenderPlan(this.value)"></label>'
+      +(s && PLAN.toc? '<button class="bt" onclick="volverASemilla()">Volver a la malla original</button>':'')+'</div>' : '')+'</div>';
+}
+function extenderPlan(f){
+  if(!/^20\d\d-\d\d-\d\d$/.test(f)) return;
+  var ini=PLAN.per.map(function(p){ return p.tr[0].d; }).sort()[0]||hoyISO();
+  if(f<ini || nd(f)-nd(ini)>800){ aviso('Pon una fecha entre el inicio de la malla y dos años después.', true); pintarTurVista(); return; }
+  cambiarPlan(function(){ PLAN.fin=f; }, 'Malla programada hasta el '+fechaLarga(f)+' de '+f.slice(0,4));
+}
+
+/* ── Cambiar un turno, un descanso o unas vacaciones ── */
+var TURNOS_FIJOS=[[360,780],[420,840],[600,1020],[840,1260],[900,1320],[1320,300]];
+function filaDe(doc,f){ return delDia(f).filter(function(y){ return y.doc===doc; })[0]; }
+function editarTurno(doc, f, nov){
+  var p=personaPlan(doc), x=filaDe(doc,f)||{ nov:'DES', ini:0, fin:0 }; if(!p) return;
+  var n=nov||x.nov, r=regla(p,f), ini=x.nov==='TUR'? x.ini : r&&r[0]==='TUR'? r[1] : 360, fin=x.nov==='TUR'? x.fin : r&&r[0]==='TUR'? r[2] : 780;
+  var ops=[['TUR','Turno'],['DES','Descanso'],['VAC','Vacaciones'],['LMA','Licencia'],['ICCP','Incapacidad'],['SUS','Suspensión']];
+  abrirLado(p.nom, fechaLarga(f)+' · hoy está en '+(x.nov==='TUR'? hhmm(x.ini)+' a '+hhmm(x.fin) : (NOVEDAD[x.nov]||[x.nov])[0].toLowerCase()),
+    '<form class="ed" onsubmit="guardarTurno(\''+doc+'\');return false">'
+    +'<fieldset><legend>Novedad</legend><div class="ed-op">'+ops.map(function(o){
+      return '<label><input type="radio" name="ed-nov" value="'+o[0]+'"'+(o[0]===n?' checked':'')+' onchange="edNov()"><span>'+o[1]+' <i>'+o[0]+'</i></span></label>'; }).join('')+'</div></fieldset>'
+    +'<fieldset id="ed-hor"><legend>Horario</legend><div class="ed-op">'+TURNOS_FIJOS.map(function(t){
+      return '<button type="button" class="bt" onclick="edHora('+t[0]+','+t[1]+')">'+hc(t[0])+'-'+hc(t[1])+'</button>'; }).join('')+'</div>'
+      +'<div class="ed-2"><label>Entra<input type="time" id="ed-ini" value="'+hhmm(ini)+'"></label><label>Sale<input type="time" id="ed-fin" value="'+hhmm(fin)+'"></label></div></fieldset>'
+    +'<fieldset><legend>Qué días</legend><div class="ed-2"><label>Desde<input type="date" id="ed-a" value="'+f+'" onchange="edNov()"></label>'
+      +'<label>Hasta<input type="date" id="ed-b" value="'+f+'" onchange="edNov()"></label></div>'
+      +'<label class="ed-ck" id="ed-res"><input type="checkbox" id="ed-des" checked> Respetar los descansos y las vacaciones de esos días</label></fieldset>'
+    +'<div class="ed-ac"><button class="bt cian" type="submit">Guardar</button>'
+      +'<button class="bt" type="button" onclick="soltarTurno(\''+doc+'\')" title="Quita los cambios hechos a mano en esos días">Volver a la rotación</button></div></form>');
+  edNov();
+}
+function edNov(){
+  var n=(document.querySelector('input[name=ed-nov]:checked')||{}).value, a=document.getElementById('ed-a').value, b=document.getElementById('ed-b').value;
+  document.getElementById('ed-hor').style.display=n==='TUR'?'':'none';
+  document.getElementById('ed-res').style.display=n==='TUR'&&b>a?'':'none';
+}
+function edHora(a,b){ document.getElementById('ed-ini').value=hhmm(a); document.getElementById('ed-fin').value=hhmm(b); }
+function edRango(){
+  var a=document.getElementById('ed-a').value, b=document.getElementById('ed-b').value;
+  if(!a||!b||b<a){ aviso('Revisa las fechas: «hasta» no puede ser antes que «desde».', true); return null; }
+  if(b>PLAN.fin){ aviso('La malla está programada hasta el '+fechaLarga(PLAN.fin)+' de '+PLAN.fin.slice(0,4)+'. Amplíala abajo, en «Cómo rota».', true); return null; }
+  return rangoDias(a,b);
+}
+function guardarTurno(doc){
+  var p=personaPlan(doc), n=(document.querySelector('input[name=ed-nov]:checked')||{}).value, ds=edRango(); if(!ds) return;
+  var i=minutos(document.getElementById('ed-ini').value), z=minutos(document.getElementById('ed-fin').value);
+  if(n==='TUR' && i===z){ aviso('El turno entra y sale a la misma hora. Revísalo.', true); return; }
+  var resp=n==='TUR' && ds.length>1 && document.getElementById('ed-des').checked;
+  ds=ds.filter(function(f){ var x=filaDe(doc,f); return activo(p,f) && !(resp && x && x.nov!=='TUR'); });
+  if(!ds.length){ aviso('En esos días no hay nada que cambiar.', true); return; }
+  cerrarLado();
+  cambiarPlan(function(){
+    var a=PLAN.aj[doc]=PLAN.aj[doc]||{};
+    ds.forEach(function(f){ a[f]=n==='TUR'? ['TUR',i,z] : [n,0,0]; });
+  }, ds.length+(ds.length===1?' día cambiado':' días cambiados'));
+}
+function soltarTurno(doc){
+  var ds=edRango(), a=PLAN.aj[doc]||{}; if(!ds) return;
+  ds=ds.filter(function(f){ return a[f]; });
+  if(!ds.length){ aviso('Esos días no tienen cambios a mano.', true); return; }
+  cerrarLado();
+  cambiarPlan(function(){ ds.forEach(function(f){ delete PLAN.aj[doc][f]; }); }, 'De vuelta a la rotación');
+}
+/* Los tramos seguidos de una misma novedad, para leerlos como «del 4 al 15» */
+function tramosNov(doc, nov, desde){
+  var r=[], p=personaPlan(doc);
+  MALLA.filter(function(x){ return x.doc===doc && x.nov===nov && x.f>=desde && (!p||activo(p,x.f)); })
+    .map(function(x){ return x.f; }).sort().forEach(function(f){
+      var u=r[r.length-1]; if(u && masDias(u[1],1)===f) u[1]=f; else r.push([f,f]); });
+  return r;
+}
+function fCorta(f){ var d=new Date(f+'T00:00:00'); return d.getDate()+' '+MESES[d.getMonth()].slice(0,3); }
+
+/* ── Personas ── */
+function panelPersonas(){
+  var hoy=hoyISO(), act=PLAN.per.filter(function(p){ return !(p.baja && p.baja<=hoy); }), sal=PLAN.per.filter(function(p){ return p.baja; });
+  var lun=lunesDe(DIA_TUR);
+  return '<div class="panelo gl blur rev" style="margin-top:18px"><div class="ph"><span class="tt">Personas del equipo</span><span class="ss">'+act.length
+    +' en la malla</span><span class="der"><button class="bt" onclick="fichaPersona(\'\')">＋ Agregar persona</button></span></div>'
+    +'<div class="pc"><table class="dt"><thead><tr><th>Nombre</th><th>Cédula</th><th>Skill</th><th>Rotación</th><th>Vacaciones</th><th></th></tr></thead><tbody>'
+    +act.slice().sort(function(a,b){ return a.nom.localeCompare(b.nom); }).map(function(p){
+      var t=tramoDe(p,DIA_TUR)||p.tr[0], v=tramosNov(p.doc,'VAC',lun);
+      return '<tr><td class="nm">'+esc(p.nom)+(p.alta&&p.alta>hoy&&!AGENTES_BASE.some(function(a){ return ced(a.ced)===p.doc; })?' <span class="etq fr">entra el '+fCorta(p.alta)+'</span>':'')
+        +(p.baja?' <span class="etq wn">sale el '+fCorta(p.baja)+'</span>':'')+'</td><td class="mn">'+esc(p.doc)+'</td><td>'+esc(SKILL[t.sk]||t.sk)+'</td>'
+        +'<td>'+esc(ROT[t.rot].nom)+'</td><td>'+(v.length? v.map(function(x){ return x[0]===x[1]? fCorta(x[0]) : fCorta(x[0])+' al '+fCorta(x[1]); }).join(', ') : '—')+'</td>'
+        +'<td style="white-space:nowrap;text-align:right"><button class="bt" onclick="editarTurno(\''+p.doc+'\',\''+(DIA_TUR>=(p.alta||'')?DIA_TUR:p.alta)+'\',\'VAC\')">Vacaciones</button> '
+        +'<button class="bt" onclick="fichaPersona(\''+p.doc+'\')">Editar</button> <button class="bt" onclick="sacarPersona(\''+p.doc+'\')">Quitar</button></td></tr>'; }).join('')
+    +'</tbody></table></div>'
+    +(sal.length? '<div class="leg"><b style="color:var(--ink-2)">Salen o ya salieron:</b>'+sal.map(function(p){
+      return '<span>'+esc(p.nom)+' (desde el '+fCorta(p.baja)+' '+p.baja.slice(0,4)+') <button class="bt" onclick="volverPersona(\''+p.doc+'\')">Volver a incluir</button></span>'; }).join('')+'</div>' : '')
+    +'</div>';
+}
+/* A quien entra se le propone el turno que menos gente tiene esa semana */
+function sugerir(rot, lun, menos){
+  var R=ROT[rot], otros=PLAN.per.filter(function(p){ return p.doc!==menos && !(p.baja&&p.baja<=lun); }).map(function(p){ return [p,tramoDe(p,lun)]; })
+    .filter(function(x){ return x[1] && x[1].rot===rot; });
+  var menor=function(lista, cuenta){ var m=null, v=1e9; lista.forEach(function(o){ var c=cuenta(o); if(c<v){ v=c; m=o; } }); return m; };
+  var s=menor((R.dia||R.sem).map(function(_,i){ return i; }), function(i){ var h=R.dia? R.dia[i][0] : R.sem[i];
+    return otros.filter(function(x){ var r=regla(x[0],lun); return r && r[1]===h[0]; }).length; });
+  if(R.dia) return { s:s, dia:5, w:0 };
+  var ops=[]; [5,6].forEach(function(d){ R.fds.forEach(function(h,i){ ops.push([d,i]); }); });
+  var f=menor(ops, function(o){ var dia=masDias(lun,o[0]), en=otros.map(function(x){ return regla(x[0],dia); }).filter(function(r){ return r && r[0]==='TUR'; });
+    return en.length*10+en.filter(function(r){ return r[1]===R.fds[o[1]][0]; }).length; });
+  return { s:s, dia:f[0], w:f[1] };
+}
+function fichaPersona(doc){
+  var p=personaPlan(doc), l=limites(), hoy=hoyISO();
+  var base=[hoy, PLAN.per.length? PLAN.per.map(function(x){ return x.tr[0].d; }).sort()[0] : hoy].sort()[1];
+  var d=p? (DIA_TUR>=p.tr[0].d? lunesDe(DIA_TUR) : lunesDe(p.tr[0].d)) : (dowL(base)? masDias(lunesDe(base),7) : base);
+  var t=p? tramoDe(p,d)||p.tr[0] : null, sk=t? t.sk : 'CHAT', rot=t? t.rot : 'CHAT';
+  var sks=['CHAT','RRSS','VIDEOLLAMADA'].concat(Object.keys(SKILL).filter(function(x){ return ['CHAT','RRSS','VIDEOLLAMADA'].indexOf(x)<0; }));
+  abrirLado(p? p.nom : 'Agregar persona', p? 'C.C. '+p.doc+' · cambiar datos o rotación' : 'Entra a la malla y al resto del tablero',
+    '<form class="ed" onsubmit="guardarPersona(\''+(p?p.doc:'')+'\');return false">'
+    +'<fieldset><legend>Datos</legend><label>Nombre completo<input id="pe-nom" autocomplete="off" value="'+esc(p?p.nom:'')+'" placeholder="APELLIDOS NOMBRES"></label>'
+    +(p?'':'<label>Cédula<input id="pe-doc" inputmode="numeric" autocomplete="off" placeholder="Solo números"></label>')
+    +'<label>Skill<select id="pe-sk" onchange="document.getElementById(\'pe-rot\').value=ROT_DE[this.value]||\'CHAT\';peTurnos()">'
+      +sks.map(function(x){ return '<option value="'+x+'"'+(x===sk?' selected':'')+'>'+esc(SKILL[x])+'</option>'; }).join('')+'</select></label></fieldset>'
+    +'<fieldset><legend>Rotación</legend><label>Cómo rota<select id="pe-rot" onchange="peTurnos()">'
+      +Object.keys(ROT).map(function(x){ return '<option value="'+x+'"'+(x===rot?' selected':'')+'>'+ROT[x].nom+'</option>'; }).join('')+'</select></label>'
+    +'<label>'+(p?'El cambio de rotación aplica desde':'Entra desde')+'<input type="date" id="pe-d" value="'+d+'" onchange="peTurnos()"></label>'
+    +'<div id="pe-tur"></div></fieldset>'
+    +'<div class="ed-ac"><button class="bt cian" type="submit">'+(p?'Guardar':'Agregar')+'</button>'
+    +(p?'<button class="bt" type="button" onclick="sacarPersona(\''+p.doc+'\')">Quitar del equipo</button>':'')+'</div></form>');
+  FICHA=p? p.doc : ''; peTurnos(true);
+}
+var FICHA='';
+function peTurnos(inicio){
+  var rot=document.getElementById('pe-rot').value, d=document.getElementById('pe-d').value, R=ROT[rot], p=personaPlan(FICHA);
+  if(!d) return;
+  var lun=lunesDe(d), g=sugerir(rot, lun, FICHA), t=p&&tramoDe(p,lun), n;
+  /* Si ya venía rotando así, se le deja lo que le toca esa semana */
+  if(t && t.rot===rot){ n=(nd(lun)-nd(lunesDe(t.d)))/7;
+    g=R.dia? { s:(t.s+n)%2, dia:5, w:0 } : { s:(t.s+n)%R.sem.length, dia:n%2? 11-t.dia : t.dia, w:(t.w+n)%R.fds.length }; }
+  var h=function(x){ return hc(x[0])+'-'+hc(x[1]); };
+  document.getElementById('pe-tur').innerHTML='<label>Turno la semana del '+fCorta(lun)+'<select id="pe-s">'
+    +(R.dia? ['Abre: 8 a 17','Cierra: 9 a 18'] : R.sem.map(h)).map(function(x,i){ return '<option value="'+i+'"'+(i===g.s?' selected':'')+'>'+x+'</option>'; }).join('')+'</select></label>'
+    +(R.dia? '' : '<label>Ese fin de semana trabaja<select id="pe-w">'+[[5,'Sábado'],[6,'Domingo']].map(function(q){ return R.fds.map(function(x,i){
+      return '<option value="'+q[0]+'|'+i+'"'+(q[0]===g.dia&&i===g.w?' selected':'')+'>'+q[1]+' '+h(x)+'</option>'; }).join(''); }).join('')+'</select></label>')
+    +(p?'':'<p class="ed-n">Viene puesto el turno que menos gente tiene esa semana. Cámbialo si quieres.</p>');
+}
+function guardarPersona(doc){
+  var v=function(i){ return (document.getElementById(i)||{}).value||''; };
+  var nom=v('pe-nom').trim().replace(/\s+/g,' ').toUpperCase(), c=doc||ced(v('pe-doc')), d=v('pe-d'), w=(v('pe-w')||'5|0').split('|');
+  if(nom.length<5 || nom.indexOf(' ')<0){ aviso('Escribe el nombre completo, como aparece en los informes.', true); return; }
+  if(c.length<5 || c.length>12){ aviso('Revisa la cédula: van solo los números.', true); return; }
+  if(!doc && personaPlan(c)){ aviso('Esa cédula ya está en la malla: es '+personaPlan(c).nom+'.', true); return; }
+  if(!/^20\d\d-/.test(d) || d>PLAN.fin){ aviso('Revisa la fecha: la malla está programada hasta el '+fechaLarga(PLAN.fin)+' de '+PLAN.fin.slice(0,4)+'.', true); return; }
+  var t={ d:d, sk:v('pe-sk'), rot:v('pe-rot'), s:+v('pe-s'), dia:+w[0], w:+w[1] };
+  cerrarLado();
+  cambiarPlan(function(){
+    var p=personaPlan(doc);
+    if(!p){ PLAN.per.push({ doc:c, nom:nom, alta:d, baja:'', tr:[t] }); ponerPeriodo(d); return; }
+    p.nom=nom;
+    /* Solo se abre un tramo nuevo si de verdad cambió algo: lo de antes no se toca */
+    t.d=lunesDe(d); var a=tramoDe(p,t.d), igual=a && a.sk===t.sk, k;
+    var q={ tr:[t] }; for(k=0;igual && k<14;k++) igual=String(regla(p,masDias(t.d,k)))===String(regla(q,masDias(t.d,k)));
+    if(!igual || a.rot!==t.rot){ if(t.d<p.tr[0].d) t.d=p.tr[0].d; p.tr=p.tr.filter(function(x){ return x.d<t.d; }); p.tr.push(t); }
+  }, doc? 'Datos guardados' : nom+' ya está en la malla');
+}
+function sacarPersona(doc){
+  var p=personaPlan(doc), h=hoyISO(); if(!p) return;
+  abrirLado('Quitar del equipo', p.nom, '<form class="ed" onsubmit="guardarBaja(\''+doc+'\');return false"><fieldset><legend>Desde qué día ya no viene</legend>'
+    +'<label>Primer día sin turno<input type="date" id="ba-d" value="'+(DIA_TUR>h?DIA_TUR:h)+'"></label></fieldset>'
+    +'<p class="ed-n">Lo que ya trabajó se conserva. Desde ese día sale de la malla, de «Mi equipo» y del portal de los agentes. Lo puedes volver a incluir cuando quieras.</p>'
+    +'<div class="ed-ac"><button class="bt cian" type="submit">Quitar</button><button class="bt" type="button" onclick="cerrarLado()">Cancelar</button></div></form>');
+}
+function guardarBaja(doc){
+  var d=document.getElementById('ba-d').value, p=personaPlan(doc); if(!d||!p) return;
+  cerrarLado();
+  cambiarPlan(function(){
+    /* Agregada por error: si no alcanza a tener ni un día, se borra del todo */
+    if(p.alta && d<=p.alta && !PLAN.env[doc] && !AGENTES_BASE.some(function(a){ return ced(a.ced)===doc; })){ PLAN.per.splice(PLAN.per.indexOf(p),1); delete PLAN.aj[doc]; }
+    else p.baja=d;
+  }, p.nom+' sale desde el '+fCorta(d));
+}
+function volverPersona(doc){ cambiarPlan(function(){ personaPlan(doc).baja=''; }, 'De vuelta en la malla'); }
+
+/* ── Lo que conviene revisar antes de enviarla ── */
+function horasVacias(f, sk, a, b){
+  var t=cobertura(f, { sk:sk, sup:'', q:'' }, 'turno').total, r=[], i=-1;
+  for(var h=a;h<=b;h++){ if(h<b && !t[h]){ if(i<0) i=h; } else if(i>=0){ r.push([i,h]); i=-1; } }
+  return r;
+}
+function revisarMalla(ds){
+  var huecos=[], ratos=[], corto2=[], sinDes=[], act=PLAN.per, rots={};
+  act.forEach(function(p){ p.tr.forEach(function(t){ if(t.rot!=='NOCHE') rots[t.sk]=t.rot; }); });
+  ds=ds.filter(function(f){ return delDia(f).length; });
+  ds.forEach(function(f){
+    Object.keys(rots).forEach(function(sk){
+      if(rots[sk]==='VIDEO' && dowL(f)>4) return;
+      var v=rots[sk]==='VIDEO'? horasVacias(f,sk,8,18) : horasVacias(f,sk,6,22);
+      /* Una o dos horas sueltas se avisan aparte: no son lo mismo que un turno descubierto */
+      if(v.length) (v.some(function(x){ return x[1]-x[0]>2; })? huecos : ratos).push([f,(SKILL[sk]||sk)+' sin nadie de '+v.map(function(x){ return hc(x[0]*60)+' a '+hc(x[1]*60); }).join(' y de ')]);
+    });
+    if(act.some(function(p){ var t=tramoDe(p,f); return t&&t.rot==='NOCHE'; })
+      && !delDia(f).some(function(x){ return x.nov==='TUR' && (x.ini>=1200) && x.fin<x.ini; })) huecos.push([f,'Noche sin nochero (22 a 5)']);
+  });
+  act.forEach(function(p){
+    ds.forEach(function(f){
+      var x=filaDe(p.doc,f), y=filaDe(p.doc,masDias(f,1));
+      if(!x||!y||x.nov!=='TUR'||y.nov!=='TUR') return;
+      var d=y.ini+1440-(x.fin<=x.ini? x.fin+1440 : x.fin);
+      if(d<600) corto2.push([f,p.nom+': sale a las '+hhmm(x.fin)+' y al otro día entra a las '+hhmm(y.ini)+' ('+hc(d)+' h de descanso)']);
+    });
+    ds.filter(function(f){ return dowL(f)===0; }).forEach(function(l){
+      var s=rangoDias(l,masDias(l,6)).map(function(f){ return filaDe(p.doc,f); });
+      if(s.every(function(x){ return x && x.nov==='TUR'; })) sinDes.push([l,p.nom+': sin día de descanso en la semana']);
+    });
+  });
+  return { huecos:huecos, ratos:ratos, corto:corto2, sinDes:sinDes };
+}
+function panelAlertas(ds){
+  var r=revisarMalla(ds), li=function(l){ return '<ul>'+l.map(function(x){ return '<li><button onclick="irFecha(\''+x[0]+'\')">'+fechaLarga(x[0])+'</button> '+esc(x[1])+'</li>'; }).join('')+'</ul>'; };
+  var b=function(l, uno, mas, cls, ab){ return l.length? '<details class="rev-g '+cls+'"'+(ab?' open':'')+'><summary>'+l.length+' '+(l.length===1?uno:mas)+'</summary>'+li(l)+'</details>' : ''; };
+  var h=b(r.huecos,'turno sin cubrir','turnos sin cubrir','bad',r.huecos.length<9)+b(r.sinDes,'semana sin descanso','semanas sin descanso','bad',true)
+    +b(r.ratos,'día con una o dos horas sin nadie en un skill','días con una o dos horas sin nadie en un skill','',false)
+    +b(r.corto,'cambio de turno con menos de 10 horas entre salida y entrada','cambios de turno con menos de 10 horas entre salida y entrada','',false);
+  return '<div class="panelo gl blur rev" style="margin-top:18px"><div class="ph"><span class="tt">Para revisar</span><span class="ss">'+nomPeriodo()+'</span></div><div class="pc pad">'
+    +(h||'<b style="color:var(--ok)">✔ Todo cubierto y todos con su descanso.</b>')+'</div></div>';
+}
+
+/* ── El Excel de cargue ──────────────────────────────────────────────
+   Se escribe aquí mismo, sin librerías: así sale igual al formato de
+   cargue, con sus colores y su fórmula, y funciona sin internet. */
+var COL_CARGUE=[['Fecha','A6A6A6',10],['Documento','A6A6A6',10],['Servicio','A6A6A6',10],['Novedad','A9D18E',10],['Horas_Laboradas','404040',9],
+  ['Turno_Ini','8FAADC',8],['Turno_Fin','8FAADC',8],['Dialogo_Ini','C55A11',8],['Dialogo_Fin','C55A11',8],['Des_1_Ini','92D050',8],['Des_1_Fin','92D050',8],
+  ['Des_2_Ini','7030A0',8],['Des_2_Fin','7030A0',8],['Des_3_Ini','7030A0',8],['Des_3_Fin','7030A0',8],['Lunch_Ini','F4B183',8],['Lunch_Fin','F4B183',8],
+  ['Training_1_Ini','BF9000',8],['Training_1_Fin','BF9000',8],['Training_2_Ini','BF9000',8],['Training_2_Fin','BF9000',8],['Lac_Ini','A5A5A5',11],['Lac_Fin','A5A5A5',11]];
+var PAUSA_COL={ 'Descanso 1':'Des_1','Descanso 2':'Des_2','Descanso 3':'Des_3','Almuerzo':'Lunch','Capacitación 1':'Training_1','Capacitación 2':'Training_2','Lactancia':'Lac' };
+function crc32(b){
+  if(!crc32.t){ crc32.t=[]; for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=c&1? 0xEDB88320^(c>>>1) : c>>>1; crc32.t[n]=c>>>0; } }
+  var r=-1; for(var i=0;i<b.length;i++) r=crc32.t[(r^b[i])&255]^(r>>>8); return (r^-1)>>>0;
+}
+function zipSinComprimir(arch){
+  var te=new TextEncoder(), par=[], dir=[], pos=0, n=0;
+  var num=function(v,k){ var o=[]; while(k--){ o.push(v&255); v=v>>>8; } return o; };
+  Object.keys(arch).forEach(function(nm){
+    var nb=te.encode(nm), d=te.encode(arch[nm]), cr=crc32(d);
+    var cab=[].concat(num(20,2),num(0x0800,2),num(0,2),num(0,2),num(0x21,2),num(cr,4),num(d.length,4),num(d.length,4),num(nb.length,2),num(0,2));
+    par.push(new Uint8Array([0x50,0x4B,3,4].concat(cab)), nb, d);
+    dir.push(new Uint8Array([0x50,0x4B,1,2,20,0].concat(cab,num(0,2),num(0,2),num(0,2),num(0,4),num(pos,4))), nb);
+    pos+=30+nb.length+d.length; n++;
+  });
+  var td=0; dir.forEach(function(x){ td+=x.length; });
+  return new Blob(par.concat(dir,[new Uint8Array([0x50,0x4B,5,6,0,0,0,0].concat(num(n,2),num(n,2),num(td,4),num(pos,4),num(0,2)))]),
+    { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function libroMalla(filas, conNombre){
+  var X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS='http://schemas.openxmlformats.org/', cols=(conNombre?[['Nombre','A6A6A6',10]]:[]).concat(COL_CARGUE), off=conNombre?1:0;
+  var L=function(i){ return String.fromCharCode(65+i); }, txt=[], ix={};
+  var ss=function(s){ s=String(s); if(ix[s]===undefined){ ix[s]=txt.length; txt.push(s); } return ix[s]; };
+  /* Estilos: 1 a N, los encabezados; luego fecha, general, 0.00 y h:mm */
+  var N=cols.length, E={ f:N+1, g:N+2, h:N+3, t:N+4 };
+  var al='<alignment horizontal="center" vertical="center"/>', ale='<alignment horizontal="center" vertical="center" wrapText="1"/>';
+  var est=X+'<styleSheet xmlns="'+NS+'spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="[$-F800]dddd\\,\\ mmmm\\ dd\\,\\ yyyy"/></numFmts>'
+    +'<fonts count="'+(N+1)+'"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/></font>'
+    +cols.map(function(c){ return '<font><b/><sz val="'+c[2]+'"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>'; }).join('')+'</fonts>'
+    +'<fills count="'+(N+3)+'"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/><bgColor indexed="64"/></patternFill></fill>'
+    +cols.map(function(c){ return '<fill><patternFill patternType="solid"><fgColor rgb="FF'+c[1]+'"/><bgColor indexed="64"/></patternFill></fill>'; }).join('')+'</fills>'
+    +'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FFC9C9C9"/></top><bottom style="thin"><color rgb="FFC9C9C9"/></bottom><diagonal/></border></borders>'
+    +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+(N+5)+'"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    +cols.map(function(c,i){ return '<xf numFmtId="0" fontId="'+(i+1)+'" fillId="'+(i+3)+'" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">'+ale+'</xf>'; }).join('')
+    +[164,0,2,20].map(function(f){ return '<xf numFmtId="'+f+'" fontId="0" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1">'+al+'</xf>'; }).join('')
+    +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var R=['<row r="1" ht="24" customHeight="1">'+cols.map(function(c,i){ return '<c r="'+L(i)+'1" s="'+(i+1)+'" t="s"><v>'+ss(c[0])+'</v></c>'; }).join('')+'</row>'];
+  filas.forEach(function(x,k){
+    var r=k+2, o='', c=function(i,s,v){ o+='<c r="'+L(i)+r+'" s="'+s+'"><v>'+v+'</v></c>'; }, cs=function(i,v){ o+='<c r="'+L(i)+r+'" s="'+E.g+'" t="s"><v>'+ss(v)+'</v></c>'; };
+    if(conNombre) cs(0,x.nom);
+    c(off,E.f,nd(x.f)+25569);
+    if(/^\d{1,15}$/.test(x.doc)) c(off+1,E.g,+x.doc); else cs(off+1,x.doc);
+    cs(off+2,x.sk); cs(off+3,x.nov);
+    var f=L(off+5)+r, g=L(off+6)+r, p=L(off+15)+r, q=L(off+16)+r, dif='('+g+'-'+f+')-('+q+'-'+p+')';
+    if(conNombre) c(off+4,E.h,x.hrs);
+    else o+='<c r="'+L(off+4)+r+'" s="'+E.h+'"><f>IF(('+dif+')&gt;=0,'+dif+',(('+g+'+"24:00:00")-'+f+')-('+q+'-'+p+'))*24</f><v>'+x.hrs+'</v></c>';
+    var h={ Turno_Ini:x.ini, Turno_Fin:x.fin };
+    (x.ps||[]).forEach(function(z){ var n=PAUSA_COL[z[2]]; if(n){ h[n+'_Ini']=z[0]; h[n+'_Fin']=z[1]; } });
+    for(var i=5;i<23;i++) c(off+i,E.t,((h[COL_CARGUE[i][0]]||0)%1440)/1440);
+    R.push('<row r="'+r+'">'+o+'</row>');
+  });
+  var hoja=conNombre? 'Malla envío' : 'Hoja1', an=conNombre? [46] : [];
+  an=an.concat([42.7,27,23.6]);
+  var sh=X+'<worksheet xmlns="'+NS+'spreadsheetml/2006/main"><dimension ref="A1:'+L(N-1)+(filas.length+1)+'"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultColWidth="11.43" defaultRowHeight="15"/><cols>'
+    +an.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols><sheetData>'+R.join('')+'</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>';
+  var ct='application/vnd.openxmlformats-officedocument.spreadsheetml.', rel=NS+'officeDocument/2006/relationships';
+  return zipSinComprimir({
+    '[Content_Types].xml':X+'<Types xmlns="'+NS+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'
+      +'<Override PartName="/xl/workbook.xml" ContentType="'+ct+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+ct+'worksheet+xml"/>'
+      +'<Override PartName="/xl/styles.xml" ContentType="'+ct+'styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="'+ct+'sharedStrings+xml"/></Types>',
+    '_rels/.rels':X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':X+'<workbook xmlns="'+NS+'spreadsheetml/2006/main" xmlns:r="'+rel+'"><sheets><sheet name="'+hoja+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':X+'<Relationships xmlns="'+NS+'package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/>'
+      +'<Relationship Id="rId2" Type="'+rel+'/styles" Target="styles.xml"/><Relationship Id="rId3" Type="'+rel+'/sharedStrings" Target="sharedStrings.xml"/></Relationships>',
+    'xl/worksheets/sheet1.xml':sh, 'xl/styles.xml':est,
+    'xl/sharedStrings.xml':X+'<sst xmlns="'+NS+'spreadsheetml/2006/main" uniqueCount="'+txt.length+'">'+txt.map(function(s){ return '<si><t xml:space="preserve">'+esc(s)+'</t></si>'; }).join('')+'</sst>'
+  });
+}
+function descargarMalla(conNombre){
+  if(!EXP.a||!EXP.b||EXP.b<EXP.a){ aviso('Revisa las fechas de la descarga.', true); return; }
+  var ds=rangoDias(EXP.a,EXP.b), ps=personasVista(ds,true), filas=[];
+  ps.forEach(function(p){ ds.forEach(function(f){ if(p.d[f]) filas.push(p.d[f]); }); });
+  if(!filas.length){ aviso('En esas fechas no hay turnos programados.', true); return; }
+  var u=URL.createObjectURL(libroMalla(filas,conNombre)), a=document.createElement('a');
+  a.href=u; a.download=(conNombre?'Malla_con_nombres_':'Formato_Cargue_Turnos_')+EXP.a+'_a_'+EXP.b+'.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },6000);
+  var ft=filtrosTur();
+  if(!ft.sk && !ft.q){ marcarEnviada(EXP.b); pintarTurVista(); }
+  aviso('✔ '+filas.length+' filas · '+ps.length+' personas'+(ft.sk||ft.q? ' (solo lo filtrado)':''));
 }
 
 function vistaMapa(){
   var ft=filtrosTur(), cob=cobertura(DIA_TUR, ft, MODO_COB);
   if(!cob.skills.length)
-    return '<div class="panelo gl blur"><div class="vacio"><div class="ic">◌</div>'
-      +'<b>Ningún agente en turno con estos filtros.</b></div></div>';
+    return '<div class="nota" id="cob-dia">El '+fechaLarga(DIA_TUR)+' no hay nadie en turno con estos filtros.</div>';
 
   var max=Math.max.apply(null, cob.skills.map(function(s){
     return Math.max.apply(null, cob.grid[s]); }));
   var pico=Math.max.apply(null, cob.total), hp=cob.total.indexOf(pico);
-  var dia=MALLA.filter(function(f){ return f.f===DIA_TUR && pasaTur(f,ft); });
+  var dia=delDia(DIA_TUR).filter(function(f){ return pasaTur(f,ft); });
   var enTurno=dia.filter(function(f){ return f.nov==='TUR'; }).length;
   var horas=dia.filter(function(f){ return f.nov==='TUR'; })
     .reduce(function(a,f){ return a+(+f.hrs||0); },0);
   var no={};
   dia.forEach(function(f){ if(f.nov!=='TUR') no[f.nov]=(no[f.nov]||0)+1; });
 
-  var h='<div class="rejilla rev" style="margin-bottom:18px">'
+  var h='<div class="rejilla rev" id="cob-dia" style="margin-bottom:18px">'
     +tarjeta('Agentes en turno', enTurno, 'ok', fechaLarga(DIA_TUR))
     +tarjeta('Horas programadas', horas.toFixed(1).replace('.',','), 'neutro', 'suma de la malla')
     +tarjeta('Pico de cobertura', pico, 'neutro', 'a las '+String(hp).padStart(2,'0')+':00')
@@ -7465,13 +8203,8 @@ function vistaMapa(){
   h+='</div>';
 
   h+='<div class="panelo gl blur rev"><div class="ph">'
-    +'<span class="tt">Cobertura hora a hora</span>'
-    +'<span class="ss">'+fechaLarga(DIA_TUR)+'</span><span class="der">'
-    +'<button class="bt'+(MODO_COB==='turno'?' cian':'')+'" onclick="setModoCob(\'turno\')">'
-      +'En turno</button>'
-    +'<button class="bt'+(MODO_COB==='conectado'?' cian':'')+'" '
-      +'onclick="setModoCob(\'conectado\')">Descontando pausas</button>'
-    +'</span></div><div class="pc"><table class="mapa"><thead><tr><th class="sk">Skill</th>';
+    +'<span class="tt">Ese día, por skill</span>'
+    +'<span class="ss">'+fechaLarga(DIA_TUR)+'</span><span class="der">'+botonesCob()+'</span></div><div class="pc"><table class="mapa"><thead><tr><th class="sk">Skill</th>';
   for(var i=0;i<24;i++) h+='<th>'+String(i).padStart(2,'0')+'</th>';
   h+='</tr></thead><tbody>';
   cob.skills.forEach(function(s){
@@ -7523,16 +8256,17 @@ function tarjetaLado(f){
 function jornada(f){
   var ini=f.ini, fin=f.fin<=f.ini? f.fin+1440 : f.fin;
   var p=function(m){ return (m/1440*100); };
-  var h='<div class="jor">';
+  var h='<div class="j24">';
   for(var k=3;k<24;k+=3) h+='<div class="hr" style="left:'+p(k*60)+'%"></div>';
   h+='<div class="t" style="left:'+p(ini)+'%;width:'+p(fin-ini)+'%"></div>';
   (f.ps||[]).forEach(function(x){
+    if(f.fin<=f.ini && x[0]<f.ini) return;      // esa pausa ya es del día siguiente
     h+='<div class="p" style="left:'+p(x[0])+'%;width:'+p(x[1]-x[0])+'%" title="'
       +esc(x[2])+' '+hhmm(x[0])+'-'+hhmm(x[1])+'"></div>';
   });
   return h+'</div>'
-    +'<div class="esc"><span>00</span><span>06</span><span>12</span><span>18</span>'
-    +'<span style="flex:0">24</span></div>';
+    +'<div class="e24"><span>00</span><span>06</span><span>12</span><span>18</span>'
+    +'<span>24</span></div>';
 }
 
 function vistaLista(){
@@ -7569,8 +8303,8 @@ function vistaLista(){
 }
 
 function vistaSemana(){
-  var ft=filtrosTur(), fs=fechasMalla();
-  var sks=[...new Set(MALLA.filter(function(f){ return f.nov==='TUR' && pasaTur(f,ft); })
+  var ft=filtrosTur(), fs=diasVista().filter(function(f){ return delDia(f).length; });
+  var sks=[...new Set([].concat.apply([],fs.map(delDia)).filter(function(f){ return f.nov==='TUR' && pasaTur(f,ft); })
     .map(function(f){ return f.sk; }))].sort(function(a,b){
       return (SKILL[a]||a).localeCompare(SKILL[b]||b); });
   if(!sks.length)
@@ -7579,7 +8313,7 @@ function vistaSemana(){
   var max=0, cel={};
   sks.forEach(function(s){
     cel[s]=fs.map(function(f){
-      var n=MALLA.filter(function(x){ return x.f===f && x.sk===s && x.nov==='TUR'
+      var n=delDia(f).filter(function(x){ return x.sk===s && x.nov==='TUR'
         && pasaTur(x,ft); }).length;
       if(n>max) max=n; return n; });
   });
@@ -7589,7 +8323,7 @@ function vistaSemana(){
     +'<div class="pc"><table class="mapa"><thead><tr><th class="sk">Skill</th>';
   fs.forEach(function(f){
     var d=new Date(f+'T00:00:00');
-    h+='<th style="min-width:84px">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'</th>';
+    h+='<th style="min-width:'+(PT.modo==='mes'?34:84)+'px">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'</th>';
   });
   h+='<th style="min-width:70px">Total</th></tr></thead><tbody>';
   sks.forEach(function(s){
@@ -7622,6 +8356,23 @@ function verDiaSkill(f, sk){
   abrirLado(SKILL[sk]||sk, fechaLarga(f)+' · '+ags.length+' en turno',
     ags.length? ags.map(tarjetaLado).join('') : '<div class="vacio">Nadie ese día.</div>');
 }
+
+/* La malla llega hasta varios meses adelante: el agente la ve por semanas */
+var SEM_AG='';
+function miSemana(filas){
+  var a=lunesDe(filas[0].f), b=lunesDe(filas[filas.length-1].f), h=lunesDe(hoyISO());
+  if(!SEM_AG) SEM_AG=h;
+  SEM_AG=SEM_AG<a? a : SEM_AG>b? b : SEM_AG;
+  var z=masDias(SEM_AG,6), s=filas.filter(function(x){ return x.f>=SEM_AG && x.f<=z; });
+  var ult=filas[filas.length-1].f;
+  return '<div class="nota" style="margin-bottom:14px">Tus turnos están hasta el <b>'+fechaLarga(ult)+'</b>. Los de la semana siguiente los ves cuando tu supervisor los envíe. '
+    +'Si algo cambia, te avisa.</div><div class="filtros per"><button class="bt" aria-label="Semana anterior" onclick="moverSemana(-7)"'+(SEM_AG<=a?' disabled':'')+'>‹</button>'
+    +'<b class="per-n">'+fCorta(SEM_AG)+' al '+fCorta(z)+' de '+z.slice(0,4)+'</b>'
+    +'<button class="bt" aria-label="Semana siguiente" onclick="moverSemana(7)"'+(SEM_AG>=b?' disabled':'')+'>›</button>'
+    +(SEM_AG!==h && h>=a && h<=b? '<button class="bt" onclick="moverSemana(0)">Esta semana</button>':'')+'</div>'
+    +(s.length? semanaDe(s) : '<div class="nota">No hay turnos programados esa semana.</div>');
+}
+function moverSemana(d){ SEM_AG=d? masDias(SEM_AG,d) : lunesDe(hoyISO()); pintarTurnos(); }
 
 /* La semana de una sola persona: lo que ve el agente */
 function semanaDe(filas){
@@ -8106,7 +8857,7 @@ function aplicarPendientes(){
    ══════════════════════════════════════════════════════════════════════ */
 function pintarPaquete(){
   var c=document.getElementById('c-paquete');
-  if(!hayDatos()){
+  if(!hayDatos() && !MALLA.length){
     c.innerHTML=zonaCarga();
     activarSoltar(document.getElementById('suelta'));
     return;
@@ -8137,9 +8888,11 @@ function pintarPaquete(){
       +'</div>'
       +'<div style="display:flex;flex-direction:column;gap:11px;margin-top:6px">'
       +opcion('inc-malla', 'Incluir la malla de turnos',
-         mallaMia.length? 'Cada agente verá solo su propia jornada de la semana ('
-           +mallaMia.length+' registros de los tuyos; los de los demás supervisores no se '
-           +'incluyen).' : 'No hay malla cargada.', !!mallaMia.length, !mallaMia.length)
+         mallaMia.length? 'Cada agente verá solo sus propios turnos, semana por semana ('
+           +'los de los demás supervisores no se incluyen).' : 'No hay malla cargada.', !!mallaMia.length, !mallaMia.length)
+      +(mallaMia.length? '<div class="campo" style="max-width:420px;margin:0 0 4px 44px"><label for="malla-hasta">Los agentes ven sus turnos hasta el</label>'
+        +'<input id="malla-hasta" type="date" value="'+finEnvio()+'" min="'+limites()[0]+'" max="'+limites()[1]+'">'
+        +'<p class="ed-n" style="margin:7px 0 0">Viene puesta la semana que estás enviando. Lo que sigue es tentativo y no viaja en el archivo.</p></div>' : '')
       +opcion('inc-aud', 'Incluir los lado a lado',
          'Las observaciones de cada acompañamiento, tal como las escribiste.', true, false)
       +opcion('inc-pend', 'Incluir los pendientes por tipificar',
@@ -8197,6 +8950,8 @@ function generarPortal(){
   }
   var marca=document.getElementById('inc-malla');
   var conMalla=marca && marca.checked;
+  var hasta=(document.getElementById('malla-hasta')||{}).value||'';
+  if(conMalla && !hasta){ aviso('Escribe hasta qué fecha ven sus turnos los agentes.', true); return; }
   var conAud=document.getElementById('inc-aud').checked;
   var conPend=document.getElementById('inc-pend').checked;
   PERIODO=(document.getElementById('periodo').value||'').trim() || periodoSugerido();
@@ -8208,14 +8963,15 @@ function generarPortal(){
 
   var datos={
     v:1,
+    agentes:AGENTES.map(function(a){ return { ced:a.ced, nombre:a.nombre, canal:a.canal }; }),
     periodo:PERIODO,
     generado:new Date().toISOString().slice(0,10),
     archivo:ARCH_RES,
-    archivoMalla:conMalla? ARCH_MAL : '',
+    archivoMalla:conMalla? nomMalla() : '',
     ind : IND.filter(function(x){ return docs.indexOf(x.ced)>=0 || mio(x.nombre); }),
     pend: conPend? PEND.filter(function(x){ return mio(x.agente); }) : [],
     aud : conAud ? AUD.filter(function(x){ return mio(x.agente); })  : [],
-    malla: conMalla? MALLA.filter(function(m){ return docs.indexOf(m.doc)>=0; }) : [],
+    malla: conMalla? MALLA.filter(function(m){ return docs.indexOf(m.doc)>=0 && m.f<=hasta; }) : [],
     /* Lo que el asistente ya sabe: guiones, rutas de tipificación, lo que
        se le haya enseñado. Va completo, que para eso es. */
     kb  : KB
@@ -8245,6 +9001,11 @@ function generarPortal(){
     salida=salida.replace(/<script id="semilla"[\s\S]*?<\/script>/, '');
     if(salida.indexOf('<'+'script id="semilla" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
   }
+  /* La malla base trae a todo el equipo y sus novedades: tampoco viaja */
+  if(document.getElementById('semilla-turnos')){
+    salida=salida.replace(/<script id="semilla-turnos"[\s\S]*?<\/script>/, '');
+    if(salida.indexOf('<'+'script id="semilla-turnos" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
+  }
   /* La biblioteca viaja con los agentes, salvo que le quiten la marca */
   var ib=document.getElementById('inc-bib');
   if(BIB && ib && !ib.checked){
@@ -8266,6 +9027,7 @@ function generarPortal(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
     pulso();
+    if(conMalla) marcarEnviada(hasta);
     aviso('✔ '+nombre+' · '+Math.round(salida.length/1024)+' KB — ese es el archivo que reparte');
   }catch(e){
     aviso('No se pudo descargar: '+e.message, true);
@@ -8887,6 +9649,13 @@ function fechaPedida(q){
   var n=norm(q), hoy=new Date();
   var iso=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
     +'-'+String(d.getDate()).padStart(2,'0'); };
+  /* «el 15 de enero», «15/01»: el año es el que caiga más cerca */
+  var e=n.match(/\b(\d{1,2}) DE (ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\b/)||n.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  if(e){
+    var ms=/\d/.test(e[2])? +e[2]-1 : MESES.indexOf(e[2].toLowerCase()), da=+e[1];
+    if(ms>=0 && ms<12 && da>=1 && da<=31) return iso([-1,0,1].map(function(k){ return new Date(hoy.getFullYear()+k,ms,da); })
+      .sort(function(a,b){ return Math.abs(a-hoy)-Math.abs(b-hoy); })[0]);
+  }
   if(/\bHOY\b/.test(n)) return iso(hoy);
   if(/PASADO MANANA/.test(n)){ var p=new Date(hoy); p.setDate(p.getDate()+2); return iso(p); }
   if(/\bMANANA\b/.test(n)){ var m=new Date(hoy); m.setDate(m.getDate()+1); return iso(m); }
@@ -8916,28 +9685,100 @@ function unDia(f){
   return h;
 }
 
+/* ── Lo que se pregunta de toda la malla ── */
+function horaPedida(n){
+  var m=n.match(/\bA LAS? (\d{1,2})(?::(\d\d))?/)||n.match(/\b(\d{1,2})(?::(\d\d))?\s*(?:AM|PM|A\.? ?M|P\.? ?M)\b/);
+  if(!m) return /\b(AHORA|EN ESTE MOMENTO|AHORITA)\b/.test(n)? new Date().getHours() : -1;
+  var h=+m[1]; if(h>24) return -1;
+  var pm=/\bP\.? ?M\b|TARDE|NOCHE/.test(n), am=/\bA\.? ?M\b|MADRUGADA|DE LA MANANA/.test(n);
+  if(pm && h<12) h+=12; else if(!am && h>=1 && h<=5) h+=12;
+  return h%24;
+}
+function listaNom(l, f){ return '<ul>'+l.map(function(x){ return '<li>'+esc(corto(x.nom))+(f? ' — '+f(x) : '')+'</li>'; }).join('')+'</ul>'; }
+function turnosEquipo(q){
+  var n=norm(q), ir=lk('Ver las mallas',"BOT.ir('turnos')"), gen=lk('Ir a Generar malla',"BOT.ir('turnos');irTur('gen')");
+  /* Cómo se hace cada cosa */
+  if(/MALLA|TURNO|EQUIPO|PERSONA|AGENTE|VACACION|NOVEDAD|DESCANSO|CARGUE/.test(n) && /\bCOMO\b|DONDE|PUEDO|QUIERO/.test(n)){
+    if(/AGREG|ENTRA ALGUIEN|NUEV|INCLUI|METER/.test(n) && /PERSONA|AGENTE|ALGUIEN|EQUIPO|GENTE/.test(n)) return 'Para agregar a alguien:<ol><li>En <b>Mallas</b>, abre <b>Generar malla</b>.</li>'
+      +'<li>Toca <b>＋ Agregar persona</b> y escribe nombre, cédula y skill.</li><li>Pon desde cuándo entra. El turno viene sugerido, el que menos gente tiene; lo puedes cambiar.</li></ol>'+gen;
+    if(/QUIT|SACAR|SACO|SALE|RETIR|ELIMIN|BORR/.test(n)) return 'Para quitar a alguien:<ol><li>En <b>Generar malla</b>, baja a <b>Personas del equipo</b>.</li><li>Toca <b>Quitar</b> y pon el primer día que ya no viene.</li></ol>Lo que ya trabajó se conserva, y se puede volver a incluir.<br>'+gen;
+    if(/DESCARG|EXCEL|CARGUE|CARGAR|FORMATO|ENVI|EXPORT/.test(n)) return 'Para sacar el Excel de cargue:<ol><li>En <b>Generar malla</b>, revisa las fechas <b>Del</b> y <b>al</b>.</li><li>Toca <b>⬇ Formato de cargue</b>. Si es para el analista, usa <b>⬇ Con nombres</b>.</li></ol>'+gen;
+    if(/VACACION/.test(n)) return 'Para poner vacaciones:<ol><li>En <b>Generar malla</b>, baja a <b>Personas del equipo</b> y toca <b>Vacaciones</b>.</li><li>Pon desde y hasta, y <b>Guardar</b>. Quedan como VAC todos esos días.</li></ol>'+gen;
+    if(/CAMBI|MODIFIC|EDIT|MOVER|GENER|HACER|HAGO|DESCANSO/.test(n)) return 'Para cambiar un turno o un descanso:<ol><li>En <b>Generar malla</b>, toca la casilla de la persona y el día.</li><li>Escoge turno (TUR), descanso (DES) o vacaciones (VAC), y la hora.</li><li>Si son varios días, pon desde y hasta. Luego <b>Guardar</b>.</li></ol>Si te equivocas, <b>↶ Deshacer</b>.<br>'+gen;
+  }
+  if(!MALLA.length) return '';
+  var f=fechaPedida(q), hoy=hoyISO(), l=limites();
+  if(/VACACION/.test(n)){
+    var d0=f||hoy, v=[];
+    [...new Set(MALLA.map(function(x){ return x.doc; }))].forEach(function(doc){ tramosNov(doc,'VAC',d0).forEach(function(t){
+      if(!f || t[0]<=f) v.push({ nom:MALLA.filter(function(x){ return x.doc===doc; })[0].nom, t:t }); }); });
+    return v.length? 'Vacaciones'+(f? ' el '+esc(fechaLarga(f)) : ' de hoy en adelante')+':'+listaNom(v.sort(function(a,b){ return a.t[1]<b.t[1]?-1:1; }),function(x){
+      return 'hasta el <b>'+esc(fechaLarga(x.t[1]))+'</b>; vuelve el '+esc(fechaLarga(masDias(x.t[1],1))); })+ir : 'No hay vacaciones programadas'+(f? ' ese día':'')+'.<br>'+ir;
+  }
+  if(/HUECO|SIN CUBRIR|DESCUBIERT|ALERTA|QUE FALTA|SIN NADIE/.test(n)){
+    if(!PLAN||!PLAN.per.length) return '';
+    var ini=lunesDe(f||(hoy<l[0]?l[0]:hoy>l[1]?l[1]:hoy)), r=revisarMalla(rangoDias(ini, masDias(ini,/\bMES\b/.test(n)?29:6)));
+    r.huecos=r.huecos.concat(r.ratos);
+    return r.huecos.length? 'Huecos '+(/\bMES\b/.test(n)?'de los 30 días desde el ':'de la semana del ')+esc(fechaLarga(ini))+':<ul>'+r.huecos.slice(0,12).map(function(x){ return '<li>'+esc(fechaLarga(x[0]))+': '+esc(x[1])+'</li>'; }).join('')+'</ul>'+gen
+      : 'La semana del '+esc(fechaLarga(ini))+' está cubierta.<br>'+ir;
+  }
+  var h=horaPedida(n); f=f||hoy;
+  if(f<l[0]||f>l[1]) return 'La malla va del <b>'+esc(fechaLarga(l[0]))+'</b> al <b>'+esc(fechaLarga(l[1]))+' de '+l[1].slice(0,4)+'</b>, y ese día no está.<br>'+ir;
+  var sk=/\bCHAT\b/.test(n)?'CHAT':/RRSS|REDES/.test(n)?'RRSS':/VIDEO/.test(n)?'VIDEOLLAMADA':'';
+  var dia=delDia(f).filter(function(x){ return !sk||x.sk===sk; }), nsk=sk? ' en '+esc(SKILL[sk]) : '', cu=esc(fechaLarga(f));
+  if(/DESCANS|LIBRE|NO VIENE/.test(n)){
+    var des=dia.filter(function(x){ return x.nov!=='TUR'; });
+    return des.length? 'El '+cu+' no vienen'+nsk+':'+listaNom(des,function(x){ return esc((NOVEDAD[x.nov]||[x.nov])[0].toLowerCase()); })+ir : 'El '+cu+' vienen todos'+nsk+'.<br>'+ir;
+  }
+  if(h>=0){
+    var en=agentesEn(f,sk,h,{sk:'',sup:'',q:''},'turno');
+    return 'El '+cu+' de '+hhmm(h*60)+' a '+(h===23?'24:00':hhmm(h*60+60))+(en.length? ' hay <b>'+en.length+'</b>'+nsk+':'+listaNom(en,function(x){ return '<span class="mn">'+hhmm(x.ini)+' a '+hhmm(x.fin)+'</span>'; }) : ' no hay nadie'+nsk+'.<br>')+ir;
+  }
+  if(/NOCHERO|DE NOCHE|EN LA NOCHE|MADRUGADA/.test(n)) dia=dia.filter(function(x){ return x.nov!=='TUR'||x.fin<x.ini; });
+  var tur=dia.filter(function(x){ return x.nov==='TUR'; }).sort(function(a,b){ return a.ini-b.ini||a.nom.localeCompare(b.nom); });
+  return 'El '+cu+(tur.length? (tur.length===1?' viene ':' vienen ')+'<b>'+tur.length+'</b>'+nsk+':'+listaNom(tur,function(x){ return '<span class="mn">'+hhmm(x.ini)+' a '+hhmm(x.fin)+'</span>'; }) : ' no viene nadie'+nsk+'.<br>')+ir;
+}
+/* ¿La pregunta es por la malla de todos, y no por la de una persona? */
+function esDeMalla(n){
+  if(/CLIENTE|TARJETA|CUENTA|CREDITO|CLAVE|BRE-?B|TOKEN|USUARIO/.test(n)) return false;
+  return /\bMALLA|COBERTURA|HUECO|NOCHERO|FORMATO DE CARGUE/.test(n)
+    || /QUIEN|CUANT[OA]S?\b/.test(n) && /TURNO|DESCANS|VACACION|LIBRE|MADRUGADA|TRABAJ|VIENE|ENTRA|\bSALEN?\b|A LAS? \d|AHORA|\d ?[AP]\.? ?M\b/.test(n)
+    || /\bCOMO\b|DONDE/.test(n) && /(AGREG|QUIT|SAC|CAMBI|PON|PROGRAM|NUEV)/.test(n) && /PERSONA|AGENTE|ALGUIEN|TURNO|VACACION|DESCANSO/.test(n)
+    || /VACACION/.test(n) && /EQUIPO|TODOS|HAY\b/.test(n);
+}
+
 function turnos(q, ag){
   if(!MALLA.length) return 'No tengo la malla de turnos cargada en este archivo.'
-    +(MANDO? ' Se sube con <b>⬆ Cargar malla</b>.':'');
-  if(!ag) return sinPersona();
+    +(MANDO? ' Se arma en <b>Mallas → Generar malla</b>.':'');
+  if(!ag) return (MANDO && turnosEquipo(q)) || sinPersona();
   var m=datosDe(ag).malla;
   if(!m.length) return 'La malla cargada no trae días de '+esc(corto(ag.nombre))
     +'. Puede ser de otra semana o de otro equipo.';
   var f=fechaPedida(q);
   if(f){
     var d=m.filter(function(x){ return x.f===f; })[0];
+    if(!d && m[0].f<=f && m[m.length-1].f>=f) return 'Ese día no hay nada programado para '+esc(corto(ag.nombre))+'.';
     if(!d) return 'La malla que tengo cubre del <b>'+esc(fechaLarga(m[0].f))+'</b> al <b>'
       +esc(fechaLarga(m[m.length-1].f))+'</b>, y ese día no está adentro.';
     return unDia(d)+lk('Ver la semana',"BOT.ir('turnos')");
   }
+  var hoy=hoyISO(), sig=m.filter(function(x){ return x.f>=hoy; });
+  if(/VACACION|VUELVE/.test(norm(q))){
+    var va=tramosNov(ced(ag.ced),'VAC',hoy);
+    return va.length? 'Vacaciones de '+esc(corto(ag.nombre))+':<ul>'+va.map(function(x){ return '<li>del '+esc(fechaLarga(x[0]))+' al <b>'+esc(fechaLarga(x[1]))+'</b>; vuelve el '+esc(fechaLarga(masDias(x[1],1)))+'</li>'; }).join('')+'</ul>'
+      : 'En la malla no hay vacaciones programadas para '+esc(corto(ag.nombre))+'.';
+  }
   if(/DESCANS|LIBRE/.test(norm(q))){
-    var des=m.filter(function(x){ return x.nov!=='TUR'; });
-    if(!des.length) return 'En la malla cargada no tienes días de descanso: todos son de turno.';
-    return 'Tus días que no son de turno:<ul>'+des.map(function(x){
+    var des=(sig.length?sig:m).filter(function(x){ return x.nov!=='TUR'; }).slice(0,5);
+    if(!des.length) return 'En la malla no hay días de descanso: todos son de turno.';
+    return (MANDO? 'Los próximos días que '+esc(corto(ag.nombre))+' no viene' : 'Tus próximos días que no son de turno')+':<ul>'+des.map(function(x){
       return '<li>'+esc(fechaLarga(x.f))+' — <span class="wn">'
         +esc(NOVEDAD[x.nov]?NOVEDAD[x.nov][0]:x.nov)+'</span></li>'; }).join('')+'</ul>';
   }
-  var h='Tu semana'+(MANDO? ' ('+esc(corto(ag.nombre))+')':'')+':<ul>';
+  /* La malla trae meses: se responde con la semana en la que estamos */
+  var lu=lunesDe(sig.length? (sig[0].f>hoy? sig[0].f : hoy) : m[m.length-1].f), dm=masDias(lu,6);
+  m=m.filter(function(x){ return x.f>=lu && x.f<=dm; });
+  var h=(MANDO? 'La semana de '+esc(corto(ag.nombre)) : 'Tu semana')+':<ul>';
   m.forEach(function(x){
     h+='<li>'+(x.nov==='TUR'
       ? esc(fechaLarga(x.f))+' — <span class="mn">'+hhmm(x.ini)+' a '+hhmm(x.fin)+'</span>'
@@ -9065,6 +9906,7 @@ function ayuda(){
     +'<li><i>¿tengo pendientes?</i> — lo que falta por tipificar</li>'
     +'<li><i>¿qué me dijeron en el lado a lado?</i></li>'
     +'<li><i>¿a qué hora entro mañana?</i> · <i>¿cuándo descanso?</i></li>';
+  if(MANDO && MALLA.length) h+='<li><i>¿quién descansa mañana?</i> · <i>¿cuántos hay a las 3 pm?</i> · <i>¿quién está de vacaciones?</i> · <i>¿hay huecos esta semana?</i></li>';
   if(MANDO) h+='<li><i>¿cómo va el equipo?</i> · <i>¿quién está en rojo en TMO?</i> · '
     +'<i>¿cómo va Galvis?</i></li>';
   if(BIB) h+='<li><i>¿cómo bloqueo una tarjeta?</i> · <i>¿qué le respondo a una queja?</i> — lo que está en la biblioteca</li>';
@@ -9090,6 +9932,10 @@ function responder(q){
      || /QUIEN ERES/.test(n))
     return ayuda();
 
+  /* La malla de todos es cosa de la supervisión */
+  var tq=MANDO && !ag && esDeMalla(n)? turnosEquipo(q) : '';
+  if(tq) return tq;
+
   /* Lo que es claramente un proceso del banco va antes que los indicadores:
      «pendiente de activación» no es un pendiente, y «¿cómo entro a ASCARD?» no es un turno */
   var k=kbBuscar(q, yo), bb='';
@@ -9101,7 +9947,7 @@ function responder(q){
   if(/LADO A LADO|ACOMPANAMIENT|AUDITORI|ME CALIFIC|CALIFICARON|OBSERVACION/.test(n))
     return ladoALado(yo);
 
-  if(/TURNO|HORARIO|DESCANS|ALMUERZ|PAUSA|ENTRO|SALGO|MI SEMANA|MANANA|HOY\b|LIBRE/.test(n))
+  if(/TURNO|HORARIO|DESCANS|ALMUERZ|PAUSA|ENTRO|SALGO|MI SEMANA|MANANA|HOY\b|LIBRE|VACACION/.test(n) || (ag && /ENTRA|\bSALE|\bVIENE|VUELVE|TRABAJA|SEMANA/.test(n)))
     return turnos(q, yo);
 
   if(MANDO && /EQUIPO|TODOS|NOMINA|ROJO|PEOR|RANKING|CUMPLIMIENTO GENERAL/.test(n) && !ag)
@@ -9353,6 +10199,7 @@ var PAQUETE=(function(){
 })();
 
 if(PAQUETE){
+  if((PAQUETE.agentes||[]).length){ AGENTES.length=0; PAQUETE.agentes.forEach(function(a){ AGENTES.push(a); }); }
   IND  = PAQUETE.ind   || [];
   PEND = PAQUETE.pend  || [];
   AUD  = PAQUETE.aud   || [];

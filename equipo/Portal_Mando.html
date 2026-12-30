@@ -723,7 +723,7 @@ body.sobrio #bot-log .bmg{animation:none}
 }
 
 /* ══ MALLAS ═══════════════════════════════════════════════════════════ */
-.per{gap:7px} .per-n{min-width:210px;text-align:center;font-size:14px;color:var(--ink)}
+.per{gap:7px} #tur-per{display:contents} .per-n{min-width:210px;text-align:center;font-size:14px;color:var(--ink)}
 .per-m{display:inline-flex;gap:4px;margin-left:8px} .per-f{font-size:12px;color:var(--ink-3);margin-left:8px}
 .filtros input[type=date]{min-width:0}
 .mapa.calor td.c{min-width:29px;height:30px;font-size:12px;font-weight:600}
@@ -737,6 +737,7 @@ body.sobrio #bot-log .bmg{animation:none}
 table.malla{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
 table.malla th{padding:6px 2px;font-size:10.5px;font-weight:600;color:var(--ink-3);background:var(--gl-2);border-bottom:1px solid var(--edge);text-align:center}
 table.malla th b{display:block;font-size:13px;color:var(--ink)} table.malla th.fds{background:var(--deep2)}
+table.malla th{vertical-align:bottom} table.malla th em{display:block;font-style:normal;font-weight:700;color:var(--ink)}
 table.malla th.fes b{color:var(--bad)}
 table.malla td{padding:2px;border-bottom:1px solid var(--edge);text-align:center}
 table.malla .nm{position:sticky;left:0;z-index:2;background:var(--abyss);text-align:left;padding:4px 10px 4px 14px;width:270px;min-width:270px;max-width:270px;
@@ -7589,7 +7590,7 @@ function pintarAuditorias(d){
 
 /* ══ MALLAS ══════════════════════════════════════════════════════════ */
 var TUR_FIRMA='';
-var PT={ modo:'semana', ini:'' };           // el periodo que se está mirando
+var PT={ modo:'semana', ini:'', fin:'' };   // el periodo que se está mirando: semana, mes o rango (Del … al …)
 var EXP={ a:'', b:'', k:'' };               // el rango que se va a descargar
 var VISTAS_TUR=[['mapa','Mapa de calor'],['malla','Malla del equipo'],['lista','Agentes del día'],
   ['semana','Resumen por skill'],['gen','Generar malla']];
@@ -7620,16 +7621,45 @@ function soloMiEquipo(){
 function limites(){ var fs=fechasMalla(), h=hoyISO(); return fs.length? [fs[0],fs[fs.length-1]] : [h,h]; }
 function diasVista(){
   if(PT.modo==='semana') return rangoDias(PT.ini, masDias(PT.ini,6));
+  if(PT.modo==='rango') return rangoDias(PT.ini, PT.fin);
   var y=+PT.ini.slice(0,4), m=+PT.ini.slice(5,7);
   return rangoDias(PT.ini, deNd(Date.UTC(y,m,0)/864e5));
 }
 function ponerPeriodo(f){
   var l=limites(); f=f<l[0]? l[0] : f>l[1]? l[1] : f;
+  if(PT.modo==='rango'){
+    if(f>=PT.ini && f<=PT.fin){ DIA_TUR=f; return; }
+    PT.modo='semana';                                        // salió del rango: vuelve a verse por semanas
+  }
   DIA_TUR=f; PT.ini=PT.modo==='semana'? lunesDe(f) : f.slice(0,8)+'01';
 }
-function irFecha(f){ if(/^\d{4}-\d\d-\d\d$/.test(f)){ ponerPeriodo(f); pintarTurnos(); } }
+function irFecha(f){ if(/^20\d\d-\d\d-\d\d$/.test(f)){ ponerPeriodo(f); pintarTurnos(); } }
+function verRango(a, b){
+  PT={ modo:'rango', ini:a, fin:b };
+  if(DIA_TUR<a || DIA_TUR>b) DIA_TUR=a;
+  pintarTurnos();
+}
+/* Con el teclado la fecha llega a medias (día, mes, año): se espera a que termine,
+   o a Enter. Con el calendarito va de una. */
+var IR_T=0;
+function teclaIrAl(e){
+  var c=e.target; clearTimeout(IR_T);
+  if(e.key==='Enter'){ irAl(c.value); return; }
+  IR_T=setTimeout(function(){ var l=limites(); if(c.value>=l[0] && c.value<=l[1]) irAl(c.value); }, 900);
+}
+function irAl(f){
+  clearTimeout(IR_T); IR_T=0;
+  var l=limites();
+  if(/^20\d\d-/.test(f) && (f<l[0]||f>l[1])) aviso('La malla va del '+fechaCorta(l[0])+' al '+fechaCorta(l[1])+'.', true);
+  irFecha(f);
+}
+function fechaCorta(f){ return fCorta(f)+' '+f.slice(0,4); }
 function moverPeriodo(d){
   var ds=diasVista(), dw=nd(DIA_TUR)-nd(ds[0]);
+  if(PT.modo==='rango'){                                     // el mismo largo, antes o después
+    var l=limites(), a=masDias(ds[0],d*ds.length), b=masDias(PT.fin,d*ds.length);
+    verRango(a<l[0]?l[0]:a, b>l[1]?l[1]:b); return;
+  }
   var ini=d>0? masDias(ds[ds.length-1],1) : masDias(ds[0],-1);
   ini=PT.modo==='semana'? lunesDe(ini) : ini.slice(0,8)+'01';
   irFecha(PT.modo==='semana'? masDias(ini,dw) : ini);
@@ -7649,8 +7679,14 @@ function barraPeriodo(){
     +(hoy>=l[0]&&hoy<=l[1]? '<button class="bt" onclick="irFecha(\''+hoy+'\')">Hoy</button>':'')
     +(PT.modo==='semana'&&masDias(lunesDe(hoy),7)<=l[1]&&hoy>=l[0]? '<button class="bt" onclick="irFecha(\''+masDias(lunesDe(hoy),7)+'\')">Semana que viene</button>':'')
     +'<span class="per-m"><button class="bt'+(PT.modo==='semana'?' cian':'')+'" onclick="modoPeriodo(\'semana\')">Semana</button>'
-    +'<button class="bt'+(PT.modo==='mes'?' cian':'')+'" onclick="modoPeriodo(\'mes\')">Mes</button></span>'
-    +'<label class="per-f">Ir al <input type="date" value="'+DIA_TUR+'" min="'+l[0]+'" max="'+l[1]+'" onchange="irFecha(this.value)"></label>';
+    +'<button class="bt'+(PT.modo==='mes'?' cian':'')+'" onclick="modoPeriodo(\'mes\')">Mes</button></span>';
+}
+/* Las fechas se escriben por partes (día, mes, año): si el campo se repinta a la
+   mitad, se devuelve solo. Por eso queda quieto y solo se le cambia el valor. */
+function ponerFecha(id, v, l){
+  var e=document.getElementById(id); if(!e) return;
+  if(l && e!==document.activeElement && (e.min!==l[0]||e.max!==l[1])){ e.min=l[0]; e.max=l[1]; }   // tocar min/max también corta la escritura
+  if(e!==document.activeElement && !IR_T && e.value!==v) e.value=v;
 }
 
 function pintarTurnos(){
@@ -7695,7 +7731,7 @@ function pintarTurnos(){
     var ant=filtrosTur(), qv=(document.getElementById('f-q')||{}).value||'';
     TUR_FIRMA=fm;
     c.innerHTML='<div class="sp rev" id="sp-tur"></div>'
-      +'<div class="filtros per" id="tur-per"></div>'
+      +'<div class="filtros per"><span id="tur-per"></span><label class="per-f">Ir al <input type="date" id="per-f" onkeydown="teclaIrAl(event)" onchange="if(!IR_T)irAl(this.value)" onblur="if(IR_T)irAl(this.value)"></label></div>'
       +'<div class="filtros">'
       +'<select id="f-sk" aria-label="Skill" onchange="pintarTurVista()"><option value="">Todos los skills</option>'
         +sks.map(function(x){ return '<option value="'+esc(x)+'">'+esc(SKILL[x]||x)+'</option>'; }).join('')
@@ -7707,7 +7743,7 @@ function pintarTurnos(){
       +'<input type="text" id="f-q" placeholder="Buscar agente o cédula…" oninput="pintarTurVista()">'
       +(sups.length>1 && sups.indexOf(SUPERVISOR.enMalla)>=0
         ? '<button class="bt viol" onclick="soloMiEquipo()">◉ Solo mi equipo</button>' : '')
-      +'</div><div class="dias" id="dias"></div><div id="tur-vista"></div>';
+      +'</div>'+barraGenerar()+'<div class="dias" id="dias"></div><div id="tur-vista"></div>';
     if(sks.indexOf(ant.sk)>=0) document.getElementById('f-sk').value=ant.sk;
     if(sups.length>1 && sups.indexOf(ant.sup)>=0) document.getElementById('f-sup').value=ant.sup;
     document.getElementById('f-q').value=qv;
@@ -7722,6 +7758,7 @@ function pintarTurnos(){
 function pintarDias(){
   var p=document.getElementById('tur-per'), el=document.getElementById('dias');
   if(p) p.innerHTML=barraPeriodo();
+  ponerFecha('per-f', DIA_TUR, limites());
   if(!el) return;
   el.style.display=VISTA_TUR==='lista'? 'flex':'none';
   if(VISTA_TUR!=='lista'){ el.innerHTML=''; return; }
@@ -7739,6 +7776,7 @@ function pintarTurVista(){
   if(!c) return;
   /* Repintar no puede devolver la tabla al principio mientras se edita */
   var x=(c.querySelector('.pc')||{}).scrollLeft||0;
+  pintarGenerar();
   if(VISTA_TUR==='mapa')       c.innerHTML=vistaCalor()+vistaMapa();
   else if(VISTA_TUR==='malla') c.innerHTML=vistaMalla(false);
   else if(VISTA_TUR==='lista') c.innerHTML=vistaLista();
@@ -7815,7 +7853,10 @@ function sello(ds){
   return '<span class="der"><span class="etq '+(z<=p?'ok">Enviada':ds[0]>p?'gr">Tentativa: puede cambiar':'gr">Enviada hasta el '+fCorta(p)+'; lo demás es tentativo')+'</span></span>';
 }
 function vistaMalla(edita){
-  var ds=diasVista(), ps=personasVista(ds, edita), mes=PT.modo==='mes';
+  var ds=diasVista(), mes=ds.length>10, con=ds.filter(function(f){ return delDia(f).length; });
+  if(con.length) ds=con;                                    // los días sin malla solo ocupan espacio
+  var meses=mes && ds[0].slice(0,7)!==ds[ds.length-1].slice(0,7);
+  var ps=personasVista(ds, edita);
   if(!ps.length) return '<div class="panelo gl blur"><div class="vacio"><div class="ic">◌</div><b>'
     +(edita && !(PLAN&&PLAN.per.length)? 'Todavía no hay nadie. Agrega a la primera persona.' : 'Nadie en este periodo con estos filtros.')+'</b></div></div>';
   var h='<div class="panelo gl blur rev"><div class="ph"><span class="tt">'+(edita?'Toca una casilla para cambiarla':'Malla del equipo')+'</span>'
@@ -7823,7 +7864,7 @@ function vistaMalla(edita){
   ds.forEach(function(f){
     var d=new Date(f+'T00:00:00'), fe=festivo(f), k=dowL(f);
     h+='<th class="'+(k>4?'fds':'')+(fe?' fes':'')+(k===0?' lun':'')+'"'+(fe?' title="Festivo: '+fe+'"':'')+'>'
-      +(mes? DIAS[d.getDay()].charAt(0).toUpperCase() : DIAS[d.getDay()].slice(0,3))+'<b>'+d.getDate()+'</b></th>'; });
+      +(meses && (f===ds[0]||d.getDate()===1)? '<em>'+MESES[d.getMonth()].slice(0,3)+'</em>':'')+(mes? DIAS[d.getDay()].charAt(0).toUpperCase() : DIAS[d.getDay()].slice(0,3))+'<b>'+d.getDate()+'</b></th>'; });
   h+='</tr></thead><tbody>';
   var sk='';
   ps.forEach(function(p){
@@ -7860,25 +7901,50 @@ function verFila(doc, f){
    Aquí se cambia lo que haga falta: un turno, un descanso, vacaciones,
    quién entra y quién sale. De aquí sale el Excel de cargue.
    ══════════════════════════════════════════════════════════════════════ */
+function barraGenerar(){
+  return '<div class="gen-bar" id="tur-gen" style="display:none"><div class="gen-b"><button class="bt cian" onclick="fichaPersona(\'\')">＋ Agregar persona</button>'
+    +'<button class="bt" id="gen-des" onclick="deshacerPlan()">↶ Deshacer</button></div>'
+    +'<div class="gen-b" id="gen-x"><label>Del <input type="date" id="exp-a" onkeydown="if(event.key===\'Enter\')rangoExp()"></label>'
+    +'<label>al <input type="date" id="exp-b" onkeydown="if(event.key===\'Enter\')rangoExp()"></label>'
+    +'<button class="bt" id="exp-ok" onclick="rangoExp()">Aplicar</button>'
+    +'<button class="bt viol" onclick="descargarMalla(false)">⬇ Formato de cargue</button>'
+    +'<button class="bt" onclick="descargarMalla(true)" title="El mismo archivo, con la columna Nombre de primera">⬇ Con nombres</button></div></div>';
+}
+/* Aplicar: la malla muestra esas fechas y son las que se descargan. Devuelve si quedaron puestas */
+function rangoExp(){
+  var a=document.getElementById('exp-a').value, b=document.getElementById('exp-b').value, l=limites(), ok=/^20\d\d-/;
+  if(!ok.test(a)||!ok.test(b)){ aviso('Escribe las dos fechas completas.', true); return false; }
+  if(b<a){ aviso('La fecha «al» es anterior a la fecha «Del».', true); return false; }
+  if(a>l[1]||b<l[0]){ aviso('En esas fechas no hay malla: va del '+fechaCorta(l[0])+' al '+fechaCorta(l[1])+'. Puedes ampliarla abajo.', true); return false; }
+  if(a<l[0]||b>l[1]) aviso('La malla va del '+fechaCorta(l[0])+' al '+fechaCorta(l[1])+': se muestra hasta donde hay.', true);
+  a=a<l[0]?l[0]:a; b=b>l[1]?l[1]:b;
+  EXP.k='';                                                  // que las fechas vuelvan a escribirse
+  verRango(a, b);
+  return true;
+}
+function pintarGenerar(){
+  var g=document.getElementById('tur-gen'), ds=diasVista(), l=limites(), k=[PT.modo,ds[0],ds[ds.length-1],l].join(); if(!g) return;
+  g.style.display=VISTA_TUR==='gen'? '' : 'none';
+  if(VISTA_TUR!=='gen' || !PLAN) return;
+  if(EXP.k!==k){                                             // solo al cambiar de periodo: no pisa lo que se está escribiendo
+    EXP={ a:ds[0]<l[0]? l[0] : ds[0], b:ds[ds.length-1]>l[1]? l[1] : ds[ds.length-1], k:k };
+    document.getElementById('exp-a').value=EXP.a; document.getElementById('exp-b').value=EXP.b;
+  }
+  document.getElementById('gen-des').disabled=!DESHACER.length;
+  document.getElementById('gen-x').style.display=PLAN.per.length? '' : 'none';
+}
 function vistaGenerar(){
-  var ds=diasVista(), k=PT.modo+PT.ini;
-  if(EXP.k!==k) EXP={ a:ds[0], b:ds[ds.length-1]>PLAN.fin? PLAN.fin : ds[ds.length-1], k:k };
-  var s=planSemilla(), hay=PLAN.per.length;
-  return '<div class="gen-bar rev"><div class="gen-b"><button class="bt cian" onclick="fichaPersona(\'\')">＋ Agregar persona</button>'
-    +'<button class="bt" onclick="deshacerPlan()"'+(DESHACER.length?'':' disabled')+'>↶ Deshacer</button></div>'
-    +(hay? '<div class="gen-b gen-x"><label>Del <input type="date" id="exp-a" value="'+EXP.a+'" onchange="EXP.a=this.value"></label>'
-      +'<label>al <input type="date" id="exp-b" value="'+EXP.b+'" onchange="EXP.b=this.value"></label>'
-      +'<button class="bt viol" onclick="descargarMalla(false)">⬇ Formato de cargue</button>'
-      +'<button class="bt" onclick="descargarMalla(true)" title="El mismo archivo, con la columna Nombre de primera">⬇ Con nombres</button></div>' : '')
-    +'</div>'+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
+  var ds=diasVista(), s=planSemilla(), hay=PLAN.per.length;
+  return vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
     +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
     +'El fin de semana cada quien trabaja un día y descansa el otro: si esta semana le tocó sábado, a la siguiente le toca domingo con el turno '
     +'que sigue. En chat el fin de semana es 6-13 → 10-17 → 15-22; en RRSS, los mismos cuatro de la semana. Los nocheros descansan siempre el mismo día.'
-    +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'" onchange="extenderPlan(this.value)"></label>'
+    +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'"></label><button class="bt" onclick="extenderPlan(document.getElementById(\'plan-fin\').value)">Ampliar o recortar</button>'
       +(s && PLAN.toc? '<button class="bt" onclick="volverASemilla()">Volver a la malla original</button>':'')+'</div>' : '')+'</div>';
 }
 function extenderPlan(f){
-  if(!/^20\d\d-\d\d-\d\d$/.test(f)) return;
+  if(!/^20\d\d-\d\d-\d\d$/.test(f)){ aviso('Escribe la fecha completa.', true); return; }
+  if(f===PLAN.fin) return;
   var ini=PLAN.per.map(function(p){ return p.tr[0].d; }).sort()[0]||hoyISO();
   if(f<ini || nd(f)-nd(ini)>800){ aviso('Pon una fecha entre el inicio de la malla y dos años después.', true); pintarTurVista(); return; }
   cambiarPlan(function(){ PLAN.fin=f; }, 'Malla programada hasta el '+fechaLarga(f)+' de '+f.slice(0,4));
@@ -7898,7 +7964,7 @@ function editarTurno(doc, f, nov){
     +'<fieldset id="ed-hor"><legend>Horario</legend><div class="ed-op">'+TURNOS_FIJOS.map(function(t){
       return '<button type="button" class="bt" onclick="edHora('+t[0]+','+t[1]+')">'+hc(t[0])+'-'+hc(t[1])+'</button>'; }).join('')+'</div>'
       +'<div class="ed-2"><label>Entra<input type="time" id="ed-ini" value="'+hhmm(ini)+'"></label><label>Sale<input type="time" id="ed-fin" value="'+hhmm(fin)+'"></label></div></fieldset>'
-    +'<fieldset><legend>Qué días</legend><div class="ed-2"><label>Desde<input type="date" id="ed-a" value="'+f+'" onchange="edNov()"></label>'
+    +'<fieldset><legend>Qué días</legend><div class="ed-2"><label>Desde<input type="date" id="ed-a" value="'+f+'" onchange="edDesde()"></label>'
       +'<label>Hasta<input type="date" id="ed-b" value="'+f+'" onchange="edNov()"></label></div>'
       +'<label class="ed-ck" id="ed-res"><input type="checkbox" id="ed-des" checked> Respetar los descansos y las vacaciones de esos días</label></fieldset>'
     +'<div class="ed-ac"><button class="bt cian" type="submit">Guardar</button>'
@@ -7910,6 +7976,7 @@ function edNov(){
   document.getElementById('ed-hor').style.display=n==='TUR'?'':'none';
   document.getElementById('ed-res').style.display=n==='TUR'&&b>a?'':'none';
 }
+function edDesde(){ var a=document.getElementById('ed-a').value, b=document.getElementById('ed-b'); if(/^20/.test(a) && b.value<a) b.value=a; edNov(); }
 function edHora(a,b){ document.getElementById('ed-ini').value=hhmm(a); document.getElementById('ed-fin').value=hhmm(b); }
 function edRango(){
   var a=document.getElementById('ed-a').value, b=document.getElementById('ed-b').value;
@@ -8175,7 +8242,8 @@ function libroMalla(filas, conNombre){
   });
 }
 function descargarMalla(conNombre){
-  if(!EXP.a||!EXP.b||EXP.b<EXP.a){ aviso('Revisa las fechas de la descarga.', true); return; }
+  /* Si cambió las fechas y no tocó Aplicar, se aplican antes de descargar */
+  if((document.getElementById('exp-a').value!==EXP.a || document.getElementById('exp-b').value!==EXP.b) && !rangoExp()) return;
   var ds=rangoDias(EXP.a,EXP.b), ps=personasVista(ds,true), filas=[];
   ps.forEach(function(p){ ds.forEach(function(f){ if(p.d[f]) filas.push(p.d[f]); }); });
   if(!filas.length){ aviso('En esas fechas no hay turnos programados.', true); return; }
@@ -8183,8 +8251,9 @@ function descargarMalla(conNombre){
   a.href=u; a.download=(conNombre?'Malla_con_nombres_':'Formato_Cargue_Turnos_')+EXP.a+'_a_'+EXP.b+'.xlsx';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },6000);
   var ft=filtrosTur();
-  if(!ft.sk && !ft.q){ marcarEnviada(EXP.b); pintarTurVista(); }
-  aviso('✔ '+filas.length+' filas · '+ps.length+' personas'+(ft.sk||ft.q? ' (solo lo filtrado)':''));
+  /* Bajar un mes para mirarlo no es enviarlo */
+  if(!ft.sk && !ft.q && EXP.b<=finEnvio()){ marcarEnviada(EXP.b); pintarTurVista(); }
+  aviso('✔ '+filas.length+' filas · '+ps.length+' personas'+(ft.sk||ft.q? ' (solo lo filtrado)':'')+' · del '+fechaCorta(EXP.a)+' al '+fechaCorta(EXP.b));
 }
 
 function vistaMapa(){
@@ -8341,7 +8410,7 @@ function vistaSemana(){
     +'<div class="pc"><table class="mapa"><thead><tr><th class="sk">Skill</th>';
   fs.forEach(function(f){
     var d=new Date(f+'T00:00:00');
-    h+='<th style="min-width:'+(PT.modo==='mes'?34:84)+'px">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'</th>';
+    h+='<th style="min-width:'+(fs.length>10?34:84)+'px">'+DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+'</th>';
   });
   h+='<th style="min-width:70px">Total</th></tr></thead><tbody>';
   sks.forEach(function(s){

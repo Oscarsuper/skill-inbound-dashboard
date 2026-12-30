@@ -5652,11 +5652,13 @@ var CICLO_SEM=[[360,780],[840,1260],[420,840],[900,1320]];      // 6-13 → 14-2
 /* El fin de semana depende de la semana que lleva cada quien, para que nadie salga
    a las 22 un domingo y abra el lunes, ni salga a las 22 un viernes y abra el sábado:
    tras 6-13 o 7-14 puede cerrar el domingo; tras 14-21 o 15-22, no.
+   En RRSS lo definió la supervisión: alterna sábado y domingo, y quien cierra el
+   domingo entra el lunes a las 7, nunca a las 6.
    Cada casilla: [día 5 sáb|6 dom, inicio, fin], en el orden de CICLO_SEM.
    En chat hay dos grupos (tramo.w) que entre los dos cubren los tres turnos cada día. */
 var FIN_CHAT=[ [[5,360,780],[6,600,1020],[5,900,1320],[6,360,780]],
                [[6,360,780],[5,600,1020],[6,900,1320],[5,900,1320]] ];
-var FIN_RRSS=[ [[5,360,780],[5,900,1320],[6,900,1320],[6,360,780]] ];
+var FIN_RRSS=[ [[5,360,780],[6,900,1320],[5,900,1320],[6,360,780]] ];
 var FIN_FIJO=[ [6,360,780],[5,600,1020],[5,900,1320],[6,360,780],[5,600,1020],[6,900,1320] ];   // uno por semana, desde tramo.w
 var ROT={
   CHAT :{ nom:'Rotación de chat', sem:CICLO_SEM, fin:FIN_CHAT },
@@ -7957,7 +7959,7 @@ function vistaGenerar(){
   var ds=diasVista(), s=planSemilla(), hay=PLAN.per.length;
   return avisoSemilla()+vistaMalla(true)+(hay? panelAlertas(ds)+panelPersonas() : '')
     +'<div class="nota rev"><b>Cómo rota.</b> Entre semana: 6-13 → 14-21 → 7-14 → 15-22 y vuelve a empezar, un turno por semana. '
-    +'El fin de semana cada quien trabaja un día y descansa el otro. El turno se acomoda a la semana que lleva: el que cierra a las 22 el domingo no abre el lunes, '
+    +'El fin de semana cada quien trabaja un día y descansa el otro. El turno se acomoda a la semana que lleva: el que cierra a las 22 el domingo no abre el lunes a las 6, '
     +'y el que cierra el viernes no abre el sábado. En chat son 6-13, 10-17 y 15-22; en RRSS, 6-13 y 15-22, y de 13 a 15 responde el ANS de 3 horas. Videollamada no trabaja sábados, domingos ni festivos. Los nocheros descansan siempre el mismo día.'
     +(hay? '<div class="gen-fin"><label>Malla programada hasta el <input type="date" id="plan-fin" value="'+PLAN.fin+'"></label><button class="bt" onclick="extenderPlan(document.getElementById(\'plan-fin\').value)">Ampliar o recortar</button>'
       +(s && PLAN.toc? '<button class="bt" onclick="volverASemilla()">Volver a la malla original</button>':'')+'</div>' : '')+'</div>';

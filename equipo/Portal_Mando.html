@@ -745,7 +745,6 @@ table.malla .nm{position:sticky;left:0;z-index:2;background:var(--abyss);text-al
 table.malla th.nm{background:var(--gl-2);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
 table.malla .nm button{all:unset;cursor:pointer} table.malla .nm button:hover{text-decoration:underline}
 table.malla .nm button:focus-visible{outline:2px solid var(--cyan)} table.malla .nm i{font-style:normal;font-weight:400;color:var(--ink-3);font-size:11px}
-table.malla .nm .ns{display:block;font-size:10px;line-height:1.1}
 table.malla td.lun,table.malla th.lun{border-left:1px solid var(--edge-hi)}
 table.malla tr.gr td{padding:0;text-align:left;background:var(--gl-2)}
 table.malla tr.gr span{position:sticky;left:0;display:inline-block;padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
@@ -5859,7 +5858,7 @@ function pasaTur(f, ft){
 function turnosQueTocan(fecha, ft){
   var ayer=masDias(fecha,-1), out=[];
   delDia(fecha).concat(delDia(ayer)).forEach(function(f){
-    if((ft.nc? f.nov!=='TUR'||!f.nc : !cuenta(f)) || f.fin===f.ini) return;
+    if(!cuenta(f) || f.fin===f.ini) return;
     if(!pasaTur(f, ft)) return;
     var cruza = f.fin <= f.ini;
     if(f.f===fecha)              out.push({f:f, ini:f.ini, fin:cruza? f.fin+1440 : f.fin});
@@ -7878,7 +7877,7 @@ function vistaMalla(edita){
     var g=p.n? 'Nocheros' : SKILL[p.sk]||p.sk;
     if(g!==sk){ sk=g; h+='<tr class="gr"><td colspan="'+(ds.length+1)+'"><span>'+esc(g)+'</span></td></tr>'; }
     h+='<tr><td class="nm" title="'+esc(p.nom)+' · C.C. '+esc(p.doc)+'">'
-      +(edita? '<button onclick="fichaPersona(\''+p.doc+'\')">'+esc(p.nom)+'</button>' : esc(p.nom))+((personaPlan(p.doc)||{}).nc? '<i class="ns">no suma</i>':'')+'</td>';
+      +(edita? '<button onclick="fichaPersona(\''+p.doc+'\')">'+esc(p.nom)+'</button>' : esc(p.nom))+'</td>';
     ds.forEach(function(f){
       var x=p.d[f], l=dowL(f)===0?' lun':'';
       if(!x){ h+='<td class="'+l+'"></td>'; return; }
@@ -8031,7 +8030,7 @@ function panelPersonas(){
     +act.slice().sort(function(a,b){ return a.nom.localeCompare(b.nom); }).map(function(p){
       var t=tramoDe(p,DIA_TUR)||p.tr[0], v=tramosNov(p.doc,'VAC',lun);
       return '<tr><td class="nm">'+esc(p.nom)+(p.alta&&p.alta>hoy&&!AGENTES_BASE.some(function(a){ return ced(a.ced)===p.doc; })?' <span class="etq fr">entra el '+fCorta(p.alta)+'</span>':'')
-        +(p.nc?' '+NO_CUENTA:'')+(p.baja?' <span class="etq wn">sale el '+fCorta(p.baja)+'</span>':'')+'</td><td class="mn">'+esc(p.doc)+'</td><td>'+esc(SKILL[t.sk]||t.sk)+'</td>'
+        +(p.baja?' <span class="etq wn">sale el '+fCorta(p.baja)+'</span>':'')+'</td><td class="mn">'+esc(p.doc)+'</td><td>'+esc(SKILL[t.sk]||t.sk)+'</td>'
         +'<td>'+esc(ROT[t.rot].nom)+(ROT[t.rot].libre? ', descansa '+DIAS[(t.dia+1)%7] : '')+'</td><td>'+(v.length? v.map(function(x){ return x[0]===x[1]? fCorta(x[0]) : fCorta(x[0])+' al '+fCorta(x[1]); }).join(', ') : '—')+'</td>'
         +'<td style="white-space:nowrap;text-align:right"><button class="bt" onclick="editarTurno(\''+p.doc+'\',\''+(DIA_TUR>=(p.alta||'')?DIA_TUR:p.alta)+'\',\'VAC\')">Vacaciones</button> '
         +'<button class="bt" onclick="fichaPersona(\''+p.doc+'\')">Editar</button> <button class="bt" onclick="sacarPersona(\''+p.doc+'\')">Quitar</button></td></tr>'; }).join('')
@@ -8319,19 +8318,13 @@ function vistaMapa(){
   return h;
 }
 
-/* Con turno a esa hora, pero fuera de la cuenta */
-function notaNoSuma(f, sk, h){
-  var ft=filtrosTur(); ft.nc=1;
-  var l=agentesEn(f, sk, h, ft, MODO_COB);
-  return l.length? '<p class="ed-n">También tiene turno, pero no suma: '+l.map(function(x){ return esc(x.nom); }).join(', ')+'.</p>' : '';
-}
 function verFranja(sk, h){
   var ags=agentesEn(DIA_TUR, sk, h, filtrosTur(), MODO_COB);
   abrirLado((sk? (SKILL[sk]||sk) : 'Todos los skills')+' · '+String(h).padStart(2,'0')+':00',
     fechaLarga(DIA_TUR)+' · '+ags.length+' agente(s)'
       +(MODO_COB==='conectado'? ' disponibles' : ' en turno'),
-    (ags.length? ags.map(tarjetaLado).join('')
-      : '<div class="vacio">Nadie en esta franja.</div>')+notaNoSuma(DIA_TUR, sk, h));
+    ags.length? ags.map(tarjetaLado).join('')
+      : '<div class="vacio">Nadie en esta franja.</div>');
 }
 function tarjetaLado(f){
   return '<div class="lag"><b>'+esc(f.nom)+'</b>'
@@ -8362,7 +8355,6 @@ function jornada(f){
     +'<span>24</span></div>';
 }
 
-var NO_CUENTA='<span class="etq gr" title="Tiene turno, pero no se suma en la cobertura">no suma</span>';
 function vistaLista(){
   var ft=filtrosTur();
   var fs=MALLA.filter(function(f){ return f.f===DIA_TUR && pasaTur(f,ft); })
@@ -8382,7 +8374,7 @@ function vistaLista(){
     +'<th>Horario</th><th style="min-width:340px">Jornada</th></tr></thead><tbody>';
   fs.forEach(function(f){
     var nv=NOVEDAD[f.nov]||[f.nov,'gr'];
-    h+='<tr><td class="nm">'+esc(f.nom)+(f.nc?' '+NO_CUENTA:'')+'</td>'
+    h+='<tr><td class="nm">'+esc(f.nom)+'</td>'
       +'<td class="mn">'+esc(f.doc)+'</td>'
       +'<td><span class="sk" style="background:'+(CSKILL[f.sk]||'#525257')+'">'
         +esc(SKILL[f.sk]||f.sk)+'</span></td>'
@@ -9831,9 +9823,8 @@ function turnosEquipo(q){
   }
   if(/NOCHERO|DE NOCHE|EN LA NOCHE|MADRUGADA/.test(n)) dia=dia.filter(function(x){ return x.nov!=='TUR'||x.fin<x.ini; });
   var tur=dia.filter(function(x){ return x.nov==='TUR'; }).sort(function(a,b){ return a.ini-b.ini||a.nom.localeCompare(b.nom); });
-  var ns=tur.filter(function(x){ return x.nc; }), ex=ns.length? '<div>'+ns.map(function(x){ return esc(corto(x.nom)); }).join(', ')+' tiene turno, pero no suma en la cobertura.</div>' : '';
   tur=tur.filter(cuenta);
-  return 'El '+cu+(tur.length? (tur.length===1?' viene ':' vienen ')+'<b>'+tur.length+'</b>'+nsk+':'+listaNom(tur,function(x){ return '<span class="mn">'+hhmm(x.ini)+' a '+hhmm(x.fin)+'</span>'; }) : ' no viene nadie'+nsk+'.<br>')+ex+ir;
+  return 'El '+cu+(tur.length? (tur.length===1?' viene ':' vienen ')+'<b>'+tur.length+'</b>'+nsk+':'+listaNom(tur,function(x){ return '<span class="mn">'+hhmm(x.ini)+' a '+hhmm(x.fin)+'</span>'; }) : ' no viene nadie'+nsk+'.<br>')+ir;
 }
 /* ¿La pregunta es por la malla de todos, y no por la de una persona? */
 function esDeMalla(n){

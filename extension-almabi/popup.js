@@ -25,8 +25,8 @@ async function mostrar(l){
   t.filas.forEach((f, i) => { const tr = tb.insertRow(); f.forEach(x => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = x; tr.append(c); }); });
   caja.append(tb); $('sal').append(caja);
   TXT = aTexto(t.filas); $('copiar').hidden = false;
-  const falta = t.dice !== null && t.leidas < t.dice, hora = new Date(l.cuando).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
-  const que = (falta ? 'Ojo: leí ' + t.leidas + ' de ' + t.dice + ' filas' : '✔ ' + t.leidas + ' filas (con el Total, si lo trae) y ' + t.filas[0].length + ' columnas') + ' (' + hora + '). ';
+  const falta = (t.dice !== null && t.leidas < t.dice) || t.huecos > 0, hora = new Date(l.cuando).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+  const que = (falta ? (t.huecos ? 'Ojo: quedaron ' + t.huecos + ' celdas sin leer; toca otra vez «Leer la tabla»' : 'Ojo: leí ' + t.leidas + ' de ' + t.dice + ' filas') : '✔ ' + t.leidas + ' filas (con el Total, si lo trae) y ' + t.filas[0].length + ' columnas') + ' (' + hora + '). ';
   const ya = PEDIDA && await copiar(TXT); PEDIDA = false;
   decir(que + (ya ? 'Ya quedó copiado: pégalo en «Pegar del BI».' : 'Toca «Copiar la tabla».'), falta ? 'mal' : 'ok');
 }
@@ -50,3 +50,32 @@ $('diag').onclick = async () => {
   const t = JSON.stringify(DIAG, null, 1), ok = await copiar(t);
   decir(ok ? 'Diagnóstico copiado. No lleva nombres ni resultados, solo cómo está armada la página.' : 'Chrome no dejó copiar el diagnóstico. Vuelve a tocar el botón.', ok ? 'ok' : 'mal');
 };
+
+/* ── Cada 6 horas ── */
+const pedir = (pide, x = {}) => chrome.runtime.sendMessage({ pide, ...x });
+const hora = t => new Date(t).toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+async function auto(){
+  const [{ clase, corriendo }, { recetas = {}, estado, pausa }, al, arch] = await Promise.all([chrome.storage.session.get(['clase', 'corriendo']),
+    chrome.storage.local.get(['recetas', 'estado', 'pausa']), chrome.alarms.get('bi'), chrome.extension.isAllowedFileSchemeAccess()]);
+  const hay = Object.values(recetas), b = [];
+  const poner = (t, c, p) => { $('a-est').textContent = t; $('a-est').className = c || ''; $('a-prox').textContent = p || ''; };
+  const boton = (t, f, p) => { const e = document.createElement('button'); e.textContent = t; if (p) e.className = 'p'; e.onclick = f; b.push(e); };
+  const abierta = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id;
+  if (clase) {
+    poner(clase.guardando ? 'Guardando el recorrido… no toques el informe.' : clase.aviso || 'Te estoy mirando: haz tu recorrido normal hasta ver la tabla de los agentes, con tus filtros puestos. Después toca «Ya quedó».', clase.aviso ? 'mal' : '');
+    if (!clase.guardando) { boton('Ya quedó', () => pedir('yaquedo'), true); boton('Cancelar', () => pedir('cancelar')); }
+  } else if (corriendo) poner('Leyendo el AlmaBI en otra ventana. No la cierres ni la tapes; se cierra sola.');
+  else if (!hay.length) {
+    poner('Todavía no está activa. Abre el informe en el AlmaBI y enséñame el recorrido una sola vez.');
+    boton('Enseñarle el recorrido', async () => pedir('ensenar', { tabId: await abierta() }), true);
+  } else {
+    poner(estado ? (estado.ok ? '✔ ' : '') + estado.texto + ' (' + hora(estado.cuando) + ')' : 'Lista.', estado ? (estado.ok ? 'ok' : 'mal') : '',
+      pausa ? 'En pausa.' : al ? 'Próxima lectura: ' + hora(al.scheduledTime) + ' · ' + hay.map(r => r.titulo).join(', ') : '');
+    boton('Leer ya', () => pedir('ahora'), true);
+    boton(pausa ? 'Reanudar' : 'Pausar', () => pedir('pausa', { si: !pausa }));
+    boton('Enseñar este informe', async () => pedir('ensenar', { tabId: await abierta() }));
+  }
+  $('a-bot').replaceChildren(...b);
+  $('a-arch').hidden = arch;
+}
+chrome.storage.onChanged.addListener(auto); chrome.alarms.onAlarm.addListener(auto); auto();

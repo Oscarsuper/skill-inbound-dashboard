@@ -4,15 +4,23 @@
    botones: solo lee. */
 (async function(){
   const texto = e => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim();
+  /* El BI mete en la celda textos para el lector de pantalla («Formato
+     condicional adicional», «barra de datos 26%») que no se ven: van fuera. */
+  const valor = e => {
+    if (!e.querySelector('.visually-hidden')) return texto(e);
+    const c = e.cloneNode(true); c.querySelectorAll('.visually-hidden').forEach(x => x.remove());
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+  };
   const visible = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const num = (e, a) => { const n = parseInt(e.getAttribute(a), 10); return isNaN(n) ? null : n; };
   const CELDA = '[role=gridcell],[role=rowheader],[role=columnheader],[role=cell]';
 
   /* Mueve y espera a que el tablero termine de dibujar: hasta que pase un
      rato sin cambios, no un tiempo fijo, porque el BI a veces va lento. */
+  let paso = 0.7, paciencia = 300;
   function mover(g, e, eje, a){
     return new Promise(listo => {
-      let t, calma = 300;
+      let t, calma = paciencia;
       const fin = () => { ob.disconnect(); clearTimeout(t); clearTimeout(tope); listo(); };
       const ob = new MutationObserver(() => { calma = 120; clearTimeout(t); t = setTimeout(fin, calma); });
       ob.observe(g, { childList: true, subtree: true, characterData: true, attributes: true });
@@ -27,15 +35,15 @@
     const filas = new Map(), cab = new Map();
     const juntar = () => {
       g.querySelectorAll('[role=row]').forEach(f => {
-        const celdas = [...f.querySelectorAll(CELDA)];
+        const todas = [...f.querySelectorAll(CELDA)], celdas = todas.filter(c => !c.classList.contains('prefix-cell'));
         if (!celdas.length) return;
         const esCab = celdas.every(c => c.getAttribute('role') === 'columnheader');
         const ix = num(f, 'aria-rowindex');
-        const clave = ix !== null ? ix : 'y' + texto(celdas[0]);
+        const clave = ix !== null ? ix : 'y' + valor(celdas[0]);
         const destino = esCab ? cab : (filas.get(clave) || filas.set(clave, new Map()).get(clave));
         celdas.forEach((c, k) => {
           const col = num(c, 'aria-colindex');
-          const t = texto(c), q = col !== null ? col : k;
+          const t = valor(c), q = col !== null ? col : k;
           if (t || !destino.has(q)) destino.set(q, t);
         });
       });
@@ -44,7 +52,6 @@
     const V = corre.filter(e => e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 30 && getComputedStyle(e).overflowY !== 'visible');
     const H = corre.filter(e => e.scrollWidth > e.clientWidth + 4 && e.clientWidth > 60 && getComputedStyle(e).overflowX !== 'visible');
     const antes = [...new Set([...V, ...H])].map(e => [e, e.scrollTop, e.scrollLeft]);
-    let paso = 0.7;
     const barrer = async (lista, eje, tam, alPaso) => {
       if (!lista.length) return alPaso();
       for (const e of lista) {
@@ -61,7 +68,14 @@
     const total = () => dice > 0 ? dice - (cab.size ? 1 : 0) : null;
     const todo = () => barrer(V, 'scrollTop', 'clientHeight', () => barrer(H, 'scrollLeft', 'clientWidth', async () => juntar()));
     await todo();
-    if (total() !== null && filas.size < total()) { paso = 0.4; await todo(); }
+    /* Celdas que el tablero no alcanzó a dibujar cuando se pasó por ahí. No es
+       lo mismo que vacías: esas sí se vieron. La última fila es el Total. */
+    const sinVer = () => {
+      const c = new Set([...cab.keys(), ...[...filas.values()].flatMap(f => [...f.keys()])]), k = [...filas.keys()].sort((a, b) => a - b);
+      return k.slice(0, -1).reduce((s, x) => s + [...c].filter(q => !filas.get(x).has(q)).length, 0) + [...c].filter(q => !cab.has(q)).length;
+    };
+    for (let n = 0; n < 3 && ((!n && total() !== null && filas.size < total()) || sinVer()); n++) { paso = n ? 0.4 : 0.55; paciencia = 450 + n * 250; await todo(); }
+    const huecos = sinVer(); paso = 0.7; paciencia = 300;
     antes.forEach(([e, t, l]) => { e.scrollTop = t; e.scrollLeft = l; });
 
     const cols = [...new Set([...cab.keys(), ...[...filas.values()].flatMap(f => [...f.keys()])])].sort((a, b) => a - b);
@@ -70,8 +84,7 @@
     /* La primera columna suele ser la de «seleccionar fila», sin datos */
     const sirve = cols.map((_, j) => m.slice(1).some(f => f[j] !== ''));
     m = m.map(f => f.filter((_, j) => sirve[j]));
-    return { filas: m, leidas: filas.size, dice: total(),
-             huecos: m.slice(1).reduce((s, f) => s + f.filter(x => x === '').length, 0) };
+    return { filas: m, leidas: filas.size, dice: total(), huecos };
   }
 
   const grids = [...document.querySelectorAll('[role=grid],[role=table],[role=treegrid]')]

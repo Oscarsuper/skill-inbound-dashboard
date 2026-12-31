@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Lector del AlmaBI",
-  "version": "0.2",
-  "description": "Lee la tabla que está abierta en el AlmaBI y la deja copiada para pegarla en el Centro de Mando. No pide ni guarda claves y no envía nada a ningún lado.",
-  "action": { "default_popup": "popup.html", "default_title": "Leer la tabla del AlmaBI" },
+  "version": "0.3",
+  "description": "Lee la tabla del AlmaBI, a mano o cada 6 horas, y la pasa al Centro de Mando. No pide ni guarda claves y no envía nada por internet.",
+  "icons": { "128": "icono.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Lector del AlmaBI" },
   "background": { "service_worker": "fondo.js" },
-  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage"],
-  "host_permissions": ["https://*.powerbi.com/*"]
+  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "alarms", "notifications"],
+  "host_permissions": ["https://*.powerbi.com/*"],
+  "content_scripts": [{ "matches": ["file:///*"], "include_globs": ["*Portal_Mando*"], "js": ["puente.js"], "run_at": "document_idle" }]
 }

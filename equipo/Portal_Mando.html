@@ -2571,6 +2571,7 @@ function abrirSesion(quien, mando){
   BOT.mostrar(true);
   irA(mando?'mando':'detalle', null, true);
   pulso();
+  tomarBI();
 }
 
 function salir(){
@@ -4746,8 +4747,13 @@ function partirPegado(txt){
   var conTab=lineas.some(function(l){ return l.indexOf('\t')>=0; });
   return lineas.map(function(l){
     return (conTab ? l.split('\t') : l.split(/\s{2,}/))
-      .map(function(x){ return String(x).trim(); });
+      .map(function(x){ return sinOculto(String(x).trim()); });
   });
+}
+/* Lo que el BI le dice al lector de pantalla se cuela al copiar:
+   «85,2 % Formato condicional adicional», «26,3 % barra de datos 26%». */
+function sinOculto(t){
+  return t.replace(/^(-?[\d.,]+\s*%?)\s+(formato condicional|barra de datos|conditional formatting|additional conditional|data bar)\b.*$/i, '$1');
 }
 /* El BI escribe «1.099» para mil noventa y nueve y «70.2 %» para setenta
    coma dos: el mismo punto para miles y para decimales. Se distinguen por
@@ -4843,6 +4849,10 @@ function analizarPegado(){
   if(g.length<2){
     aviso('Pega al menos la fila de títulos y una de datos.', true); return;
   }
+  mapearPegado(g);
+  pintarPegar();
+}
+function mapearPegado(g){
   PEG.ancho=Math.max.apply(null, g.map(function(f){ return f.length; }));
   PEG.filas=g.map(function(f){
     var r=f.slice(0,PEG.ancho);
@@ -4857,7 +4867,6 @@ function analizarPegado(){
     var g2=JSON.parse(localStorage.getItem('mando-mapeos')||'{}')[PEG.firma];
     if(g2 && g2.length===PEG.cols.length) PEG.cols=recordar(g2, PEG.cols);
   }catch(e){}
-  pintarPegar();
 }
 function reiniciarPegado(){
   PEG={filas:[],cols:[],ancho:0,firma:'',modo:PEG.modo,per:PEG.per,f:PEG.f||undefined,fHoy:PEG.fHoy}; pintarPegar();
@@ -4951,7 +4960,7 @@ function pintarPegar(){
       +'para la próxima.<br><br>'
       +'<b>Se suma, no reemplaza.</b> Si ya cargaste el Excel o pegaste otro informe, esto '
       +'agrega sus columnas encima. Así puedes traer el TMO de un tablero, la calidad de otro '
-      +'y las encuestas de un tercero.</div>';
+      +'y las encuestas de un tercero.</div>'+notaBI();
     activarCristal(c); revelar(c);
     return;
   }
@@ -5042,7 +5051,9 @@ function metaDeColumna(txt, i){
   });
   return con>sin ? m/100 : m;
 }
-function aplicarPegado(){
+/* «auto» es la hora de la lectura cuando la trae sola la extensión: ahí no
+   se cambia de pantalla ni se pisa algo más nuevo que ya esté cargado. */
+function aplicarPegado(auto){
   if(PEG.modo==='pend') return aplicarPendientes();
   var iN=-1, iC=-1, inds=[], ext=[];
   PEG.cols.forEach(function(c,i){
@@ -5058,7 +5069,7 @@ function aplicarPegado(){
   if(!f0 || f0>hoyInput()){ aviso('Escoge de cuándo son los datos; no puede ser una fecha futura.', true); return; }
 
   var hoja = PEG.cols.length ? 'Pegado del BI' : 'Pegado del BI';
-  var traidos=0, nuevos=0, ahora=Date.now(), atras='', guardados=0;
+  var traidos=0, nuevos=0, ahora=auto||Date.now(), atras='', guardados=0;
   PEG.filas.forEach(function(f){
     var ag=agenteDeFila(f);
     if(!ag) return;
@@ -5089,6 +5100,8 @@ function aplicarPegado(){
       var ya=reg.todos.filter(function(x){ return x.nombre===d.nombre; })[0];
       if(!ya){ ya={nombre:d.nombre}; reg.todos.push(ya); }
       if(ya.mes && ya.mes>f0){ atras=ya.mes; return; }     // un mes viejo no pisa al actual
+      if(auto && res==null && ya.res!=null && ya.mes===f0) return;
+      if(auto && ya.mes===f0 && ya.act>auto) return;
       ya.mes=f0;
       if(meta==null && ya.meta!=null) meta=ya.meta;      // conserva la meta anterior
       ya.res=res; ya.meta=meta; ya.dir=d.dir; ya.act=ahora;
@@ -5108,6 +5121,7 @@ function aplicarPegado(){
   }catch(e){}
 
   persistirHist();
+  if(auto){ if(!ARCH_RES) ARCH_RES='AlmaBI'; persistirDatos(); return traidos; }
   if(per!=='mes' || atras){
     DIA.per=per; DIA.ind=inds[0].nombre; DIA.ced='';
     aviso(!guardados ? 'Ninguna celda traía un número: no se guardó nada.'
@@ -5121,6 +5135,55 @@ function aplicarPegado(){
         +(nuevos? ' · '+nuevos+' nuevo(s) en el tablero' : ''));
   reiniciarPegado();
   irA('equipo');
+}
+
+/* ── Lo que trae sola la extensión ───────────────────────────────────
+   «Lector del AlmaBI» lee el informe cada seis horas y deja aquí la última
+   lectura. Si el portal está abierto entra de una; si no, al entrar. */
+var BI={ lec:[], hechas:{} };
+try{ BI.hechas=JSON.parse(localStorage.getItem('mando-bi')||'{}')||{}; }catch(e){}
+document.addEventListener('mando-bi', function(ev){
+  if(PAQUETE) return;
+  try{ var l=JSON.parse(ev.detail); if(Array.isArray(l)) BI.lec=l; }catch(e){ return; }
+  if(MANDO) tomarBI();
+});
+function tomarBI(){
+  if(PAQUETE || !MANDO) return;
+  var dichos=[], mal='';
+  BI.lec.forEach(function(l){
+    if(!l || !Array.isArray(l.filas) || l.filas.length<2 || !(l.cuando>0) || !/^\d{4}-\d\d-01$/.test(l.mes)) return;
+    if((BI.hechas[l.id]||{}).cuando>=l.cuando) return;
+    var antes=PEG, n=0;
+    PEG={ filas:[], cols:[], ancho:0, firma:'', modo:'ind', per:'mes', f:l.mes, fHoy:hoyInput() };
+    try{
+      mapearPegado(partirPegado(l.filas.map(function(f){ return f.join('\t'); }).join('\n')));
+      if(PEG.cols.some(function(c){ return c.tipo==='ind' && c.nombre.trim(); })) n=aplicarPegado(l.cuando)||0;
+    }catch(e){ n=0; }
+    PEG=antes;
+    BI.hechas[l.id]={ cuando:l.cuando, n:n };
+    if(n) dichos.push(n+' agente(s), '+nomPer('mes',l.mes)+', leído '+cuando(l.cuando)); else mal=l.titulo||'el informe';
+  });
+  try{ localStorage.setItem('mando-bi', JSON.stringify(BI.hechas)); }catch(e){}
+  if(dichos.length){
+    /* Sin repintar encima de algo que se esté escribiendo */
+    var a=document.activeElement, escribe=a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(!escribe && ['mando','equipo','dias','detalle'].indexOf(VISTA)>=0) pintarVista(VISTA);
+    setTimeout(function(){ aviso('✔ AlmaBI: '+dichos.join(' · ')); }, 900);
+  } else if(mal) setTimeout(function(){ aviso('Llegó '+mal+' del AlmaBI, pero no reconocí sus columnas. Ábrelo en «Pegar del BI».', true); }, 900);
+  if((dichos.length || mal) && VISTA==='pegar' && !PEG.filas.length && !(document.getElementById('peg-txt')||{}).value) pintarPegar();
+}
+function abrirBI(k){
+  var l=BI.lec[k]; if(!l) return;
+  PEG.per='mes'; PEG.f=l.mes; PEG.fHoy=hoyInput(); PEG.modo='ind';
+  mapearPegado(partirPegado(l.filas.map(function(f){ return f.join('\t'); }).join('\n')));
+  pintarPegar();
+}
+function notaBI(){
+  if(!BI.lec.length) return '';
+  return '<div class="nota rev"><b>Lectura automática del AlmaBI.</b> '+BI.lec.map(function(l,k){
+    var h=BI.hechas[l.id]||{};
+    return esc(l.titulo||'Informe')+': <b>'+cuando(l.cuando)+'</b>'+(h.n? ', '+h.n+' agente(s) en el tablero' : ', sin traer al tablero')
+      +' <button class="bt" onclick="abrirBI('+k+')">Ver la tabla</button>'; }).join('<br>')+'</div>';
 }
 
 /* La cola pegada reemplaza la de los agentes que vengan en ella y deja

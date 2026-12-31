@@ -2205,6 +2205,7 @@ function notaFechas(){
   if(!p.length) return '';
   return '<div class="nota rev" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
     +'<span style="flex:1;min-width:240px"><b>Actualizado:</b> '+p.join(' · ')+'</span>'
+    +'<button class="bt" onclick="respaldoLAL()" title="Un archivo con todo lo de este PC, para abrirlo en otro">⬇ Llevar a otro PC</button>'
     +'<button class="bt" onclick="borrarDatos()" title="Para empezar un mes nuevo">Empezar de cero</button></div>';
 }
 
@@ -2390,7 +2391,7 @@ function indsHist(per){
 }
 function botonesResp(){
   return '<span class="der" style="margin-left:auto;display:flex;gap:7px">'
-    +'<button class="bt" onclick="respaldoLAL()" title="Guarda el historial y los lado a lado en un archivo">⬇ Respaldo</button>'
+    +'<button class="bt" onclick="respaldoLAL()" title="Un archivo con todo lo de este PC: tablero, historial, lado a lado, malla y asistente">⬇ Respaldo</button>'
     +'<button class="bt" onclick="document.getElementById(\'hist-file\').click()">⬆ Restaurar</button>'
     +'<input type="file" id="hist-file" accept=".json" style="display:none" onclick="this.value=\'\'" onchange="restaurarLAL(this.files)"></span>';
 }
@@ -2544,7 +2545,7 @@ function cargarInforme(files){
 
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
-  if(mando){ recuperarPlan(); sincronizarEquipo(); armarMalla(); recuperarDatos(); recuperarHist(); sembrar(); }
+  if(mando){ recuperarPlan(); sincronizarEquipo(); armarMalla(); recuperarDatos(); recuperarHist(); sembrar(); traerTraslado(); }
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -3633,37 +3634,95 @@ function recuperarLAL(){
     if(v && v.length) AUD=v.concat(AUD.filter(function(a){ return !a.lid; }));
   }catch(e){}
 }
+/* ── De un PC a otro ─────────────────────────────────────────────────
+   Lo cargado vive en el navegador de cada PC. El respaldo lo lleva todo:
+   tablero, pendientes, historial, lado a lado, malla y asistente. Se puede
+   restaurar a mano o venir metido en el archivo («traslado»), y entonces
+   entra solo la primera vez que se abre. */
 function respaldoLAL(){
-  if(!AUD.length && !hayHist() && !(PLAN&&PLAN.toc)){ aviso('Todavía no hay nada que respaldar.', true); return; }
-  var b=new Blob([JSON.stringify({ v:2, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST, turnos:PLAN&&PLAN.toc?PLAN:null })],
+  if(!AUD.length && !hayHist() && !(PLAN&&PLAN.toc) && !IND.length && !PEND.length && !KB.length){ aviso('Todavía no hay nada que respaldar.', true); return; }
+  var map={}, gen=Date.now(); try{ map=JSON.parse(localStorage.getItem('mando-mapeos')||'{}'); }catch(e){}
+  var b=new Blob([JSON.stringify({ v:3, gen:gen, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST, turnos:PLAN&&PLAN.toc?PLAN:null,
+      ind:IND.map(function(x){ var o={}; Object.keys(x).forEach(function(k){ if(k!=='inds') o[k]=x[k]; }); o.todos=x.todos||x.inds; return o; }),
+      pend:PEND, carga:CARGA, fechas:FECHAS, res:ARCH_RES, mal:ARCH_MAL, kb:KB, map:map })],
     {type:'application/json'});
   var u=URL.createObjectURL(b), a=document.createElement('a');
   a.href=u; a.download='Respaldo_portal_'+hoyInput()+'.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(u); }, 5000);
-  aviso('✔ Respaldo descargado');
+  try{ localStorage.setItem('mando-traslado', String(gen)); }catch(e){}   // aquí ya está todo: que no vuelva a entrar
+  aviso('✔ Respaldo descargado, con todo lo de este PC');
+}
+/* Suma lo del otro PC a lo de este: en cada dato gana el más reciente */
+function unirRespaldo(v, solo){
+  var r={ dias:0, lal:0, ag:0 }, igual=function(p){ return sha256(JSON.stringify(p)); }, ult='';
+  try{ ult=localStorage.getItem('mando-traslado-malla')||''; }catch(e){}
+  if(v && v.turnos && v.turnos.v===1 && !(PLAN && igual(PLAN)===igual(v.turnos))){
+    /* Si aquí no se ha tocado la malla desde el último traslado, no se pregunta */
+    if(!PLAN || !PLAN.toc || igual(PLAN)===ult || confirm((solo? 'Este archivo trae la malla de tu otro PC, y aquí también le hiciste cambios.' : 'El respaldo trae también la malla.')+' ¿Reemplazar la que tienes aquí?')){
+      PLAN=v.turnos; guardarPlan(); sincronizarEquipo(); armarMalla();
+      try{ localStorage.setItem('mando-traslado-malla', igual(PLAN)); }catch(e){}
+    }
+  }
+  if(v && v.hist) r.dias=unirHist(v.hist);
+  var l=v && !Array.isArray(v) ? v.lal||[] : v;            // los viejos eran solo la lista de lado a lado
+  if(!Array.isArray(l)) throw new Error('el archivo no trae una lista');
+  var ya={}; AUD.forEach(function(a){ if(a.lid) ya[a.lid]=1; });
+  l.forEach(function(a){ if(a && a.lid && !ya[a.lid]){ AUD.push(a); r.lal++; } });
+  persistirLAL();
+  if(v.v>=3){
+    var docs={}, F=v.fechas||{}; AGENTES.forEach(function(a){ docs[ced(a.ced)]=1; });
+    (v.ind||[]).forEach(function(n){
+      if(!n || !docs[n.ced] || !Array.isArray(n.todos)) return;
+      r.ag++;
+      var y=IND.filter(function(x){ return x.ced===n.ced; })[0];
+      if(!y){ n.inds=n.todos.slice(); IND.push(n); return; }
+      if(!y.todos) y.todos=y.inds.slice();
+      n.todos.forEach(function(i){
+        var k=y.todos.map(function(x){ return x.nombre; }).indexOf(i.nombre), t=y.todos[k];
+        if(k<0) y.todos.push(i);
+        else if(t.res==null || (i.res!=null && (i.mes||'')>=(t.mes||'') && (i.act||0)>=(t.act||0))) y.todos[k]=i;
+      });
+      var ex={}; (y.extras||[]).concat(n.extras||[]).forEach(function(x){ ex[x.nombre]=x; });
+      y.extras=Object.keys(ex).map(function(k){ return ex[k]; });
+      y.inds=y.todos.slice();
+    });
+    if((F.pend||0)>(FECHAS.pend||0)){ PEND=(v.pend||[]); FECHAS.pend=F.pend; }
+    if((F.malla||0)>(FECHAS.malla||0)){ CARGA=v.carga||[]; FECHAS.malla=F.malla; ARCH_MAL=v.mal||ARCH_MAL; armarMalla(); }
+    if(!ARCH_RES) ARCH_RES=v.res||'';
+    recalcularFaltantes(); persistirDatos();
+    var kb={}; KB.forEach(function(k){ kb[k.kid]=1; });
+    (v.kb||[]).forEach(function(k){ if(k && k.kid && k.tit && k.txt && !kb[k.kid]) KB.push(k); }); persistirKB();
+    try{ var m=JSON.parse(localStorage.getItem('mando-mapeos')||'{}'); Object.keys(v.map||{}).forEach(function(k){ if(!m[k]) m[k]=v.map[k]; });
+      localStorage.setItem('mando-mapeos', JSON.stringify(m)); }catch(e){}
+  }
+  persistirHist();
+  return r;
 }
 function restaurarLAL(files){
   if(!files || !files.length) return;
   var fr=new FileReader();
   fr.onload=function(ev){
     try{
-      var v=JSON.parse(ev.target.result), dias=0;
-      /* Los respaldos viejos eran solo la lista de lado a lado */
-      if(v && v.turnos && v.turnos.v===1 && (!PLAN || !PLAN.toc || confirm('El respaldo trae también la malla. ¿Reemplazar la que tienes aquí?'))){
-        PLAN=v.turnos; guardarPlan(); sincronizarEquipo(); armarMalla(); }
-      if(v && v.hist){ dias=unirHist(v.hist); v=v.lal||[]; }
-      if(!Array.isArray(v)) throw new Error('el archivo no trae una lista');
-      var ya={}; AUD.forEach(function(a){ if(a.lid) ya[a.lid]=1; });
-      var n=0;
-      v.forEach(function(a){ if(a && a.lid && !ya[a.lid]){ AUD.push(a); n++; } });
-      persistirLAL();
-      aviso('✔ '+n+' acompañamiento(s) recuperado(s)'+(dias? ' · '+dias+' dato(s) del historial':''));
+      var v=JSON.parse(ev.target.result), r=unirRespaldo(v);
+      if(v.gen) try{ localStorage.setItem('mando-traslado', String(Math.max(v.gen, +localStorage.getItem('mando-traslado')||0))); }catch(e){}
+      aviso('✔ '+(r.ag? 'Tablero de '+r.ag+' agente(s) · ':'')+r.lal+' acompañamiento(s) recuperado(s)'+(r.dias? ' · '+r.dias+' dato(s) del historial':''));
       pintarVista(VISTA);
     }catch(e){ aviso('No se pudo leer el respaldo: '+e.message, true); }
     var f=document.getElementById('lal-file'); if(f) f.value='';
   };
   fr.readAsText(files[0]);
+}
+/* Lo que viene metido en este archivo desde el otro PC */
+function traerTraslado(){
+  var e=PAQUETE || !MANDO ? null : document.getElementById('traslado'), v=null, ult=0;
+  try{ v=e && JSON.parse(e.textContent); ult=+localStorage.getItem('mando-traslado')||0; }catch(x){}
+  if(!v || !v.gen || v.gen<=ult) return;
+  try{
+    var r=unirRespaldo(v, true);
+    localStorage.setItem('mando-traslado', String(v.gen));
+    setTimeout(function(){ aviso('✔ Llegó lo de tu otro PC, guardado '+cuando(v.gen)+(r.ag? ' · '+r.ag+' agente(s)':'')); }, 900);
+  }catch(x){ setTimeout(function(){ aviso('No se pudo traer lo del otro PC: '+x.message, true); }, 900); }
 }
 
 function formularioLAL(){
@@ -5389,6 +5448,11 @@ function generarPortal(){
   if(document.getElementById('semilla-turnos')){
     salida=salida.replace(/<script id="semilla-turnos"[\s\S]*?<\/script>/, '');
     if(salida.indexOf('<'+'script id="semilla-turnos" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
+  }
+  /* Lo que se trajo de otro PC es del supervisor: tampoco viaja */
+  if(document.getElementById('traslado')){
+    salida=salida.replace(/<script id="traslado"[\s\S]*?<\/script>/, '');
+    if(salida.indexOf('<'+'script id="traslado" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
   }
   /* La biblioteca viaja con los agentes, salvo que le quiten la marca */
   var ib=document.getElementById('inc-bib');

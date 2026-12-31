@@ -13,6 +13,7 @@ from pathlib import Path
 a = argparse.ArgumentParser()
 a.add_argument('carpeta', type=Path); a.add_argument('salida', type=Path)
 a.add_argument('--portal', type=Path, default=Path(__file__).with_name('Portal_Mando.html'))
+a.add_argument('--respaldo', type=Path, help='lo que descarga «Llevar a otro PC», para que entre solo al abrir la SALIDA')
 a = a.parse_args()
 sp = importlib.util.spec_from_file_location('contenido', a.carpeta / 'contenido.py')
 c = importlib.util.module_from_spec(sp); sp.loader.exec_module(c)
@@ -33,5 +34,9 @@ h = a.portal.read_text('utf-8'); M = '<!--BIBLIOTECA-->\n'
 assert h.count(M) == 1
 t = a.carpeta.parent / 'turnos.json'
 mt = '<script id="semilla-turnos" type="application/json">' + t.read_text('utf-8').replace('<', '\\u003c') + '</script>\n' if t.exists() else ''
+if a.respaldo:
+    v = json.loads(a.respaldo.read_text('utf-8-sig')); assert v.get('v') == 3 and v.get('gen'), 'no es un respaldo completo del portal'
+    mt += '<script id="traslado" type="application/json">' + json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e') + '</script>\n'
+    print('Respaldo: %d agentes en el tablero, %d lado a lado' % (len(v.get('ind', [])), len(v.get('lal', []))))
 a.salida.write_text(h.replace(M, M + mt + '<script id="biblioteca" type="application/json">' + j + '</script>\n'), 'utf-8')
 print('✔ %s · %d documentos, %d imágenes, %.1f MB' % (a.salida, len(c.DOCS), len(img), a.salida.stat().st_size / 1e6))

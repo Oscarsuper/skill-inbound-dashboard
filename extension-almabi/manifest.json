@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lector del AlmaBI",
-  "version": "0.3",
+  "version": "0.4",
   "description": "Lee la tabla del AlmaBI, a mano o cada 6 horas, y la pasa al Centro de Mando. No pide ni guarda claves y no envía nada por internet.",
   "icons": { "128": "icono.png" },
   "action": { "default_popup": "popup.html", "default_title": "Lector del AlmaBI" },

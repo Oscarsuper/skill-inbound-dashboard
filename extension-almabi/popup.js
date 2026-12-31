@@ -55,14 +55,14 @@ $('diag').onclick = async () => {
 const pedir = (pide, x = {}) => chrome.runtime.sendMessage({ pide, ...x });
 const hora = t => new Date(t).toLocaleString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 async function auto(){
-  const [{ clase, corriendo }, { recetas = {}, estado, pausa }, al, arch] = await Promise.all([chrome.storage.session.get(['clase', 'corriendo']),
-    chrome.storage.local.get(['recetas', 'estado', 'pausa']), chrome.alarms.get('bi'), chrome.extension.isAllowedFileSchemeAccess()]);
+  const [{ clase, corriendo }, { recetas = {}, estado, pausa, diagAuto }, al, arch] = await Promise.all([chrome.storage.session.get(['clase', 'corriendo']),
+    chrome.storage.local.get(['recetas', 'estado', 'pausa', 'diagAuto']), chrome.alarms.get('bi'), chrome.extension.isAllowedFileSchemeAccess()]);
   const hay = Object.values(recetas), b = [];
   const poner = (t, c, p) => { $('a-est').textContent = t; $('a-est').className = c || ''; $('a-prox').textContent = p || ''; };
   const boton = (t, f, p) => { const e = document.createElement('button'); e.textContent = t; if (p) e.className = 'p'; e.onclick = f; b.push(e); };
   const abierta = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id;
   if (clase) {
-    poner(clase.guardando ? 'Guardando el recorrido… no toques el informe.' : clase.aviso || 'Te estoy mirando: haz tu recorrido normal hasta ver la tabla de los agentes, con tus filtros puestos. Después toca «Ya quedó».', clase.aviso ? 'mal' : '');
+    poner(clase.guardando ? 'Guardando el recorrido… no toques el informe.' : clase.aviso || 'Te estoy mirando: haz tu recorrido normal hasta ver la tabla de los agentes, con tus filtros puestos y los niveles abiertos con el «+» si los tiene. Después toca «Ya quedó».', clase.aviso ? 'mal' : '');
     if (!clase.guardando) { boton('Ya quedó', () => pedir('yaquedo'), true); boton('Cancelar', () => pedir('cancelar')); }
   } else if (corriendo) poner('Leyendo el AlmaBI en otra ventana. No la cierres ni la tapes; se cierra sola.');
   else if (!hay.length) {
@@ -73,6 +73,7 @@ async function auto(){
       pausa ? 'En pausa.' : al ? 'Próxima lectura: ' + hora(al.scheduledTime) + ' · ' + hay.map(r => r.titulo).join(', ') : '');
     boton('Leer ya', () => pedir('ahora'), true);
     boton(pausa ? 'Reanudar' : 'Pausar', () => pedir('pausa', { si: !pausa }));
+    if (estado && !estado.ok && diagAuto) boton('Copiar diagnóstico', async e => { e.target.textContent = await copiar(JSON.stringify(diagAuto, null, 1)) ? 'Copiado: pégaselo a Claude' : 'No se pudo copiar'; });
     boton('Enseñar este informe', async () => pedir('ensenar', { tabId: await abierta() }));
   }
   $('a-bot').replaceChildren(...b);

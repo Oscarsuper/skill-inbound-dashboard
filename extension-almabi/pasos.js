@@ -7,6 +7,7 @@ globalThis.__bi = globalThis.__bi || (() => {
   const visible = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const BOTON = 'button,a,[role=button],[role=link],[role=tab],[role=menuitem],[role=checkbox],[role=radio],[role=option]';
   const VISUAL = 'visual-container,.visualContainer';
+  const TABLA = '[role=grid],[role=treegrid],[role=table]';
   const DE_FILTRO = '.slicer-container,.slicer-dropdown-popup,.slicer-dropdown-menu,[role=listbox]';
 
   /* En qué marco de la página está esto: el informe va dentro de otros */
@@ -45,12 +46,14 @@ globalThis.__bi = globalThis.__bi || (() => {
   const centro = (e, L) => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2 - L.x) / L.w, y: (r.top + r.height / 2 - L.y) / L.h }; };
   function describir(ev){
     const o = ev.target.nodeType === 1 ? ev.target : ev.target.parentElement;
-    if (!o || o.closest(DE_FILTRO) || o.closest('[role=grid],[role=combobox]')) return null;
+    if (!o || o.closest(DE_FILTRO) || o.closest(TABLA + ',[role=combobox],[role=menu]')) return null;
     const e = o.closest(BOTON) || o.closest(VISUAL); if (!e) return null;
     /* Un clic en el fondo solo para cerrar la lista de un filtro no es un paso */
     if (!o.closest(BOTON) && [...document.querySelectorAll('.slicer-dropdown-popup')].some(visible)) return null;
     const r = e.getBoundingClientRect(), c = centro(e, lienzo());
-    return { tag: e.tagName.toLowerCase(), rol: e.getAttribute('role') || '', nom: nombre(e), x: c.x, y: c.y,
+    /* «Expandir un nivel»: solo sirve después de poner los filtros */
+    const tarde = /expand|jerarqu|hierarch|nivel|drill/i.test(nombre(e));
+    return { tarde, tag: e.tagName.toLowerCase(), rol: e.getAttribute('role') || '', nom: nombre(e), x: c.x, y: c.y,
       px: (ev.clientX - r.left) / r.width, py: (ev.clientY - r.top) / r.height };
   }
   function buscar(d){
@@ -63,6 +66,49 @@ globalThis.__bi = globalThis.__bi || (() => {
     const e = buscar(d); if (!e) return false;
     const r = e.getBoundingClientRect(), x = r.left + r.width * d.px, y = r.top + r.height * d.py, a = document.elementFromPoint(x, y);
     tocar(a && e.contains(a) ? a : e, false, x, y); return true;
+  }
+
+  /* ── Niveles que se abren con el «+» ──
+     Se aprende del clic de la persona: en qué fila y en qué punto fue. */
+  const sinOculto = e => { const c = e.cloneNode(true); c.querySelectorAll('.visually-hidden').forEach(x => x.remove()); return limpio(c.textContent); };
+  const cuantas = () => Math.max(0, ...[...document.querySelectorAll(TABLA)].filter(visible).map(g => Math.max(+g.getAttribute('aria-rowcount') || 0, g.querySelectorAll('[role=row]').length)));
+  const primera = f => [...f.querySelectorAll('[role=rowheader],[role=gridcell],[role=cell]')].find(c => !c.classList.contains('prefix-cell') && sinOculto(c));
+  function describirFila(ev){
+    const o = ev.target.nodeType === 1 ? ev.target : ev.target.parentElement, f = o && o.closest('[role=row]');
+    if (!f || !f.closest(TABLA)) return null;
+    const c = primera(f); if (!c) return null;
+    const camino = []; for (let e = o; e !== f; e = e.parentElement) camino.unshift([...e.parentElement.children].indexOf(e));
+    const r = o.getBoundingClientRect();
+    return { fila: sinOculto(c), ix: +f.getAttribute('aria-rowindex') || 0, camino, tag: o.tagName.toLowerCase(), cls: String(o.getAttribute('class') || '').trim().split(/\s+/)[0] || '',
+      px: (ev.clientX - r.left) / (r.width || 1), py: (ev.clientY - r.top) / (r.height || 1) };
+  }
+  async function hastaQueCambie(antes, ms){ for (let i = 0; i < ms / 200; i++) { await espera(200); if (cuantas() !== antes) return cuantas() - antes; } return 0; }
+  async function filaDe(d){
+    const g = [...document.querySelectorAll(TABLA)].filter(visible).sort((a, b) => b.querySelectorAll('[role=row]').length - a.querySelectorAll('[role=row]').length)[0]; if (!g) return null;
+    const s = [g, ...g.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 30 && getComputedStyle(e).overflowY !== 'visible');
+    if (s && s.scrollTop) { s.scrollTop = 0; s.dispatchEvent(new Event('scroll')); await espera(400); }
+    for (let i = 0; i < 60; i++) {
+      /* La misma persona puede salir en dos niveles: manda la posición */
+      const c = [...g.querySelectorAll('[role=row]')].filter(f => { const p = primera(f); return p && sinOculto(p) === d.fila; })
+        .sort((a, b) => Math.abs((+a.getAttribute('aria-rowindex') || 0) - d.ix) - Math.abs((+b.getAttribute('aria-rowindex') || 0) - d.ix))[0];
+      if (c || !s) return c || null;
+      const de = s.scrollTop; s.scrollTop = de + s.clientHeight * 0.6; s.dispatchEvent(new Event('scroll')); await espera(400);
+      if (Math.abs(s.scrollTop - de) < 1) return null;
+    }
+    return null;
+  }
+  async function desplegar(d){
+    for (let n = 0; n < 3; n++) {
+      const f = await filaDe(d); if (!f) { await espera(1500); continue; }
+      let e = f; for (const i of d.camino) e = e && e.children[i];
+      if (!e || e.tagName.toLowerCase() !== d.tag || (d.cls && !e.classList.contains(d.cls))) e = (d.cls && f.querySelector(d.tag + '.' + CSS.escape(d.cls))) || primera(f);
+      const antes = cuantas(), r = e.getBoundingClientRect();
+      tocar(e, false, r.left + r.width * d.px, r.top + r.height * d.py);
+      const c = await hastaQueCambie(antes, 9000);
+      if (c > 0) { await quieta(700, 8000); return true; }
+      if (c < 0) await quieta(700, 8000);   // ya estaba abierto y se cerró: se abre en la otra vuelta
+    }
+    return false;
   }
 
   /* ── Filtros ── */
@@ -150,5 +196,5 @@ globalThis.__bi = globalThis.__bi || (() => {
   }
   const comoEstan = () => filtros().map(f => ({ t: f.t, v: f.v }));
   const cumple = L => L.every(({ t, v }) => { const f = uno(t); return f && (calza(f, v) || (v.length > 1 && VARIOS.test(f.v))); });
-  return { ruta, quieta, describir, paso, capturar, poner, comoEstan, cumple };
+  return { ruta, quieta, describir, describirFila, cuantas, hastaQueCambie, desplegar, paso, capturar, poner, comoEstan, cumple };
 })();

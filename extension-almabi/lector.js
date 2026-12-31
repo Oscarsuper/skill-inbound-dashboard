@@ -100,7 +100,8 @@
   const muestra = grids[0] || document.querySelector('.tableEx,.pivotTable,visual-container table');
   const forma = (e, n) => n > 7 ? [] : ['  '.repeat(n) + e.tagName.toLowerCase()
       + '.' + String(e.getAttribute('class') || '').trim().split(/\s+/).join('.')
-      + ' role=' + e.getAttribute('role') + ' fila=' + e.getAttribute('aria-rowindex') + ' col=' + e.getAttribute('aria-colindex'),
+      + ' role=' + e.getAttribute('role') + ' fila=' + e.getAttribute('aria-rowindex') + ' col=' + e.getAttribute('aria-colindex')
+      + (e.hasAttribute('aria-expanded') ? ' abierta=' + e.getAttribute('aria-expanded') : '') + (e.hasAttribute('aria-level') ? ' nivel=' + e.getAttribute('aria-level') : ''),
     ...[...e.children].slice(0, 3).flatMap(h => forma(h, n + 1))];
   return { dominio: location.host, tablas,
     filtros: [...document.querySelectorAll('.slicer-restatement')].filter(visible).map(texto).filter(Boolean),

@@ -4817,6 +4817,7 @@ function adivinarColumnas(){
   }
   if(PEG.modo==='ind'){
     proponerConMeta(cols, cab);
+    proponerConocidas(cols, cab);
     cols.forEach(function(c,i){
       if(c.tipo==='no' && /^(contestados|promedio_diario)$/i.test(cab[i]||'')
          && PEG.filas.some(function(f,k){ return k && numeroPegado(f[i])!=null; })) c.tipo='extra'; });
@@ -4838,7 +4839,7 @@ function recordar(antes, hoy){
     /* sin la marca: se guardó con una versión anterior, que no la anotaba */
     if(a.tipo==='no' && !vacia && (a.vacia || (a.vacia===undefined && h.tipo==='ind'))) return h;
     var r={}; Object.keys(a).forEach(function(k){ r[k]=a[k]; }); r.vacia=vacia;
-    if(r.tipo==='ind' && h.tipo==='ind' && h.meta) r.meta=h.meta;
+    if(r.tipo==='ind' && h.tipo==='ind' && h.meta && !h.sugerida) r.meta=h.meta;
     return r;
   });
 }
@@ -4875,6 +4876,17 @@ function reiniciarPegado(){
 /* Los tableros del AlmaBI traen la meta al lado: «% ADH | Meta % ADH».
    Si es la misma para todos, esa pareja ya viene lista para traer. */
 var NOMBRES_BI={ '% ADH':'ADHERENCIA', '% CONEXION':'CONEXIÓN', '% AUS':'AUSENTISMO', '% AUSENTISMO':'AUSENTISMO' };
+/* Columnas que el BI trae sin meta al lado, con la que se maneja acá.
+   Va marcada como sugerida: si se cambia a mano, manda la cambiada. */
+var METAS_BI={ '% NO JUSTIFICADO':{ nombre:'AUSENTISMO NO JUSTIFICADO', meta:'3%' } };
+function proponerConocidas(cols, cab){
+  cols.forEach(function(c,i){
+    if(c.tipo!=='no') return;
+    var k=Object.keys(METAS_BI).filter(function(x){ return norm(x)===norm(cab[i]||''); })[0];
+    if(!k || !PEG.filas.some(function(f){ return numeroPegado(f[i])!=null && agenteEnFila(f); })) return;
+    c.tipo='ind'; c.nombre=METAS_BI[k].nombre; c.meta=METAS_BI[k].meta; c.dir='menor'; c.sugerida=true;
+  });
+}
 function proponerConMeta(cols, cab){
   for(var i=0;i<cols.length-1;i++){
     if(cols[i].tipo!=='no' || !cols[i].nombre) continue;

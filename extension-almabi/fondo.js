@@ -75,12 +75,20 @@ async function ensenar(tabId){
 async function dejarDeEnsenar(){ await chrome.scripting.unregisterContentScripts({ ids: ['graba'] }).catch(() => {}); await S.remove('clase'); }
 function anotar(m, tabId){
   cola = cola.then(async () => {
-    const { clase } = await S.get('clase'); if (!clase || clase.tabId !== tabId || clase.guardando) return;
+    const { clase } = await S.get('clase'); if (!clase || clase.tabId !== tabId) return;
     clase.pasos.push({ ruta: m.ruta, d: m.d }); await S.set({ clase });
   }).catch(() => {});
 }
+/* Cerró un nivel que había abierto: ese ya no cuenta */
+function cerro(m, tabId){
+  cola = cola.then(async () => {
+    const { clase } = await S.get('clase'); if (!clase || clase.tabId !== tabId) return;
+    const i = clase.pasos.map(p => p.d.fila).lastIndexOf(m.fila); if (i >= 0) clase.pasos.splice(i, 1);
+    await S.set({ clase });
+  }).catch(() => {});
+}
 async function yaQuedo(){
-  await cola; const { clase } = await S.get('clase'); if (!clase || clase.guardando) return;
+  await cola; let { clase } = await S.get('clase'); if (!clase || clase.guardando) return;
   const soltar = mantener(), decir = async aviso => S.set({ clase: { ...clase, guardando: false, aviso } });
   await S.set({ clase: { ...clase, guardando: true, aviso: '' } });
   try {
@@ -90,9 +98,11 @@ async function yaQuedo(){
     const c = await en(tab.id, mejor.id, () => __bi.capturar());
     if (c.error) return await decir(c.error + ' Toca otra vez «Ya quedó».');
     const mal = revisarFiltros(c.filtros); if (mal) return await decir(mal);
+    await cola; clase = (await S.get('clase')).clase || clase;   // un nivel recién abierto pudo confirmarse mientras tanto
+    const pasos = clase.pasos.filter(p => p.ruta === mejor.ruta).map(p => p.d);
     const cab = mejor.t.filas[0], id = sinHash(tab.url), { recetas = {} } = await L.get('recetas');
     const titulo = cab.some(x => /adh/i.test(x)) ? 'Adherencia' : cab.some(x => /aus/i.test(x)) ? 'Ausentismo' : 'Informe ' + (Object.keys(recetas).length + 1);
-    recetas[id] = { id, titulo, ruta: mejor.ruta, pasos: clase.pasos.filter(p => p.ruta === mejor.ruta).map(p => p.d), filtros: c.filtros, cab };
+    recetas[id] = { id, titulo, ruta: mejor.ruta, pasos: pasos.filter(d => !d.fila && !d.tarde), abrir: pasos.filter(d => d.fila || d.tarde), filas: mejor.t.filas.length - 1, filtros: c.filtros, cab };
     await L.set({ recetas, pausa: false }); await dejarDeEnsenar(); await programar(CADA);
     correr();
   } catch (e) { await decir('No pude guardar el recorrido: ' + e.message); } finally { soltar(); }
@@ -145,6 +155,11 @@ async function leerReceta(R){
       mal = mal || 'Los filtros no quedaron como estaban.';
     }
     if (mal) throw new Error(mal);
+    if ((R.abrir || []).length) await en(tabId, marco, () => __bi.quieta(1500));
+    for (const d of R.abrir || []) {
+      if (!d.fila) { await hacer(d => __bi.paso(d), [d], 30, 'No encontré el botón «' + d.nom + '».'); await en(tabId, marco, () => __bi.quieta(1500)); }
+      else if (!await en(tabId, marco, d => __bi.desplegar(d), [d])) throw new Error('No pude abrir el nivel «' + d.fila + '». Si cambió, enséñame otra vez este informe.');
+    }
     /* Vale cuando dos lecturas seguidas salen iguales */
     let previa = '';
     for (let n = 0; n < 6; n++) {
@@ -153,6 +168,7 @@ async function leerReceta(R){
       if (!t) mal = 'No apareció la tabla de los agentes.';
       else if (t.filas[0].join('|') !== R.cab.join('|')) mal = 'La tabla salió con otras columnas.';
       else if (t.dice !== null && t.leidas < t.dice) mal = 'Leí ' + t.leidas + ' de ' + t.dice + ' filas.';
+      else if (t.filas.length - 1 < (R.filas || 0) * 0.6) mal = 'Salieron ' + (t.filas.length - 1) + ' filas y me enseñaste ' + R.filas + '.';
       else if (t.huecos) mal = 'El AlmaBI iba muy lento y quedaron celdas sin leer.';
       else if (!await en(tabId, marco, F => __bi.cumple(F), [F])) mal = 'Los filtros cambiaron durante la lectura.';
       else if (JSON.stringify(t.filas) !== previa) { previa = JSON.stringify(t.filas); mal = 'La tabla seguía cambiando mientras la leía.'; continue; }
@@ -163,6 +179,10 @@ async function leerReceta(R){
       await espera(3000);
     }
     throw new Error(mal);
+  } catch (e) {
+    if (!(e instanceof Entrar)) await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ['lector.js'] })
+      .then(r => L.set({ diagAuto: { error: e.message.replace(/«.*?»/g, '«…»'), marcos: r.map(x => x.result && x.result.diag).filter(d => d && d.forma.length) } })).catch(() => {});
+    throw e;
   } finally { chrome.windows.remove(w.id).catch(() => {}); }
 }
 
@@ -200,6 +220,7 @@ chrome.tabs.onUpdated.addListener(async (id, c, tab) => {
 });
 chrome.runtime.onMessage.addListener((m, quien, responder) => {
   if (m.pide === 'anotar') { if (quien.tab) anotar(m, quien.tab.id); return; }
+  if (m.pide === 'cerro') { if (quien.tab) cerro(m, quien.tab.id); return; }
   if (quien.tab && !String(quien.url).startsWith(chrome.runtime.getURL(''))) return;
   if (m.pide === 'leer' && !leyendo) leer(m.tabId);
   if (m.pide === 'vivo') responder(leyendo);

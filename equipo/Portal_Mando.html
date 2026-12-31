@@ -5166,7 +5166,7 @@ function tomarBI(){
   try{ localStorage.setItem('mando-bi', JSON.stringify(BI.hechas)); }catch(e){}
   if(dichos.length){
     /* Sin repintar encima de algo que se esté escribiendo */
-    var a=document.activeElement, escribe=a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var a=document.activeElement, escribe=a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.closest('#acceso');  // al entrar con Enter el cursor sigue en la clave
     if(!escribe && ['mando','equipo','dias','detalle'].indexOf(VISTA)>=0) pintarVista(VISTA);
     setTimeout(function(){ aviso('✔ AlmaBI: '+dichos.join(' · ')); }, 900);
   } else if(mal) setTimeout(function(){ aviso('Llegó '+mal+' del AlmaBI, pero no reconocí sus columnas. Ábrelo en «Pegar del BI».', true); }, 900);

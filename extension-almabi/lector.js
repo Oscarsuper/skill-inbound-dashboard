@@ -93,5 +93,11 @@
     filtros: [...document.querySelectorAll('.slicer-restatement')].filter(visible).map(texto).filter(Boolean),
     diag: { dominio: location.host, roles: cuenta, lienzos: document.querySelectorAll('canvas').length,
       marcos: [...document.querySelectorAll('iframe')].map(f => dominio(f.src)),
+      filtros: [...document.querySelectorAll('.slicer-container')].map(e => {
+        const c = e.querySelector('.slicer-header-text'), d = e.querySelector('[role=combobox],.slicer-dropdown-menu');
+        return { titulo: c ? texto(c) : '', abre: d ? d.className + ' ' + (d.getAttribute('role') || '') : '' }; }),
+      botones: ['Agente','Supervisor','Tabular','Gráficar','Filtros','Paginación'].map(n => {
+        const e = [...document.querySelectorAll('button,[role=button],[role=link],[role=tab],[role=option],visual-container *')].filter(x => visible(x) && (texto(x) === n || (x.getAttribute('aria-label') || '').trim() === n)).pop();
+        return n + ': ' + (e ? e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '') + ' role=' + e.getAttribute('role') : 'no'); }),
       forma: muestra ? forma(muestra, 0).slice(0, 90) : [] } };
 })();

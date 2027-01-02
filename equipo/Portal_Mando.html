@@ -747,22 +747,6 @@ table.malla tr.tot td{font-weight:700;color:var(--ink);background:var(--gl-2);pa
 .ed-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px} .ed-op{display:flex;flex-wrap:wrap;gap:6px}
 .ed-op label{margin:0;position:relative;cursor:pointer} .ed-op input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .ed-op span{display:block;padding:8px 12px;border:1px solid var(--edge-hi);border-radius:7px;font-size:13px;color:var(--ink)} .ed-op span i{font-style:normal;font-size:10.5px;opacity:.7}
-/* ══ TIPIFICAR ══ */
-.tip2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-.tip2 .panelo{margin-bottom:16px} .tip-c{padding:17px}
-.tip-c>label,.tip-l{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:16px 0 6px} .tip-c>label:first-child{margin-top:0}
-.tip-c input[type=text],.tip-c textarea{display:block;width:100%;padding:10px 12px;border:1px solid var(--edge-hi);border-radius:8px;background:var(--gl-2);color:var(--ink);font:inherit;font-size:14px}
-.tip-c textarea{resize:vertical;min-height:76px;line-height:1.5} .tip-c input[type=text]:focus,.tip-c textarea:focus{outline:2px solid var(--cyan);outline-offset:-1px}
-#tip-op{max-height:270px;overflow:auto;border:1px solid var(--edge-hi);border-radius:8px;margin-top:6px;background:var(--abyss)} #tip-op:empty{display:none}
-#tip-op button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid var(--edge);background:none;font-size:13px;color:var(--ink);cursor:pointer}
-#tip-op button:last-child{border-bottom:0} #tip-op button.act,#tip-op button:hover{background:var(--deep2)} #tip-op small{display:block;font-size:11.5px;color:var(--ink-3)}
-.tip-via{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--ink);border-radius:8px;font-size:13.5px;color:var(--ink)} .tip-via b{font-weight:600;flex:1;line-height:1.45}
-.tip-fav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px} .tip-fav span{display:inline-flex;border:1px solid var(--edge-hi);border-radius:7px;overflow:hidden}
-.tip-fav button{border:0;background:var(--abyss);padding:7px 11px;font-size:12.5px;color:var(--ink);cursor:pointer} .tip-fav button+button{padding:7px 9px;color:var(--ink-3);border-left:1px solid var(--edge)} .tip-fav button:hover{background:var(--gl-2)}
-.tip-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px} .tip-paso{margin:16px 0 0;padding:13px 15px;border:1px solid var(--edge);border-radius:8px;background:var(--gl-2);font-size:13px;line-height:1.6;color:var(--ink-2)} .tip-paso ol{margin:0;padding-left:19px}
-.tip-sig{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:12.5px;color:var(--ink-2);cursor:pointer} #v-tipif tr.act td{background:var(--deep2)} #v-tipif td .bt{padding:5px 10px}
-#v-tipif .hecho{color:var(--ok);font-weight:600}
-@media(max-width:1000px){ .tip2{grid-template-columns:minmax(0,1fr)} }
 .ed-op input:checked+span{background:var(--cyan);border-color:var(--cyan);color:var(--abyss)} .ed-op input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
 .ed .ed-ck{font-weight:400} .ed-n{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin:0 0 14px} .ed-ac{display:flex;gap:8px;flex-wrap:wrap}
 .j24{position:relative;height:20px;border-radius:5px;background:var(--deep2);overflow:hidden;min-width:200px}
@@ -949,12 +933,6 @@ table.malla tr.tot td{font-weight:700;color:var(--ink);background:var(--gl-2);pa
     <div class="vista" id="v-biblio">
       <div class="cab"><h1>Biblio<b>teca</b></h1><div class="sub">Procesos, manuales y novedades del banco, paso a paso.</div></div>
       <div id="c-biblio"></div>
-    </div>
-
-    <!-- Tipificar: los links pendientes, uno tras otro -->
-    <div class="vista" id="v-tipif">
-      <div class="cab"><h1>Tipi<b>ficar</b></h1><div class="sub">Escoge la tipología aquí, abre el link ya con el texto copiado y pasa al siguiente.</div></div>
-      <div id="c-tipif"></div>
     </div>
 
     <!-- Traer los resultados pegándolos del BI, sin pasar por Excel -->
@@ -2196,216 +2174,6 @@ function recuperarDatos(){
     recalcularFaltantes();
   }catch(e){ aviso('No pude leer los datos guardados: '+e.message, true); }
 }
-/* ════════════════════════════════════════════════════════════════
-   TIPIFICAR
-   Los links pendientes, uno tras otro. Una página no puede escribir en
-   otra, así que aquí se escoge la tipología, se abre el formulario al lado
-   con el texto ya copiado y se marca cuando él lo guardó. Nada se marca solo.
-   TIP.est[link] = { via:[macro,proceso,…], obs, ab:abierto, ok:guardado }
-   ════════════════════════════════════════════════════════════════ */
-function tipVacio(){ return { v:1, arbol:{ gen:0, filas:[] }, links:[], est:{}, fav:[], sigue:false }; }
-var TIP=null, TIPU={ sel:'', ver:'falta', pegar:false, op:0 }, TIP_W=null, TIP_OPS=[];
-function recuperarTip(){
-  TIP=tipVacio(); if(PAQUETE) return;
-  try{ var g=JSON.parse(localStorage.getItem('mando-tipif')||'null'); if(g && g.v===1) Object.keys(TIP).forEach(function(k){ if(g[k]!=null) TIP[k]=g[k]; }); }catch(e){}
-  try{ var e=document.getElementById('semilla-arbol'), s=e && JSON.parse(e.textContent);
-    if(s && s.filas && !TIP.arbol.propio && s.gen>TIP.arbol.gen) TIP.arbol=s; }catch(x){}
-  var viejo=Date.now()-60*864e5, hay={};
-  PEND.forEach(function(r){ hay[tipLink(r.link)]=1; });
-  Object.keys(TIP.est).forEach(function(k){ if(TIP.est[k].ok && TIP.est[k].ok<viejo && !hay[k]){ delete TIP.est[k]; TIP.links=TIP.links.filter(function(l){ return l!==k; }); } });
-}
-function guardarTip(){
-  if(PAQUETE || !MANDO || !TIP) return;
-  try{ localStorage.setItem('mando-tipif', JSON.stringify(TIP)); }
-  catch(e){ aviso('Está en pantalla, pero no se pudo guardar en este navegador: '+e.message, true); }
-}
-function unirTip(o){
-  if(!o || o.v!==1 || !TIP) return;
-  (o.links||[]).forEach(function(l){ if(typeof l==='string' && TIP.links.indexOf(l)<0) TIP.links.push(l); });
-  Object.keys(o.est||{}).forEach(function(k){ var a=TIP.est[k], b=o.est[k]; if(!a || (b.ok && !a.ok)) TIP.est[k]=b; });
-  var ya={}; TIP.fav.forEach(function(f){ ya[f.via.join('|')+f.obs]=1; });
-  (o.fav||[]).forEach(function(f){ if(f && Array.isArray(f.via) && !ya[f.via.join('|')+f.obs]) TIP.fav.push(f); });
-  if(o.arbol && o.arbol.propio && o.arbol.gen>TIP.arbol.gen) TIP.arbol=o.arbol;
-  guardarTip();
-}
-function tipLink(u){ u=String(u||'').trim(); return /^https?:\/\/\S+$/i.test(u)? u.replace(/[.,;)]+$/,'') : ''; }
-function tipCola(){
-  var q=[], ya={};
-  PEND.forEach(function(r){ var l=tipLink(r.link); if(!l || ya[l]) return; ya[l]=1;
-    q.push({ link:l, id:idBonito(r.idLlamada)||idBonito(l), ag:r.agente||'', cola:r.cola||'',
-      via:[r.macroproceso,r.proceso,r.subproceso1,r.subproceso2].map(function(x){ return String(x||'').trim(); }).filter(Boolean), obs:r.observaciones||'' }); });
-  TIP.links.forEach(function(l){ if(!ya[l]){ ya[l]=1; q.push({ link:l, id:idBonito(l), ag:'', cola:'', via:[], obs:'' }); } });
-  return q;
-}
-function tipEst(x){ var e=TIP.est[x.link]; if(!e) e=TIP.est[x.link]={ via:x.via.slice(), obs:x.obs, ab:0, ok:0 }; return e; }
-function tipSel(){
-  var q=tipCola(), falta=q.filter(function(x){ return !(TIP.est[x.link]||{}).ok; });
-  return q.filter(function(x){ return x.link===TIPU.sel; })[0] || falta[0] || null;
-}
-function tipCopiar(txt, msg){
-  var t=document.createElement('textarea'), ok=false; t.value=txt; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:-1000px;opacity:0';
-  document.body.appendChild(t); t.select(); try{ ok=document.execCommand('copy'); }catch(e){} t.remove();
-  aviso(ok? msg : 'El navegador no dejó copiar. Escríbelo a mano.', !ok); return ok;
-}
-
-/* ── El árbol: de Excel o pegado. Cada fila es una ruta completa ── */
-function tipLeerArbol(filas){
-  var h=-1, cols=null;
-  filas.slice(0,15).some(function(r,i){
-    var c=[]; r.forEach(function(x,k){ if(/MACRO|PROCESO|NIVEL|TIPOLOG|TIPIFICACI/.test(norm(x)) && String(x).length<40) c.push(k); });
-    if(c.length>1 || (c.length===1 && /^MACRO/.test(norm(r[c[0]])))){ h=i; cols=c; return true; }
-  });
-  if(!cols){ var n=Math.max.apply(null, filas.map(function(r){ return r.length; }).concat(0)); cols=[]; for(var k=0;k<Math.min(n,5);k++) cols.push(k); }
-  var ant=[], ya={}, out=[];
-  filas.slice(h+1).forEach(function(r){
-    var v=cols.map(function(k){ return String(r[k]==null?'':r[k]).replace(/\s+/g,' ').trim(); });
-    if(!v.some(Boolean)) return;
-    /* Celdas combinadas o que no se repiten: heredan lo de la fila de arriba */
-    for(var i=0;i<v.length && !v[i];i++) v[i]=ant[i]||'';
-    ant=v; v=v.filter(Boolean); var c=norm(v.join('|')); if(!ya[c]){ ya[c]=1; out.push(v); }
-  });
-  return out;
-}
-function tipPonerArbol(filas){
-  if(!filas.length){ aviso('No encontré tipologías ahí. Debe traer una columna por nivel: Macroproceso, Proceso, Subproceso…', true); return; }
-  TIP.arbol={ gen:Date.now(), propio:true, filas:filas }; guardarTip(); TIPU.pegar=false; pintarTipif();
-  aviso('✔ Árbol cargado: '+filas.length+' tipologías');
-}
-function tipArchivo(files){
-  if(!files || !files.length) return;
-  var fr=new FileReader(), n=files[0].name;
-  fr.onload=function(ev){
-    try{
-      if(!window.XLSX || !XLSX.read) throw new Error('no cargó el lector de Excel. Copia las columnas en Excel y pégalas aquí.');
-      var wb=XLSX.read(ev.target.result,{type:'array'}), mejor=[];
-      wb.SheetNames.forEach(function(s){ var f=tipLeerArbol(XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,raw:false,defval:''})); if(f.length>mejor.length) mejor=f; });
-      tipPonerArbol(mejor);
-    }catch(e){ aviso('No pude leer «'+n+'»: '+e.message, true); }
-  };
-  fr.readAsArrayBuffer(files[0]);
-}
-function tipPegar(){
-  var t=document.getElementById('tip-peg').value, ls=(t.match(/https?:\/\/[^\s"'<>]+/gi)||[]).map(tipLink).filter(Boolean);
-  if(ls.length){
-    var ya={}, n=0; tipCola().forEach(function(x){ ya[x.link]=1; });
-    ls.forEach(function(l){ if(!ya[l]){ ya[l]=1; TIP.links.push(l); n++; } });
-    guardarTip(); TIPU.pegar=false; TIPU.ver='falta'; pintarTipif();
-    aviso(n? '✔ '+n+' link(s) agregados'+(ls.length>n? ' · '+(ls.length-n)+' ya estaban':'') : 'Esos links ya estaban en la lista.', !n);
-  } else aviso('Ahí no veo ningún link.', true);
-}
-function tipPegarArbol(){ tipPonerArbol(tipLeerArbol(document.getElementById('tip-peg').value.split(/\r?\n/).map(function(l){ return l.split('\t'); }))); }
-
-/* ── Buscar la tipología: todas las palabras, en cualquier nivel ── */
-function tipBuscar(q){
-  var ps=norm(q).split(' ').filter(Boolean);
-  var l=TIP.arbol.filas.map(function(v){ var fin=norm(v[v.length-1]), t=norm(v.join(' ')); return { v:v, t:t, p:ps.every(function(p){ return fin.indexOf(p)>=0; })?0:1 }; })
-    .filter(function(x){ return ps.every(function(p){ return x.t.indexOf(p)>=0; }); });
-  l.sort(function(a,b){ return a.p-b.p; });
-  return l.map(function(x){ return x.v; });
-}
-function tipOpciones(q){
-  var c=document.getElementById('tip-op'); if(!c) return;
-  var l=tipBuscar(q), h=l.slice(0,60); TIP_OPS=h.slice(); TIPU.op=0;
-  if(q.trim() && !l.some(function(v){ return norm(v[v.length-1])===norm(q); })) TIP_OPS.push([q.trim()]);
-  c.innerHTML=TIP_OPS.map(function(v,i){ var libre=i>=h.length;
-    return '<button type="button" class="'+(i?'':'act')+'" onmousedown="event.preventDefault()" onclick="tipEscoger('+i+')">'+(libre? 'Usar «'+esc(v[0])+'»<small>No está en el árbol cargado</small>'
-      : esc(v[v.length-1])+(v.length>1?'<small>'+esc(v.slice(0,-1).join(' › '))+'</small>':''))+'</button>'; }).join('')
-    +(l.length>60?'<small style="padding:8px 12px">Hay '+(l.length-60)+' más: escribe otra palabra.</small>':'');
-}
-function tipTecla(e){
-  var n=TIP_OPS.length; if(e.key==='Escape'){ document.getElementById('tip-op').innerHTML=''; TIP_OPS=[]; return; }
-  if(!n) return;
-  if(e.key==='Enter'){ e.preventDefault(); tipEscoger(TIPU.op); }
-  if(e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); TIPU.op=(TIPU.op+(e.key==='ArrowDown'?1:n-1))%n;
-    document.querySelectorAll('#tip-op button').forEach(function(b,i){ b.classList.toggle('act',i===TIPU.op); if(i===TIPU.op) b.scrollIntoView({block:'nearest'}); }); }
-}
-function tipCambio(fn){ var x=tipSel(); if(!x) return; TIPU.sel=x.link; fn(tipEst(x), x); guardarTip(); }
-function tipEscoger(i){ var v=TIP_OPS[i]; if(!v) return; tipCambio(function(e){ e.via=v.slice(); }); TIP_OPS=[]; pintarTipif(); var o=document.getElementById('tip-obs'); if(o) o.focus(); }
-function tipQuitar(){ tipCambio(function(e){ e.via=[]; }); pintarTipif(); var b=document.getElementById('tip-q'); if(b) b.focus(); }
-function tipObs(t){ tipCambio(function(e){ e.obs=t; }); tipBotones(); }
-function tipCiu(t){ tipCambio(function(e){ e.ciu=t; }); var b=document.getElementById('tip-cc'); if(b) b.style.display=t.trim()?'':'none'; }
-function tipUsarFav(i){ var f=TIP.fav[i]; tipCambio(function(e){ e.via=f.via.slice(); if(f.obs && !e.obs.trim()) e.obs=f.obs; }); pintarTipif(); }
-function tipFijar(){
-  var x=tipSel(), e=x && tipEst(x); if(!e || !e.via.length) return;
-  var c=e.via.join('|'), i=TIP.fav.map(function(f){ return f.via.join('|'); }).indexOf(c), f={ via:e.via.slice(), obs:e.obs.trim() };
-  if(i>=0) TIP.fav[i]=f; else TIP.fav.push(f); guardarTip(); pintarTipif(); aviso('✔ Queda como botón rápido'+(f.obs?', con esa observación':''));
-}
-function tipSoltar(i){ TIP.fav.splice(i,1); guardarTip(); pintarTipif(); }
-function tipListo(e){ return !!(e.via.length && e.obs.trim()); }
-function tipBotones(){ var x=tipSel(), b=document.getElementById('tip-ir'); if(x && b) b.disabled=!tipListo(tipEst(x)); }
-/* Al lado derecho, siempre en la misma ventana: así no quedan veinte pestañas */
-function tipAbrir(){
-  var x=tipSel(), e=x && tipEst(x); if(!e || !tipListo(e)) return;
-  tipCopiar(e.via[e.via.length-1], '✔ Tipología copiada: pégala en «Buscar tipificación»');
-  var a=screen.availWidth||1200, al=screen.availHeight||800, w=Math.max(560,Math.floor(a/2));
-  TIP_W=window.open(x.link,'mando-tipificar','popup=yes,width='+w+',height='+al+',left='+((screen.availLeft||0)+a-w)+',top='+(screen.availTop||0));
-  if(!TIP_W){ aviso('Chrome bloqueó la ventana. Permite las ventanas emergentes de este archivo y vuelve a tocar el botón.', true); return; }
-  tipCambio(function(e){ e.ab=Date.now(); }); pintarTipif(); try{ TIP_W.focus(); }catch(z){}
-}
-function tipOtra(que){
-  var x=tipSel(), e=x && tipEst(x); if(!e) return;
-  var q={ obs:[e.obs.trim(),'✔ Observación copiada: pégala en el formulario'], ciu:[(e.ciu||'').trim(),'✔ Ciudad copiada: pégala arriba de «Ciudad» y escógela'], via:[e.via[e.via.length-1],'✔ Tipología copiada'] }[que];
-  tipCopiar(q[0], q[1]);
-  try{ if(TIP_W && !TIP_W.closed) TIP_W.focus(); }catch(z){}
-}
-function tipHecho(){
-  var x=tipSel(), e=x && tipEst(x); if(!e) return;
-  e.ok=Date.now(); var via=e.via.slice(), q=tipCola(), i=q.map(function(y){ return y.link; }).indexOf(x.link);
-  var sig=q.slice(i+1).concat(q.slice(0,i)).filter(function(y){ return !(TIP.est[y.link]||{}).ok; })[0];
-  TIPU.sel=sig? sig.link : ''; if(sig && TIP.sigue){ var s=tipEst(sig); if(!s.via.length) s.via=via; }
-  guardarTip(); pintarTipif(); aviso(sig? '✔ Marcada. Sigue la '+sig.id : '✔ No queda ninguna pendiente'); pulso();
-  var b=document.getElementById(sig && tipEst(sig).via.length?'tip-obs':'tip-q'); if(b) b.focus();
-}
-function tipDeshacer(l){ TIP.est[l].ok=0; TIPU.sel=l; TIPU.ver='falta'; guardarTip(); pintarTipif(); }
-function tipSacar(l){ TIP.links=TIP.links.filter(function(x){ return x!==l; }); delete TIP.est[l]; if(TIPU.sel===l) TIPU.sel=''; guardarTip(); pintarTipif(); }
-function tipIr(l){ TIPU.sel=l; pintarTipif(); }
-
-function pintarTipif(){
-  if(!TIP) recuperarTip();
-  var c=document.getElementById('c-tipif'), q=tipCola(), hoy=new Date().toDateString();
-  var hechos=q.filter(function(x){ return (TIP.est[x.link]||{}).ok; }), falta=q.filter(function(x){ return !(TIP.est[x.link]||{}).ok; });
-  var nh=hechos.filter(function(x){ return new Date(TIP.est[x.link].ok).toDateString()===hoy; }).length, nA=TIP.arbol.filas.length;
-  var solo=nA && !TIP.arbol.propio;
-  var h='<div class="foco"><span class="q"><b>'+falta.length+'</b> por tipificar · <b>'+nh+'</b> hechas hoy · '
-    +(nA? '<b>'+nA+'</b> '+(solo?'tipologías, incompletas':'tipologías en el árbol') : 'sin árbol cargado')+'</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
-    +'<button class="bt" style="margin:0" onclick="TIPU.pegar=TIPU.pegar===\'l\'?false:\'l\';pintarTipif()">＋ Pegar links</button>'
-    +'<button class="bt" style="margin:0" onclick="TIPU.pegar=TIPU.pegar===\'a\'?false:\'a\';pintarTipif()">⬆ Cargar el árbol</button></span></div>';
-  if(solo && TIPU.pegar!=='a') h+='<div class="nota" style="margin-bottom:16px"><b>Falta el árbol completo.</b> Por ahora están los macroprocesos y una parte de los procesos. Cárgalo en Excel con una columna por nivel, o escribe la tipología a mano.</div>';
-  if(TIPU.pegar) h+='<div class="panelo"><div class="ph"><span class="tt">'+(TIPU.pegar==='l'?'Pegar links pendientes':'Cargar el árbol de tipificación')+'</span></div><div class="tip-c">'
-    +'<textarea id="tip-peg" rows="5" aria-label="Pegar aquí" placeholder="'+(TIPU.pegar==='l'?'Un link por línea. También puedes pegar la tabla completa: tomo solo los links.':'Copia en Excel las columnas Macroproceso, Proceso, Subproceso… y pégalas aquí.')+'"></textarea>'
-    +'<div class="tip-bt">'+(TIPU.pegar==='l'? '<button class="bt cian" onclick="tipPegar()">Agregar a la lista</button>'
-      : '<button class="bt cian" onclick="tipPegarArbol()">Usar lo pegado</button><button class="bt" onclick="document.getElementById(\'tip-arch\').click()">Escoger el Excel</button>'
-        +'<input type="file" id="tip-arch" accept=".xlsx,.xls,.csv" style="display:none" onclick="this.value=\'\'" onchange="tipArchivo(this.files)">')
-    +'<button class="bt" onclick="TIPU.pegar=false;pintarTipif()">Cancelar</button></div></div></div>';
-  var x=tipSel();
-  if(!q.length){
-    c.innerHTML=h+'<div class="panelo"><div class="vacio"><b>No hay links en la lista.</b>Pégalos con «＋ Pegar links». Los pendientes que traigas en <b style="display:inline">Pegar del BI</b> también aparecen aquí, si traen su link.</div></div>'; return; }
-  var t='';
-  if(!x) t='<div class="panelo"><div class="vacio"><b>No queda ninguna por tipificar.</b>Si falta alguna, pega su link.</div></div>';
-  else{
-    var e=tipEst(x);
-    t='<div class="panelo"><div class="ph"><span class="tt">'+esc(x.id||'Interacción')+'</span><span class="ss">'+esc([x.ag,x.cola].filter(Boolean).join(' · '))+'</span></div><div class="tip-c">'
-      +'<label for="tip-q">Tipología</label>'
-      +(TIP.fav.length && !e.via.length? '<div class="tip-fav">'+TIP.fav.map(function(f,i){ return '<span><button onclick="tipUsarFav('+i+')" title="'+esc(f.via.join(' › ')+(f.obs?' — '+f.obs:''))+'">'+esc(f.via[f.via.length-1])+'</button><button onclick="tipSoltar('+i+')" aria-label="Quitar este botón rápido">×</button></span>'; }).join('')+'</div>' : '')
-      +(e.via.length? '<div class="tip-via"><b>'+esc(e.via.join(' › '))+'</b><button class="bt" onclick="tipFijar()" title="La próxima vez la escoges con un toque">Dejar como botón</button><button class="bt" onclick="tipQuitar()">Cambiar</button></div>'
-        : '<input type="text" id="tip-q" autocomplete="off" placeholder="Escribe macro, proceso o subproceso…" oninput="tipOpciones(this.value)" onfocus="tipOpciones(this.value)" onkeydown="tipTecla(event)"><div id="tip-op"></div>')
-      +'<label for="tip-obs">Observaciones</label><textarea id="tip-obs" oninput="tipObs(this.value)" placeholder="Lo que va en el campo Observaciones">'+esc(e.obs)+'</textarea>'
-      +'<label for="tip-ciu">Ciudad del cliente <span style="font-weight:400;color:var(--ink-3)">(si el formulario la pide)</span></label><input type="text" id="tip-ciu" autocomplete="off" value="'+esc(e.ciu||'')+'" oninput="tipCiu(this.value)" placeholder="La que corresponda a ese cliente">'
-      +'<div class="tip-bt"><button class="bt cian" id="tip-ir" onclick="tipAbrir()"'+(tipListo(e)?'':' disabled')+'>'+(e.ab?'Abrir otra vez':'Abrir y copiar la tipología')+'</button></div>'
-      +(e.ab && !e.ok? '<div class="tip-paso"><ol><li>Pega en <b>Buscar tipificación</b> y escógela.</li><li>Si pide datos del cliente, revisa que estén completos. La ciudad se pega en el espacio en blanco que está <b>arriba de Ciudad</b>, y se escoge de la lista.</li><li>Copia la observación y pégala.</li><li>Dale <b>Guardar</b> y después <b>Finalizar interacción</b>.</li></ol><div class="tip-bt">'
-        +'<button class="bt" id="tip-cc" onclick="tipOtra(\'ciu\')"'+((e.ciu||'').trim()?'':' style="display:none"')+'>Copiar ciudad</button><button class="bt" onclick="tipOtra(\'obs\')">Copiar observación</button><button class="bt" onclick="tipOtra(\'via\')">Copiar tipología</button><button class="bt cian" id="tip-ok" onclick="tipHecho()">✔ Ya guardé y finalicé, siguiente</button></div></div>' : '')
-      +'<label class="tip-sig"><input type="checkbox"'+(TIP.sigue?' checked':'')+' onchange="TIP.sigue=this.checked;guardarTip()"> Dejar la misma tipología en la siguiente</label></div></div>';
-  }
-  var ls=TIPU.ver==='falta'? falta : hechos;
-  t+='<div class="panelo"><div class="ph"><span class="tt">Lista</span><span class="der"><button class="bt'+(TIPU.ver==='falta'?' cian':'')+'" onclick="TIPU.ver=\'falta\';pintarTipif()">Faltan '+falta.length+'</button>'
-    +'<button class="bt'+(TIPU.ver==='falta'?'':' cian')+'" onclick="TIPU.ver=\'hechos\';pintarTipif()">Hechas '+hechos.length+'</button></span></div><div class="pc"><table class="dt"><tbody>'
-    +(ls.length? ls.map(function(y){ var z=TIP.est[y.link]||{}, v=(z.via&&z.via.length?z.via:y.via), pr=TIP.links.indexOf(y.link)>=0;
-      return '<tr class="'+(x&&x.link===y.link?'act':'')+'"><td class="mn">'+esc(y.id)+(y.ag?'<br><small style="color:var(--ink-3)">'+esc(y.ag)+'</small>':'')+'</td><td>'+(v.length? esc(v[v.length-1]) : '—')+(z.ok?'<br><small class="hecho">✔ '+esc(cuando(z.ok))+'</small>': z.ab?'<br><small style="color:var(--ink-3)">Abierta, sin marcar</small>':'')+'</td>'
-        +'<td class="cen">'+(z.ok? '<button class="bt" data-l="'+esc(y.link)+'" onclick="tipDeshacer(this.dataset.l)">Devolver</button>' : '<button class="bt" data-l="'+esc(y.link)+'" onclick="tipIr(this.dataset.l)">Escoger</button>'+(pr?' <button class="bt" data-l="'+esc(y.link)+'" onclick="tipSacar(this.dataset.l)" aria-label="Sacar de la lista">×</button>':''))+'</td></tr>'; }).join('')
-      : '<tr><td class="cen">'+(TIPU.ver==='falta'?'Ninguna pendiente.':'Todavía no has marcado ninguna.')+'</td></tr>')+'</tbody></table></div></div>';
-  c.innerHTML=h+'<div class="tip2"><div>'+t.replace('<div class="panelo"><div class="ph"><span class="tt">Lista','</div><div><div class="panelo"><div class="ph"><span class="tt">Lista')+'</div></div>';
-}
-
 function borrarDatos(){
   if(!confirm('¿Borrar los indicadores, los pendientes y la malla cargada por Excel?\n\n'
     +'Lo de «Generar malla», el historial del día a día, los lado a lado y lo que le enseñaste al asistente no se tocan.')) return;
@@ -2777,7 +2545,7 @@ function cargarInforme(files){
 
 function abrirSesion(quien, mando){
   YO=quien; MANDO=mando;
-  if(mando){ recuperarPlan(); sincronizarEquipo(); armarMalla(); recuperarDatos(); recuperarHist(); sembrar(); recuperarTip(); traerTraslado(); }
+  if(mando){ recuperarPlan(); sincronizarEquipo(); armarMalla(); recuperarDatos(); recuperarHist(); sembrar(); traerTraslado(); }
   FOCO = mando ? null : quien;
   document.getElementById('acc-err').style.display='none';
   document.getElementById('p').value='';
@@ -2813,7 +2581,7 @@ function salir(){
     IND=[]; PEND=[]; AUD=[]; MALLA=[]; CARGA=[]; PLAN=null; DESHACER=[]; TUR_FIRMA=''; ARCH_RES=''; ARCH_MAL=''; HIST=histVacio(); DIA.ced='';
     /* Sin esto, al volver a entrar la lista estaba vacía y el siguiente
        lado a lado que se guardara borraba todos los anteriores. */
-    recuperarLAL(); TIP=null; TIPU={ sel:'', ver:'falta', pegar:false, op:0 };
+    recuperarLAL();
   }
   if(MED_MANDO) MED_MANDO.parar();
   if(MED_FOCO)  MED_FOCO.parar();
@@ -2830,7 +2598,7 @@ function salir(){
 function pintarPestanas(){
   var lista = MANDO
     ? [['mando','Mando'],['equipo','Mi equipo'],['dias','Día a día'],['detalle','Agente'],
-       ['biblio','Biblioteca'],['pegar','Pegar del BI'],['tipif','Tipificar'],['turnos','Mallas'],['paquete','Portal de agentes']]
+       ['biblio','Biblioteca'],['pegar','Pegar del BI'],['turnos','Mallas'],['paquete','Portal de agentes']]
     : [['detalle','Mis resultados']];
   if(!MANDO && misTurnos().length) lista.push(['turnos','Mi semana']);
   if(!MANDO && BIB) lista.push(['biblio','Biblioteca']);
@@ -3018,7 +2786,6 @@ function pintarVista(v){
   else if(v==='paquete') pintarPaquete();
   else if(v==='pegar')   pintarPegar();
   else if(v==='biblio')  pintarBiblio();
-  else if(v==='tipif')   pintarTipif();
   activarCristal();
 }
 function hayDatos(){ return !!(IND.length || PEND.length || AUD.length); }
@@ -3873,11 +3640,11 @@ function recuperarLAL(){
    restaurar a mano o venir metido en el archivo («traslado»), y entonces
    entra solo la primera vez que se abre. */
 function respaldoLAL(){
-  if(!AUD.length && !hayHist() && !(PLAN&&PLAN.toc) && !IND.length && !PEND.length && !KB.length && !(TIP && (TIP.links.length || TIP.fav.length || TIP.arbol.propio))){ aviso('Todavía no hay nada que respaldar.', true); return; }
+  if(!AUD.length && !hayHist() && !(PLAN&&PLAN.toc) && !IND.length && !PEND.length && !KB.length){ aviso('Todavía no hay nada que respaldar.', true); return; }
   var map={}, gen=Date.now(); try{ map=JSON.parse(localStorage.getItem('mando-mapeos')||'{}'); }catch(e){}
   var b=new Blob([JSON.stringify({ v:3, gen:gen, lal:AUD.filter(function(a){ return a.lid; }), hist:HIST, turnos:PLAN&&PLAN.toc?PLAN:null,
       ind:IND.map(function(x){ var o={}; Object.keys(x).forEach(function(k){ if(k!=='inds') o[k]=x[k]; }); o.todos=x.todos||x.inds; return o; }),
-      pend:PEND, tip:TIP, carga:CARGA, fechas:FECHAS, res:ARCH_RES, mal:ARCH_MAL, kb:KB, map:map })],
+      pend:PEND, carga:CARGA, fechas:FECHAS, res:ARCH_RES, mal:ARCH_MAL, kb:KB, map:map })],
     {type:'application/json'});
   var u=URL.createObjectURL(b), a=document.createElement('a');
   a.href=u; a.download='Respaldo_portal_'+hoyInput()+'.json';
@@ -3923,7 +3690,6 @@ function unirRespaldo(v, solo){
     if((F.pend||0)>(FECHAS.pend||0)){ PEND=(v.pend||[]); FECHAS.pend=F.pend; }
     if((F.malla||0)>(FECHAS.malla||0)){ CARGA=v.carga||[]; FECHAS.malla=F.malla; ARCH_MAL=v.mal||ARCH_MAL; armarMalla(); }
     if(!ARCH_RES) ARCH_RES=v.res||'';
-    unirTip(v.tip);
     recalcularFaltantes(); persistirDatos();
     var kb={}; KB.forEach(function(k){ kb[k.kid]=1; });
     (v.kb||[]).forEach(function(k){ if(k && k.kid && k.tit && k.txt && !kb[k.kid]) KB.push(k); }); persistirKB();
@@ -5683,11 +5449,6 @@ function generarPortal(){
     salida=salida.replace(/<script id="semilla-turnos"[\s\S]*?<\/script>/, '');
     if(salida.indexOf('<'+'script id="semilla-turnos" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
   }
-  /* El árbol de tipificación es para la pestaña Tipificar, que solo es suya */
-  if(document.getElementById('semilla-arbol')){
-    salida=salida.replace(/<script id="semilla-arbol"[\s\S]*?<\/script>/, '');
-    if(salida.indexOf('<'+'script id="semilla-arbol" type')>=0){ aviso('No se pudo limpiar la copia. No la reparta.', true); return; }
-  }
   /* Lo que se trajo de otro PC es del supervisor: tampoco viaja */
   if(document.getElementById('traslado')){
     salida=salida.replace(/<script id="traslado"[\s\S]*?<\/script>/, '');
@@ -6563,10 +6324,6 @@ function responder(q){
 
   /* Lo que es claramente un proceso del banco va antes que los indicadores:
      «pendiente de activación» no es un pendiente, y «¿cómo entro a ASCARD?» no es un turno */
-  if(MANDO && /TIPIFI/.test(n) && /\bLINKS?\b|ENLACE|PESTANA|UNO POR UNO|MAS RAPIDO|ARBOL/.test(n))
-    return 'En la pestaña <b>Tipificar</b>:<ul><li>Pega los links con <b>＋ Pegar links</b>. Los pendientes pegados del BI entran solos si traen link.</li>'
-      +'<li>Busca la tipología, escribe la observación y toca <b>Abrir y copiar la tipología</b>.</li><li>En el formulario pega, escoge, y dale <b>Guardar</b> y <b>Finalizar interacción</b>.</li>'
-      +'<li>Vuelve y toca <b>✔ Ya guardé y finalicé, siguiente</b>.</li></ul>El árbol se carga con <b>⬆ Cargar el árbol</b>. '+lk('Ir a Tipificar',"BOT.ir('tipif')");
   var k=kbBuscar(q, yo), bb='';
   if(!ag && (bb=biblioParaBot(q,'seguro'))) return (k.length? k.map(kbPinta).join('<hr>')+'<hr>' : '')+bb;
 

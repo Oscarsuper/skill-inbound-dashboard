@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Pendientes tipificar</title>
+<style>
+:root{--f:#EBEBEC;--p:#fff;--p2:#F5F5F6;--l:#DDDDE0;--l2:#C4C4C9;--t:#161618;--t2:#434347;--t3:#626268;--n:#1C1C1E;--ok:#1B7043;--okf:#E3F1E8}
+*{box-sizing:border-box} body{margin:0;background:var(--f);color:var(--t);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif} button,input,select{font:inherit;color:inherit}
+header{background:var(--n);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap} header h1{font-size:18px;margin:0;font-weight:650} header span{font-size:12.5px;color:#C9C9CE}
+#av{margin-left:auto;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
+main{padding:18px 22px 60px;max-width:1800px;margin:0 auto}
+.pasos{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px 16px;font-size:13.5px;color:var(--t2);margin-bottom:14px} .pasos b{color:var(--t)}
+.fil{position:sticky;top:0;z-index:2;background:var(--f);padding:8px 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.fil label{font-size:12px;font-weight:600;color:var(--t2);display:block} .fil select,.fil input{display:block;margin-top:4px;padding:8px 10px;border:1px solid var(--l2);border-radius:8px;background:var(--p);font-size:14px;font-weight:400;min-width:130px;max-width:250px} .fil input{width:220px}
+.fil select:focus,.fil input:focus,button:focus-visible{outline:2px solid var(--n);outline-offset:1px} #n{margin-left:auto;font-size:13px;color:var(--t3);padding-bottom:9px}
+.b{padding:7px 12px;border:1px solid var(--l2);border-radius:8px;background:var(--p);cursor:pointer;font-size:13px;white-space:nowrap} .b:hover{background:var(--p2)} .b.p{background:var(--n);border-color:var(--n);color:#fff} .b.h{border-color:var(--ok);color:var(--ok)}
+.tb{background:var(--p);border:1px solid var(--l);border-radius:10px;overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:1280px} td:first-child{min-width:190px}
+th{text-align:left;font-size:11.5px;font-weight:700;color:var(--t2);background:var(--p2);padding:10px 12px;border-bottom:1px solid var(--l);white-space:nowrap} td{padding:10px 12px;border-bottom:1px solid var(--l);vertical-align:top;font-size:13px} tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--t3);font-size:12px} td.id{font-family:ui-monospace,Consolas,monospace;font-size:12px;width:170px;word-break:break-all} td.id button{display:block;margin-top:5px;padding:3px 8px;font-size:11.5px} td.ob{min-width:230px;max-width:420px;overflow-wrap:anywhere} td.ac{white-space:nowrap;text-align:right} td.ac .b+.b{margin-left:6px}
+tr.ult td{background:#FFF8E1} tr.hec td{background:var(--okf)} .no{color:#A0A0A6} .vac{padding:48px 20px;text-align:center;color:var(--t3)} .vac b{display:block;color:var(--t);font-size:16px}
+#mas{display:block;margin:16px auto 0} #tt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--n);color:#fff;border-radius:9px;padding:10px 14px;font-size:13.5px;display:none;gap:14px;align-items:center;z-index:5} #tt.on{display:flex} #tt button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
+@media(max-width:700px){header,main{padding-left:14px;padding-right:14px} .fil{position:static} .fil label,.fil select,.fil input{width:100%;max-width:none} #n{margin:0}}
+</style></head><body>
+<header><h1>Pendientes tipificar</h1><span id="sub"></span><span id="av"></span></header>
+<main>
+<div class="pasos"><b>1.</b> Escoge el supervisor o el agente. <b>2.</b> Toca <b>Ver</b> y valida qué pasó. <b>3.</b> Tipifica y da clic en <b>Guardar</b> y después en <b>Finalizar interacción</b>. <b>4.</b> Vuelve y toca <b>Hecha</b>.</div>
+<div class="fil">
+  <label>Supervisor<select id="fj"></select></label><label>Agente<select id="fa"></select></label><label>Canal<select id="fc"></select></label>
+  <label>Datos<select id="fd"><option value="">Todos</option><option value="1">Ya traen algo escrito</option><option value="0">Sin nada escrito</option></select></label>
+  <label>Mostrar<select id="fe"><option value="0">Por hacer</option><option value="1">Hechas</option><option value="">Todas</option></select></label>
+  <label>Buscar<input id="fq" type="search" placeholder="ID, agente, tipología u observación"></label><span id="n" aria-live="polite"></span>
+</div>
+<div id="c"></div><button class="b" id="mas" hidden>Mostrar más</button>
+</main><div id="tt" role="status"><span></span><button>Deshacer</button></div>
+<!--DATOS-->
+<script>
+(function(){
+/* F = [agente, supervisor, canal, fecha, id genesys, cola, macro, proceso, sub1, sub2, observaciones, link]; los tres primeros son índices */
+var D={ag:[],je:[],ca:[],f:[],del:'',al:''}; try{ D=JSON.parse(document.getElementById('datos').textContent); }catch(e){}
+var $=function(i){ return document.getElementById(i); }, esc=function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+var nor=function(s){ return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
+var K='pendientes-tipificar', H={}, ver=100, ult=-1, T=0; try{ H=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
+var rep={}; D.f.forEach(function(r){ rep[r[4]]=(rep[r[4]]||0)+1; });
+var X=D.f.map(function(r){ return nor([D.ag[r[0]],r[4],r[5],r[6],r[7],r[8],r[9],r[10],r[11].split('/').pop()].join(' ')); });
+var algo=function(r){ return !!(r[6]||r[7]||r[8]||r[9]||r[10]); };
+function guardar(){ try{ localStorage.setItem(K,JSON.stringify(H)); }catch(e){ avisar('No se pudo guardar en este navegador.'); } }
+function pasa(r,i,sin){
+  var j=$('fj').value,a=$('fa').value,c=$('fc').value,d=$('fd').value,e=$('fe').value;
+  return (sin==='j'||!j||r[1]==j) && (sin==='j'||sin==='a'||!a||r[0]==a) && (!c||r[2]==c) && (!d||algo(r)==(d==='1')) && (!e||!!H[r[11]]==(e==='1'));
+}
+function lista(id,nom,k,todos,sin){
+  var n={},v=$(id).value; D.f.forEach(function(r,i){ if(pasa(r,i,sin)) n[r[k]]=(n[r[k]]||0)+1; }); if(v && !n[v]) n[v]=0;
+  $(id).innerHTML='<option value="">'+todos+'</option>'+Object.keys(n).sort(function(a,b){ return nom[a]<nom[b]?-1:1; }).map(function(x){ return '<option value="'+x+'">'+esc(nom[x])+' ('+n[x]+')</option>'; }).join(''); $(id).value=v;
+}
+function pintar(){
+  lista('fj',D.je,1,'Todos','j'); lista('fa',D.ag,0,'Todos','a');
+  var ps=nor($('fq').value).split(/\s+/).filter(Boolean), L=[];
+  D.f.forEach(function(r,i){ if(pasa(r,i) && ps.every(function(p){ return X[i].indexOf(p)>=0; })) L.push(i); });
+  var h=D.f.filter(function(r){ return H[r[11]]; }).length; $('av').textContent=h.toLocaleString('es-CO')+' hechas de '+D.f.length.toLocaleString('es-CO');
+  $('n').textContent=L.length.toLocaleString('es-CO')+(L.length===1?' pendiente':' en la lista');
+  var g=function(v){ return v? esc(v) : '<span class="no">—</span>'; };
+  $('c').innerHTML=L.length? '<div class="tb"><table><thead><tr><th>Agente</th><th>ID de Genesys</th><th>Canal y fecha</th><th>Macroproceso</th><th>Proceso</th><th>Subproceso 1</th><th>Subproceso 2</th><th>Observaciones</th><th></th></tr></thead><tbody>'
+    +L.slice(0,ver).map(function(i){ var r=D.f[i],k=!!H[r[11]];
+      return '<tr class="'+(k?'hec':i===ult?'ult':'')+'" data-i="'+i+'"><td><b>'+esc(D.ag[r[0]])+'</b><small>'+esc(D.je[r[1]])+'</small></td><td class="id">'+esc(r[4])+(rep[r[4]]>1?'<small style="font-family:system-ui">Sale '+rep[r[4]]+' veces en la lista</small>':'')+'<button class="b" data-q="id">Copiar</button></td>'
+        +'<td>'+esc(D.ca[r[2]])+'<small>'+esc(r[3])+'</small>'+(r[5]?'<small>'+esc(r[5])+'</small>':'')+'</td><td>'+g(r[6])+'</td><td>'+g(r[7])+'</td><td>'+g(r[8])+'</td><td>'+g(r[9])+'</td><td class="ob">'+g(r[10])+'</td>'
+        +'<td class="ac"><button class="b p" data-q="ver">Ver →</button><button class="b h" data-q="ok">'+(k?'Devolver':'✔ Hecha')+'</button></td></tr>'; }).join('')+'</tbody></table></div>'
+    : '<div class="tb vac"><b>'+(D.f.length?'No hay nada con esos filtros.':'Este archivo no trae pendientes.')+'</b>'+(D.f.length?'Cambia el agente, el canal o la búsqueda.':'')+'</div>';
+  $('mas').hidden=L.length<=ver; $('mas').textContent='Mostrar más ('+(L.length-ver).toLocaleString('es-CO')+')';
+}
+function avisar(t,fn){ var e=$('tt'); e.firstChild.textContent=t; e.lastChild.style.display=fn?'':'none'; e.lastChild.onclick=function(){ e.className=''; fn&&fn(); }; e.className='on'; clearTimeout(T); T=setTimeout(function(){ e.className=''; },5000); }
+function copiar(t){ var a=document.createElement('textarea'),o=false; a.value=t; a.style.cssText='position:fixed;top:-999px'; document.body.appendChild(a); a.select(); try{ o=document.execCommand('copy'); }catch(e){} a.remove(); avisar(o?'ID copiado':'El navegador no dejó copiar.'); }
+$('c').addEventListener('click',function(ev){
+  var b=ev.target.closest('button[data-q]'); if(!b) return; var i=+b.closest('tr').dataset.i, r=D.f[i], q=b.dataset.q;
+  if(q==='id') return copiar(r[4]);
+  if(q==='ver'){ ult=i; document.querySelectorAll('tr.ult').forEach(function(x){ x.classList.remove('ult'); }); b.closest('tr').classList.add('ult'); if(/^https:\/\//.test(r[11])) window.open(r[11],'_blank','noopener,noreferrer'); return; }
+  var era=H[r[11]]; if(era) delete H[r[11]]; else H[r[11]]=Date.now(); guardar(); pintar();
+  avisar(era?'Devuelta a por hacer':'Marcada como hecha',function(){ if(era) H[r[11]]=era; else delete H[r[11]]; guardar(); pintar(); });
+});
+['fj','fa','fc','fd','fe'].forEach(function(k){ $(k).addEventListener('change',function(){ if(k==='fj') $('fa').value=''; ver=100; pintar(); }); });
+$('fq').addEventListener('input',function(){ clearTimeout(this._t); this._t=setTimeout(function(){ ver=100; pintar(); },180); }); $('mas').addEventListener('click',function(){ ver+=200; pintar(); });
+$('fc').innerHTML='<option value="">Todos</option>'+D.ca.map(function(c,i){ return '<option value="'+i+'">'+esc(c)+'</option>'; }).join('');
+$('sub').textContent=D.del? 'Del '+D.del+' al '+D.al : ''; pintar();
+})();
+</script></body></html>

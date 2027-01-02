@@ -4,78 +4,133 @@
 <style>
 :root{--f:#EBEBEC;--p:#fff;--p2:#F5F5F6;--l:#DDDDE0;--l2:#C4C4C9;--t:#161618;--t2:#434347;--t3:#626268;--n:#1C1C1E;--ok:#1B7043;--okf:#E3F1E8}
 *{box-sizing:border-box} body{margin:0;background:var(--f);color:var(--t);font:14px/1.5 system-ui,"Segoe UI",Roboto,sans-serif} button,input,select{font:inherit;color:inherit}
-header{background:var(--n);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap} header h1{font-size:18px;margin:0;font-weight:650} header span{font-size:12.5px;color:#C9C9CE}
+header{position:sticky;top:0;z-index:3;background:var(--n);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap} header h1{font-size:18px;margin:0;font-weight:650} header span{font-size:12.5px;color:#C9C9CE}
 #av{margin-left:auto;font-size:13px;color:#fff;font-variant-numeric:tabular-nums}
 main{padding:18px 22px 60px;max-width:1800px;margin:0 auto}
 .pasos{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px 16px;font-size:13.5px;color:var(--t2);margin-bottom:14px} .pasos b{color:var(--t)}
-.fil{position:sticky;top:0;z-index:2;background:var(--f);padding:8px 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.fil{position:sticky;top:60px;z-index:2;background:var(--f);padding:8px 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .fil label{font-size:12px;font-weight:600;color:var(--t2);display:block} .fil select,.fil input{display:block;margin-top:4px;padding:8px 10px;border:1px solid var(--l2);border-radius:8px;background:var(--p);font-size:14px;font-weight:400;min-width:130px;max-width:250px} .fil input{width:220px}
 .fil select:focus,.fil input:focus,button:focus-visible{outline:2px solid var(--n);outline-offset:1px} #n{margin-left:auto;font-size:13px;color:var(--t3);padding-bottom:9px}
-.b{padding:7px 12px;border:1px solid var(--l2);border-radius:8px;background:var(--p);cursor:pointer;font-size:13px;white-space:nowrap} .b:hover{background:var(--p2)} .b.p{background:var(--n);border-color:var(--n);color:#fff} .b.h{border-color:var(--ok);color:var(--ok)}
+.b{padding:7px 12px;border:1px solid var(--l2);border-radius:8px;background:var(--p);cursor:pointer;font-size:13px;white-space:nowrap} .b:hover{background:var(--p2)} .b.p{background:var(--n);border-color:var(--n);color:#fff} .b.h{min-width:84px} .b.si{background:var(--ok);border-color:var(--ok);color:#fff;font-size:15px;font-weight:700;line-height:1.3} .b.si:hover{background:var(--ok)}
+#gu{background:#fff;border-color:#fff;color:var(--n);font-weight:650} #gu.sin{background:#FFD75E;border-color:#FFD75E}
 .tb{background:var(--p);border:1px solid var(--l);border-radius:10px;overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:1280px} td:first-child{min-width:190px}
 th{text-align:left;font-size:11.5px;font-weight:700;color:var(--t2);background:var(--p2);padding:10px 12px;border-bottom:1px solid var(--l);white-space:nowrap} td{padding:10px 12px;border-bottom:1px solid var(--l);vertical-align:top;font-size:13px} tr:last-child td{border-bottom:0}
 td small{display:block;color:var(--t3);font-size:12px} td.id{font-family:ui-monospace,Consolas,monospace;font-size:12px;width:170px;word-break:break-all} td.id button{display:block;margin-top:5px;padding:3px 8px;font-size:11.5px} td.ob{min-width:230px;max-width:420px;overflow-wrap:anywhere} td.ac{white-space:nowrap;text-align:right} td.ac .b+.b{margin-left:6px}
-tr.ult td{background:#FFF8E1} tr.hec td{background:var(--okf)} .no{color:#A0A0A6} .vac{padding:48px 20px;text-align:center;color:var(--t3)} .vac b{display:block;color:var(--t);font-size:16px}
-#mas{display:block;margin:16px auto 0} #tt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--n);color:#fff;border-radius:9px;padding:10px 14px;font-size:13.5px;display:none;gap:14px;align-items:center;z-index:5} #tt.on{display:flex} #tt button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0}
+tr.ult td{background:#FFF8E1} .no{color:#A0A0A6} .vac{padding:48px 20px;text-align:center;color:var(--t3)} .vac b{display:block;color:var(--t);font-size:16px}
+#mas{display:block;margin:16px auto 0} #tt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--n);color:#fff;border-radius:9px;padding:10px 14px;font-size:13.5px;display:none;max-width:min(620px,92vw);z-index:5} #tt.on{display:block}
 @media(max-width:700px){header,main{padding-left:14px;padding-right:14px} .fil{position:static} .fil label,.fil select,.fil input{width:100%;max-width:none} #n{margin:0}}
 </style></head><body>
-<header><h1>Pendientes tipificar</h1><span id="sub"></span><span id="av"></span></header>
+<header><h1>Pendientes tipificar</h1><span id="sub"></span><span id="av"></span><button class="b" id="gu">Guardar avance</button></header>
 <main>
-<div class="pasos"><b>1.</b> Escoge el supervisor o el agente. <b>2.</b> Toca <b>Ver</b> y valida qué pasó. <b>3.</b> Tipifica y da clic en <b>Guardar</b> y después en <b>Finalizar interacción</b>. <b>4.</b> Vuelve y toca <b>Hecha</b>.</div>
+<div class="pasos"><b>1.</b> Escoge el supervisor o el agente. <b>2.</b> Toca <b>Ver</b> y valida qué pasó. <b>3.</b> Tipifica y da clic en <b>Guardar</b> y después en <b>Finalizar interacción</b>. <b>4.</b> Vuelve y toca <b>Hecha</b>: queda con el chulo verde ✔. <b>5.</b> Toca <b>Guardar avance</b> antes de cerrar.</div>
 <div class="fil">
   <label>Supervisor<select id="fj"></select></label><label>Agente<select id="fa"></select></label><label>Canal<select id="fc"></select></label>
   <label>Datos<select id="fd"><option value="">Todos</option><option value="1">Ya traen algo escrito</option><option value="0">Sin nada escrito</option></select></label>
-  <label>Mostrar<select id="fe"><option value="0">Por hacer</option><option value="1">Hechas</option><option value="">Todas</option></select></label>
+  <label>Mostrar<select id="fe"><option value="">Todas</option><option value="0">Por hacer</option><option value="1">Hechas</option></select></label>
   <label>Buscar<input id="fq" type="search" placeholder="ID, agente, tipología u observación"></label><span id="n" aria-live="polite"></span>
 </div>
 <div id="c"></div><button class="b" id="mas" hidden>Mostrar más</button>
-</main><div id="tt" role="status"><span></span><button>Deshacer</button></div>
+</main><div id="tt" role="status"></div>
+<script id="hechas" type="application/json">{}</script>
 <!--DATOS-->
 <script>
 (function(){
+/* Copia limpia de la página, antes de pintar nada: es lo que se guarda, con los chulos adentro. */
+var LIMPIA=document.documentElement.cloneNode(true);
 /* F = [agente, supervisor, canal, fecha, id genesys, cola, macro, proceso, sub1, sub2, observaciones, link]; los tres primeros son índices */
 var D={ag:[],je:[],ca:[],f:[],del:'',al:''}; try{ D=JSON.parse(document.getElementById('datos').textContent); }catch(e){}
 var $=function(i){ return document.getElementById(i); }, esc=function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
 var nor=function(s){ return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); };
-var K='pendientes-tipificar', H={}, ver=100, ult=-1, T=0; try{ H=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
+var K='pendientes-tipificar', H={}, G={}, ver=100, ult=-1, T=0, ARCH=null, OCUP=false;
+/* H: link → hora en que se marcó (positiva) o se quitó (negativa). Al juntar dos copias manda lo más reciente. G: lo que ya está en el archivo. */
+var mios={}; D.f.forEach(function(r){ mios[r[11]]=1; });
+function juntar(a,o){ Object.keys(o||{}).forEach(function(k){ var n=+o[k]; if(mios[k] && n && Math.abs(n)>Math.abs(a[k]||0)) a[k]=n; }); return a; }
+function leer(t){ try{ return JSON.parse(t||'{}')||{}; }catch(e){ return {}; } }
+juntar(G,leer($('hechas').textContent)); juntar(H,G); try{ juntar(H,leer(localStorage.getItem(K))); }catch(e){}
+var hecha=function(r){ return H[r[11]]>0; };
+function sinGuardar(){ return Object.keys(H).filter(function(k){ return (H[k]>0)!==(G[k]>0); }).length; }
 var rep={}; D.f.forEach(function(r){ rep[r[4]]=(rep[r[4]]||0)+1; });
 var X=D.f.map(function(r){ return nor([D.ag[r[0]],r[4],r[5],r[6],r[7],r[8],r[9],r[10],r[11].split('/').pop()].join(' ')); });
 var algo=function(r){ return !!(r[6]||r[7]||r[8]||r[9]||r[10]); };
-function guardar(){ try{ localStorage.setItem(K,JSON.stringify(H)); }catch(e){ avisar('No se pudo guardar en este navegador.'); } }
+function recordar(){ try{ localStorage.setItem(K,JSON.stringify(H)); }catch(e){} }
 function pasa(r,i,sin){
   var j=$('fj').value,a=$('fa').value,c=$('fc').value,d=$('fd').value,e=$('fe').value;
-  return (sin==='j'||!j||r[1]==j) && (sin==='j'||sin==='a'||!a||r[0]==a) && (!c||r[2]==c) && (!d||algo(r)==(d==='1')) && (!e||!!H[r[11]]==(e==='1'));
+  return (sin==='j'||!j||r[1]==j) && (sin==='j'||sin==='a'||!a||r[0]==a) && (!c||r[2]==c) && (!d||algo(r)==(d==='1')) && (!e||hecha(r)==(e==='1'));
 }
 function lista(id,nom,k,todos,sin){
   var n={},v=$(id).value; D.f.forEach(function(r,i){ if(pasa(r,i,sin)) n[r[k]]=(n[r[k]]||0)+1; }); if(v && !n[v]) n[v]=0;
   $(id).innerHTML='<option value="">'+todos+'</option>'+Object.keys(n).sort(function(a,b){ return nom[a]<nom[b]?-1:1; }).map(function(x){ return '<option value="'+x+'">'+esc(nom[x])+' ('+n[x]+')</option>'; }).join(''); $(id).value=v;
 }
+function cuenta(){
+  $('av').textContent=D.f.filter(hecha).length.toLocaleString('es-CO')+' hechas de '+D.f.length.toLocaleString('es-CO');
+  var n=sinGuardar(); $('gu').className='b'+(n?' sin':''); $('gu').textContent=n? 'Guardar avance ('+n+')' : 'Guardar avance';
+}
+function boton(k){ return k? '<button class="b h si" data-q="ok" title="Hecha. Toca para quitar el chulo" aria-label="Hecha, tocar para quitar">✔</button>' : '<button class="b h" data-q="ok">Hecha</button>'; }
 function pintar(){
   lista('fj',D.je,1,'Todos','j'); lista('fa',D.ag,0,'Todos','a');
   var ps=nor($('fq').value).split(/\s+/).filter(Boolean), L=[];
   D.f.forEach(function(r,i){ if(pasa(r,i) && ps.every(function(p){ return X[i].indexOf(p)>=0; })) L.push(i); });
-  var h=D.f.filter(function(r){ return H[r[11]]; }).length; $('av').textContent=h.toLocaleString('es-CO')+' hechas de '+D.f.length.toLocaleString('es-CO');
+  cuenta();
   $('n').textContent=L.length.toLocaleString('es-CO')+(L.length===1?' pendiente':' en la lista');
   var g=function(v){ return v? esc(v) : '<span class="no">—</span>'; };
   $('c').innerHTML=L.length? '<div class="tb"><table><thead><tr><th>Agente</th><th>ID de Genesys</th><th>Canal y fecha</th><th>Macroproceso</th><th>Proceso</th><th>Subproceso 1</th><th>Subproceso 2</th><th>Observaciones</th><th></th></tr></thead><tbody>'
-    +L.slice(0,ver).map(function(i){ var r=D.f[i],k=!!H[r[11]];
-      return '<tr class="'+(k?'hec':i===ult?'ult':'')+'" data-i="'+i+'"><td><b>'+esc(D.ag[r[0]])+'</b><small>'+esc(D.je[r[1]])+'</small></td><td class="id">'+esc(r[4])+(rep[r[4]]>1?'<small style="font-family:system-ui">Sale '+rep[r[4]]+' veces en la lista</small>':'')+'<button class="b" data-q="id">Copiar</button></td>'
+    +L.slice(0,ver).map(function(i){ var r=D.f[i];
+      return '<tr class="'+(i===ult?'ult':'')+'" data-i="'+i+'"><td><b>'+esc(D.ag[r[0]])+'</b><small>'+esc(D.je[r[1]])+'</small></td><td class="id">'+esc(r[4])+(rep[r[4]]>1?'<small style="font-family:system-ui">Sale '+rep[r[4]]+' veces en la lista</small>':'')+'<button class="b" data-q="id">Copiar</button></td>'
         +'<td>'+esc(D.ca[r[2]])+'<small>'+esc(r[3])+'</small>'+(r[5]?'<small>'+esc(r[5])+'</small>':'')+'</td><td>'+g(r[6])+'</td><td>'+g(r[7])+'</td><td>'+g(r[8])+'</td><td>'+g(r[9])+'</td><td class="ob">'+g(r[10])+'</td>'
-        +'<td class="ac"><button class="b p" data-q="ver">Ver →</button><button class="b h" data-q="ok">'+(k?'Devolver':'✔ Hecha')+'</button></td></tr>'; }).join('')+'</tbody></table></div>'
+        +'<td class="ac"><button class="b p" data-q="ver">Ver →</button>'+boton(hecha(r))+'</td></tr>'; }).join('')+'</tbody></table></div>'
     : '<div class="tb vac"><b>'+(D.f.length?'No hay nada con esos filtros.':'Este archivo no trae pendientes.')+'</b>'+(D.f.length?'Cambia el agente, el canal o la búsqueda.':'')+'</div>';
   $('mas').hidden=L.length<=ver; $('mas').textContent='Mostrar más ('+(L.length-ver).toLocaleString('es-CO')+')';
 }
-function avisar(t,fn){ var e=$('tt'); e.firstChild.textContent=t; e.lastChild.style.display=fn?'':'none'; e.lastChild.onclick=function(){ e.className=''; fn&&fn(); }; e.className='on'; clearTimeout(T); T=setTimeout(function(){ e.className=''; },5000); }
+function avisar(t,ms){ var e=$('tt'); e.textContent=t; e.className='on'; clearTimeout(T); T=setTimeout(function(){ e.className=''; },ms||3500); }
 function copiar(t){ var a=document.createElement('textarea'),o=false; a.value=t; a.style.cssText='position:fixed;top:-999px'; document.body.appendChild(a); a.select(); try{ o=document.execCommand('copy'); }catch(e){} a.remove(); avisar(o?'ID copiado':'El navegador no dejó copiar.'); }
 $('c').addEventListener('click',function(ev){
   var b=ev.target.closest('button[data-q]'); if(!b) return; var i=+b.closest('tr').dataset.i, r=D.f[i], q=b.dataset.q;
   if(q==='id') return copiar(r[4]);
   if(q==='ver'){ ult=i; document.querySelectorAll('tr.ult').forEach(function(x){ x.classList.remove('ult'); }); b.closest('tr').classList.add('ult'); if(/^https:\/\//.test(r[11])) window.open(r[11],'_blank','noopener,noreferrer'); return; }
-  var era=H[r[11]]; if(era) delete H[r[11]]; else H[r[11]]=Date.now(); guardar(); pintar();
-  avisar(era?'Devuelta a por hacer':'Marcada como hecha',function(){ if(era) H[r[11]]=era; else delete H[r[11]]; guardar(); pintar(); });
+  H[r[11]]=hecha(r)? -Date.now() : Date.now(); recordar(); cuenta();
+  var td=b.parentNode; b.outerHTML=boton(hecha(r)); td.querySelector('[data-q=ok]').focus();   // la fila no se mueve
 });
 ['fj','fa','fc','fd','fe'].forEach(function(k){ $(k).addEventListener('change',function(){ if(k==='fj') $('fa').value=''; ver=100; pintar(); }); });
 $('fq').addEventListener('input',function(){ clearTimeout(this._t); this._t=setTimeout(function(){ ver=100; pintar(); },180); }); $('mas').addEventListener('click',function(){ ver+=200; pintar(); });
+/* ── Guardar dentro del mismo archivo ──
+   La primera vez el navegador obliga a señalar el archivo; después ya lo recuerda y escribe encima. */
+var NOM='Pendientes_Tipificar.html'; try{ NOM=decodeURIComponent(location.pathname.split('/').pop())||NOM; }catch(e){}
+function caja(modo,fn){ return new Promise(function(ok){ try{ var q=indexedDB.open('pendientes-tipificar',1); q.onupgradeneeded=function(){ q.result.createObjectStore('a'); }; q.onerror=function(){ ok(null); };
+  q.onsuccess=function(){ try{ var t=q.result.transaction('a',modo), x=fn(t.objectStore('a')); t.oncomplete=function(){ q.result.close(); ok(x.result||null); }; t.onerror=t.onabort=function(){ q.result.close(); ok(null); }; }catch(e){ q.result.close(); ok(null); } }; }catch(e){ ok(null); } }); }
+function pagina(){ LIMPIA.querySelector('#hechas').textContent=JSON.stringify(H); return '<!DOCTYPE html>\n'+LIMPIA.outerHTML+'\n'; }
+async function otra(a){   // los chulos que ya tenga ese archivo, o null si no es esta misma lista
+  var d=new DOMParser().parseFromString(await (await a.getFile()).text(),'text/html'), x=d.getElementById('datos'), h=d.getElementById('hechas');
+  return x && h && x.textContent===document.getElementById('datos').textContent? leer(h.textContent) : null;
+}
+function bajar(){
+  var u=URL.createObjectURL(new Blob([pagina()],{type:'text/html'})), a=document.createElement('a'); a.href=u; a.download=NOM; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },4000);
+  avisar('Este navegador no deja escribir encima del archivo, así que se descargó una copia con tus chulos. Ponla en la carpeta en lugar de la anterior.',12000);
+}
+async function guardar(){
+  if(OCUP) return; OCUP=true;
+  try{
+    if(!window.showOpenFilePicker) return bajar();
+    var a=ARCH, x=null;
+    if(a){ if(await a.requestPermission({mode:'readwrite'})!=='granted') return avisar('No se guardó: falta darle permiso al navegador. Toca otra vez Guardar avance.',7000); try{ x=await otra(a); }catch(e){ x=null; } if(!x) a=ARCH=null; }
+    if(!a){
+      avisar('Escoge este mismo archivo: '+NOM,15000);
+      try{ a=(await window.showOpenFilePicker({types:[{description:'Pendientes tipificar',accept:{'text/html':['.html','.htm']}}]}))[0]; }
+      catch(e){ if(e.name==='AbortError') return avisar('No se guardó en el archivo. Tus chulos siguen en este navegador.',6000); if(e.name==='NotAllowedError'||e.name==='SecurityError') return (e.message||'').indexOf('gesture')>=0? avisar('Toca otra vez Guardar avance.') : bajar(); throw e; }
+      x=await otra(a); if(!x) return avisar('Ese no es este archivo. Toca Guardar avance y escoge '+NOM+'.',8000);
+      var t0=Date.now();
+      if(await a.requestPermission({mode:'readwrite'})!=='granted') return Date.now()-t0<200? bajar() : avisar('No se guardó: toca otra vez Guardar avance y acepta «Guardar cambios».',8000);   // si ni pregunta, es que el equipo lo tiene bloqueado
+    }
+    juntar(H,x); var t=pagina(), foto=JSON.parse(JSON.stringify(H)), w=await a.createWritable(); await w.write(t); await w.close();
+    if((await a.getFile()).size!==new Blob([t]).size) throw new Error('quedó incompleto');
+    ARCH=a; G=foto; recordar(); pintar(); await caja('readwrite',function(s){ return s.put(a,location.pathname); });
+    avisar('✔ Guardado en '+a.name);
+  }catch(e){ avisar('No se pudo guardar en el archivo ('+(e.message||e.name)+'). Tus chulos siguen en este navegador.',9000); }
+  finally{ OCUP=false; }
+}
+caja('readonly',function(s){ return s.get(location.pathname); }).then(function(a){ if(a && a.getFile) ARCH=a; });
+$('gu').addEventListener('click',guardar);
+document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey) && (e.key||'').toLowerCase()==='s'){ e.preventDefault(); guardar(); } });
+window.addEventListener('beforeunload',function(e){ if(sinGuardar()){ e.preventDefault(); e.returnValue=''; } });
 $('fc').innerHTML='<option value="">Todos</option>'+D.ca.map(function(c,i){ return '<option value="'+i+'">'+esc(c)+'</option>'; }).join('');
 $('sub').textContent=D.del? 'Del '+D.del+' al '+D.al : ''; pintar();
 })();

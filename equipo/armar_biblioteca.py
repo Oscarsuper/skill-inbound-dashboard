@@ -5,7 +5,8 @@
 
 CARPETA trae contenido.py (SECCIONES y DOCS) e img/*.webp. Ese contenido es del
 banco: va en privado/, que no se sube al repositorio, y la SALIDA tampoco.
-Si al lado de CARPETA hay un turnos.json, también mete la malla del equipo.
+Si al lado de CARPETA hay un turnos.json, también mete la malla del equipo;
+con un arbol.json, las tipologías de la pestaña Tipificar.
 """
 import argparse, base64, importlib.util, json
 from pathlib import Path
@@ -34,6 +35,8 @@ h = a.portal.read_text('utf-8'); M = '<!--BIBLIOTECA-->\n'
 assert h.count(M) == 1
 t = a.carpeta.parent / 'turnos.json'
 mt = '<script id="semilla-turnos" type="application/json">' + t.read_text('utf-8').replace('<', '\\u003c') + '</script>\n' if t.exists() else ''
+ar = a.carpeta.parent / 'arbol.json'
+if ar.exists(): mt += '<script id="semilla-arbol" type="application/json">' + ar.read_text('utf-8').replace('<', '\\u003c') + '</script>\n'
 if a.respaldo:
     v = json.loads(a.respaldo.read_text('utf-8-sig')); assert v.get('v') == 3 and v.get('gen'), 'no es un respaldo completo del portal'
     mt += '<script id="traslado" type="application/json">' + json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('>', '\\u003e') + '</script>\n'

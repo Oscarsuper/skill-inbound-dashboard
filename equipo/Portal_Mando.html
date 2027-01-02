@@ -3392,7 +3392,7 @@ function pintarPendientes(d, quien){
   var opc=[{k:'cola',nm:'Cola'},{k:'macroproceso',nm:'Macroproceso'},{k:'proceso',nm:'Proceso'},
            {k:'subproceso1',nm:'Subproceso 1'},{k:'subproceso2',nm:'Subproceso 2'},
            {k:'observaciones',nm:'Observaciones'}]
-    .filter(function(x){ return d.pend.some(function(r){ return String(r[x.k]||'').trim(); }); });
+    .filter(function(x){ return x.k!=='cola' || d.pend.some(function(r){ return String(r[x.k]||'').trim(); }); });   // la tipología siempre se ve, aunque venga vacía
   var verId=d.pend.some(function(r){ return String(r.idLlamada||'').trim(); });
 
   var h='<div class="panelo gl blur rev"><div class="ph">'
